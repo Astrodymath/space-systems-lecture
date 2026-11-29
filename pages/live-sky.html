@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE SKY RIGHT NOW: every working satellite above the Technion, where it is at this second       version 01.00
+  THE SKY RIGHT NOW: every working satellite above the Technion, where it is at this second       version 01.01
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -53,6 +53,8 @@
     of the catalogue; the fresh catalogue comes from CelesTrak when it can. Sources: pages/src_sky/ (assemble.py).
   Versions
     01.00 (24 Nov 2026) the first version.
+    01.01 (29 Nov 2026) the members of a chosen group too big to name get a ring on the dome, where they are now, and
+          the others fade further; Find, Constellations, Grid and Horizon plane close the card, so the two never overlap.
 ================================================================================================================
 -->
 <head>
@@ -4974,7 +4976,7 @@ three/build/three.module.js:
         const FU = {   // the dome's uniforms, shared
             uCam: { value: new T.Matrix3() }, uCpx: { value: new T.Vector2() }, uRpx: { value: 400 }, uRes: { value: new T.Vector2(1, 1) },
             uUp: { value: new T.Vector3() }, uE: { value: new T.Vector3() }, uN: { value: new T.Vector3() }, uObs: { value: new T.Vector3() },
-            uSun: { value: new T.Vector3() }, uFade: { value: 1 }, uPx: { value: 1 }, uGrid: { value: 0 }, uDim: { value: 0 }
+            uSun: { value: new T.Vector3() }, uFade: { value: 1 }, uPx: { value: 1 }, uGrid: { value: 0 }, uDim: { value: 0 }, uHalo: { value: 0 }, uHaloS: { value: 18 }
         };
         const FISH = `
             uniform mat3 uCam; uniform vec2 uCpx, uRes; uniform float uRpx;
@@ -5078,18 +5080,26 @@ three/build/three.module.js:
         }
         const satSky = new T.Points(new T.BufferGeometry(), new T.ShaderMaterial({
             uniforms: FU, transparent: true, depthTest: false, depthWrite: false,
-            vertexShader: FISH + `uniform vec3 uUp, uObs; uniform float uPx, uFade, uDim; attribute vec3 aCol, aSt; varying vec3 vC; varying float vA;
+            vertexShader: FISH + `uniform vec3 uUp, uObs; uniform float uPx, uFade, uDim, uHalo, uHaloS; attribute vec3 aCol, aSt; varying vec3 vC; varying float vA, vH, vCore;
                 void main() {
                     vec3 d = position - uObs; vec3 u = normalize(d); float th;
                     gl_Position = fish(u, th);
                     float lit = aSt.x, hi = aSt.z;
-                    gl_PointSize = (lit > 0.5 ? 4.8 : 3.6) * (hi > 1.5 ? 2.0 : hi > 0.5 ? 1.5 : 1.0) * uPx;
-                    vC = aCol * (lit > 0.5 ? 1.0 : 0.45);
-                    vA = uFade * step(0.5, aSt.y) * (hi > 0.5 ? 1.0 : 1.0 - 0.72 * uDim);
+                    float s0 = (lit > 0.5 ? 4.8 : 3.6) * (hi > 1.5 ? 2.0 : hi > 0.5 ? 1.5 : 1.0);
+                    vH = (hi > 0.5 && hi < 1.5) ? uHalo : 0.0;   // a ring around each member of a chosen group too big to name
+                    float s = vH > 0.5 ? max(uHaloS, s0) : s0;
+                    gl_PointSize = s * uPx; vCore = s0 / s;
+                    vC = aCol * (lit > 0.5 ? 1.0 : (hi > 0.5 ? 0.75 : 0.45));
+                    vA = uFade * step(0.5, aSt.y) * (hi > 0.5 ? 1.0 : 1.0 - 0.86 * uDim);
                     if (aSt.y < 0.5 || th > 2.6 || d.x != d.x) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
                 }`,
-            fragmentShader: `varying vec3 vC; varying float vA;
-                void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(vC, vA * (smoothstep(1.0, 0.55, r) * 0.9 + 0.1 * smoothstep(1.0, 0.0, r))); }`
+            fragmentShader: `varying vec3 vC; varying float vA, vH, vCore;
+                void main() {
+                    float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
+                    float rc = r / vCore, core = rc < 1.0 ? smoothstep(1.0, 0.55, rc) * 0.9 + 0.1 * smoothstep(1.0, 0.0, rc) : 0.0;
+                    float ring = vH * max(0.95 * (1.0 - smoothstep(0.07, 0.17, abs(r - 0.74))), 0.16 * smoothstep(1.0, 0.2, r));
+                    gl_FragColor = vec4(vC, vA * max(core, ring));
+                }`
         }));
         satSky.frustumCulled = false; satSky.renderOrder = 5; skyScene.add(satSky); G.pts = satSky;
 
@@ -5226,7 +5236,7 @@ three/build/three.module.js:
                     float lit = aSt.x, up = aSt.y, hi = aSt.z;
                     gl_PointSize = (up > 0.5 ? 3.2 : 1.9) * (hi > 1.5 ? 2.6 : hi > 0.5 ? 1.8 : 1.0) * uPx;
                     vC = up > 0.5 ? aCol * (lit > 0.5 ? 1.0 : 0.5) : mix(vec3(0.28, 0.33, 0.42), aCol, 0.25) * (lit > 0.5 ? 1.0 : 0.6);
-                    vA = (up > 0.5 ? 1.0 : 0.42) * (hi > 0.5 ? 1.0 : 1.0 - 0.7 * uDim);
+                    vA = (up > 0.5 ? 1.0 : 0.42) * (hi > 0.5 ? 1.0 : 1.0 - 0.82 * uDim);
                     if (position.x != position.x) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
                 }`,
             fragmentShader: `varying vec3 vC; varying float vA; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(vC, vA * smoothstep(1.0, 0.45, r)); }`
@@ -5597,8 +5607,8 @@ three/build/three.module.js:
             const keepFind = findBox && !findBox.hidden;
             toolsBox.innerHTML = '';
             toolButton('Find', 'N', null, toggleFind);
-            if (STEPS[S.step].view === 'sky') { toolButton('Constellations', 'K', S.cons, () => { S.cons = !S.cons; renderTools(); }); toolButton('Grid', 'G', S.grid, () => { S.grid = !S.grid; renderTools(); }); }
-            else toolButton('Horizon plane', 'H', S.plane, () => { S.plane = !S.plane; renderTools(); });
+            if (STEPS[S.step].view === 'sky') { toolButton('Constellations', 'K', S.cons, () => flip('cons')); toolButton('Grid', 'G', S.grid, () => flip('grid')); }
+            else toolButton('Horizon plane', 'H', S.plane, () => flip('plane'));
             findBox = document.createElement('div'); findBox.className = 'drop'; findBox.hidden = !keepFind; toolsBox.appendChild(findBox); fillFind();
         }
         function fillFind() {
@@ -5615,7 +5625,8 @@ three/build/three.module.js:
         }
         function upText(k) { return SAT.up[k] ? 'up now' : ''; }
         function markFind() { if (!findBox) return; for (const r of findBox.querySelectorAll('.drop-row')) r.classList.toggle('on', (S.sel != null && r.dataset.key === 's' + SAT.list[S.sel].norad) || (S.group && r.dataset.key === 'g' + S.group.key)); }
-        function toggleFind() { if (!findBox) return; findBox.hidden = !findBox.hidden; if (!findBox.hidden) fillFind(); }
+        function toggleFind() { if (!findBox) return; findBox.hidden = !findBox.hidden; if (!findBox.hidden) { if (S.cardOpen) closeCard(); fillFind(); } }
+        function flip(key) { if (S.cardOpen) closeCard(); S[key] = !S[key]; renderTools(); }   // a switch closes the card, so the two never overlap
 
         /* ---------- the pointer: turn the dome, click a dot ---------- */
         const PTR = { down: false, x: 0, y: 0, moved: 0 };
@@ -5677,9 +5688,9 @@ three/build/three.module.js:
             else if (/^[0-3]$/.test(k)) goStep(+k);
             else if (k === 'Escape') { if (findBox && !findBox.hidden) findBox.hidden = true; else closeCard(); }
             else if (k === 'n' || k === 'N') toggleFind();
-            else if (k === 'k' || k === 'K') { S.cons = !S.cons; renderTools(); }
-            else if (k === 'g' || k === 'G') { S.grid = !S.grid; renderTools(); }
-            else if (k === 'h' || k === 'H') { S.plane = !S.plane; renderTools(); }
+            else if (k === 'k' || k === 'K') flip('cons');
+            else if (k === 'g' || k === 'G') flip('grid');
+            else if (k === 'h' || k === 'H') flip('plane');
             else if (k === 's' || k === 'S') { const L = [1, 10, 60, 300]; setSpeed(L[(L.indexOf(S.speed) + 1) % L.length]); }
             else if (k === 'l' || k === 'L') goLive();
             else if (k === 'q' || k === 'Q') markQuestion();
@@ -5720,6 +5731,8 @@ three/build/three.module.js:
                 G.stAttr.needsUpdate = true; G.posAttr.needsUpdate = true;
             }
             FU.uDim.value += ((S.group || S.sel != null ? 1 : 0) - FU.uDim.value) * 0.12;
+            FU.uHalo.value = S.group && S.group.ks.length > 60 ? 1 : 0;   // smaller groups get a named ring each
+            FU.uHaloS.value = clamp(LAYOUT.R0 / 22, 9, 18);   // the rings shrink with the dome, so a small screen is not all rings
             // the dome
             const dpr = renderer.getPixelRatio();
             layout();
