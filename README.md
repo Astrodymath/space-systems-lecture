@@ -20,7 +20,7 @@ The site holds the interactive pages shown in class. In class each page is open 
 |---|---|---|
 | The window of the ISS | `pages/iss-window.html` | 01.04 |
 | From the plaza to space | `pages/plaza-zoom.html` | 01.06 |
-| Space systems schematics | `pages/space-schematics.html` | 01.04 |
+| Space systems schematics | `pages/space-schematics.html` | 01.05 |
 | Cutting the cone | `pages/cutting-the-cone.html` | 01.03 |
 | The orbit zoo | `pages/orbit-zoo.html` | 01.01 |
 | The sky right now | `pages/live-sky.html` | 01.01 |
