@@ -435,58 +435,115 @@
         /* ---- this page: the frame, and a slate with the name of the part while it loads ---- */
         html, body { height: 100%; overflow: hidden; }
         iframe.part { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+        /* the title card between two parts: a quiet sky, the part's name, and a small orbit going round while it loads */
         #slate {
             position: fixed; inset: 0; z-index: 2;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
             padding: var(--sp-5); text-align: center; background: var(--bg);
-            opacity: 1; transition: opacity 400ms ease;
+            opacity: 1; transition: opacity 420ms ease;
         }
         #slate.off { opacity: 0; pointer-events: none; }
-        #slate .k { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-3); }
-        #slate .t { font-size: var(--fs-4); font-weight: 600; color: var(--text); }
-        #slate .s { color: var(--text-3); }
+        #slate-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .slate-in { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); max-width: min(100%, 52rem); }
+        #slate .t, #slate .s { text-wrap: balance; }
+        #slate .t { font-size: clamp(calc(var(--fs-4) * 1.6), 3.6vw, calc(var(--fs-4) * 3.4)); font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; color: var(--text); }
+        #slate .s { font-size: clamp(var(--fs-4), 1.6vw, calc(var(--fs-4) * 1.5)); line-height: 1.35; color: var(--text-2); }
+        #slate .orb { width: clamp(72px, 7vw, 120px); height: auto; margin-top: var(--sp-5); overflow: visible; }
+        #slate .orb ellipse { fill: none; stroke: var(--border-strong); stroke-width: 1.2; }
+        #slate .orb .focus { fill: var(--accent); }
+        #slate .orb .sat { fill: var(--text); }
+        #slate .foot { position: absolute; left: 0; right: 0; bottom: max(var(--sp-4), env(safe-area-inset-bottom)); font-size: var(--fs-2); color: var(--text-3); }
+        #slate.hush .slate-in, #slate.hush .foot { visibility: hidden; }
         /* on a touch screen, with no keys: two small arrows at the sides send the clicker's Page Up and Page Down */
         .go { display: none; position: fixed; top: 50%; z-index: 3; width: 40px; height: 64px; margin-top: -32px; padding: 0; border: 1px solid var(--border); border-radius: var(--r-m);
               background: rgba(10, 14, 22, 0.45); color: var(--text-2); font-size: 28px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         #goPrev { left: 4px; } #goNext { right: 4px; }
-        @media (pointer: coarse) { .go { display: block; } }
+        @media (pointer: coarse) { .go { display: block; } #slate { padding-inline: 56px; } }   /* the card's words stay clear of the arrows */
     </style>
 </head>
 <body>
-    <div id="slate"><div class="k" id="slate-k">&nbsp;</div><div class="t" id="slate-t">&nbsp;</div><div class="s" id="slate-s">&nbsp;</div></div>
+    <div id="slate" aria-live="polite">
+        <canvas id="slate-sky" aria-hidden="true"></canvas>
+        <div class="slate-in">
+            <div class="t" id="slate-t">&nbsp;</div>
+            <div class="s" id="slate-s">&nbsp;</div>
+            <svg class="orb" viewBox="-80 -44 104 88" aria-hidden="true"><ellipse cx="-28.8" cy="0" rx="48" ry="38.4"/><circle class="focus" r="4.2"/><circle class="sat" id="slate-sat" r="3.4" cx="19.2"/></svg>
+        </div>
+        <div class="foot">Introduction to Space Systems · Technion</div>
+    </div>
     <button class="go" id="goPrev" type="button" aria-label="Back">&#8249;</button><button class="go" id="goNext" type="button" aria-label="Next">&#8250;</button>
     <script>
         const PARTS = [
-            {"href": "pages/iss-window.html", "title": "The window of the ISS", "sub": "The Earth under the station, right now"},
+            {"href": "pages/iss-window.html", "title": "The window of the ISS", "sub": "The Earth below the station, right now"},
             {"href": "pages/plaza-zoom.html", "title": "From the plaza to space", "sub": "Up through the powers of ten, from the Ullmann plaza"},
-            {"href": "pages/space-schematics.html?step=pillars&until=era", "title": "Schematics", "sub": "The four pillars, the giants, the space era"},
+            {"href": "pages/space-schematics.html?step=pillars&until=era", "title": "On the shoulders of giants", "sub": "The four pillars, the giants, and the space era"},
             {"href": "pages/cutting-the-cone.html?lecture", "title": "Cutting the cone", "sub": "Newton's mountain on the Carmel, and the cone behind every orbit"},
             {"href": "pages/orbit-zoo.html", "title": "The orbit zoo", "sub": "Who is up there, and at what height"},
             {"href": "pages/live-sky.html", "title": "The sky right now", "sub": "Every satellite above the plaza at this moment"},
             {"href": "pages/magnetic-shield.html", "title": "The magnetic shield", "sub": "The field that keeps the solar wind away"},
             {"href": "pages/israel-in-space.html", "title": "Israel in space", "sub": "Twelve moments, from Ofeq-1 to Dror-1"},
             {"href": "pages/satellite-anatomy.html", "title": "Inside a satellite", "sub": "From a CubeSat to the James Webb Space Telescope"},
-            {"href": "pages/space-schematics.html?step=chain&until=point", "title": "Schematics", "sub": "The mission chain, small is the new big, the pointing loop"},
+            {"href": "pages/space-schematics.html?step=chain&until=point", "title": "From an idea to orbit", "sub": "The mission chain, small satellites, and pointing a camera"},
             {"href": "pages/breathing-atmosphere.html", "title": "The breathing atmosphere", "sub": "The air that swells under the Sun and in storms"},
-            {"href": "pages/space-schematics.html?step=dv&until=dv", "title": "Schematics", "sub": "The Δv map"},
+            {"href": "pages/space-schematics.html?step=dv&until=dv", "title": "The price of a journey", "sub": "The Δv map of the Solar System"},
             {"href": "pages/flybys.html", "title": "Flybys", "sub": "How we travel between the planets"},
-            {"href": "pages/space-schematics.html?step=ingr", "title": "Schematics", "sub": "The ingredients of space engineering"},
-            {"href": "pages/arnold.html", "title": "Arnold", "sub": "Mathematics, the part of physics where experiments are cheap"},
-            {"href": "pages/iss-window.html?final", "title": "The window again", "sub": "The QR code of the website: every page, to explore at home"}
+            {"href": "pages/space-schematics.html?step=ingr", "title": "The ingredients of space engineering", "sub": "The sciences behind it, and what space gives back to each"},
+            {"href": "pages/arnold.html", "title": "Arnold", "sub": "Mathematics, the part of physics where experiments are cheap", "hush": true},
+            {"href": "pages/iss-window.html?final", "title": "The window again", "sub": "Every page of this lecture, to explore at home"}
         ];
         const slate = document.getElementById('slate');
-        let cur = -1, frame = null, loadedAt = 0;
+        let cur = -1, frame = null, loadedAt = 0, swapT = 0;
+        /* the title card's sky: stars drawn once for the window's size (the same stars every time), a faint band of the
+           Milky Way across it; and a small orbit, e = 0.6, run by Kepler's equation (E from M by Newton, f from E by atan2) */
+        const sky = document.getElementById('slate-sky'), sat = document.getElementById('slate-sat');
+        function drawSky() {
+            const dpr = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, g = sky.getContext('2d');
+            sky.width = Math.round(w * dpr); sky.height = Math.round(h * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--ink-100').trim() || '#e9eff7', tint = css.getPropertyValue('--cyan-200').trim() || '#a8e0f8';
+            let seed = 1887; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+            const band = (x, y) => { const d = (y - h * 0.62 + (x - w / 2) * 0.42) / (h * 0.16); return Math.exp(-d * d); };
+            g.clearRect(0, 0, w, h);
+            const n = Math.round(w * h / 2600);
+            for (let i = 0; i < n; i++) {
+                const x = rnd() * w, y = rnd() * h, inBand = band(x, y);
+                if (rnd() > 0.35 + 0.65 * inBand && rnd() > 0.5) continue;      // more stars along the band
+                const m = Math.pow(rnd(), 3.2), r = 0.35 + 1.25 * m;
+                g.globalAlpha = 0.18 + 0.62 * m + 0.12 * inBand; g.fillStyle = rnd() < 0.12 ? tint : ink;
+                g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+            }
+            g.globalAlpha = 1;
+        }
+        let orbAt = 0, orbOn = false;
+        function orbit(t) {
+            if (!orbOn) return;
+            const e = 0.6, a = 48, b = 38.4, M = (t / 2600 % 1) * 2 * Math.PI;
+            let E = M + e * Math.sin(M); for (let k = 0; k < 6; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+            sat.setAttribute('cx', (a * (Math.cos(E) - e)).toFixed(2)); sat.setAttribute('cy', (-b * Math.sin(E)).toFixed(2));
+            requestAnimationFrame(orbit);
+        }
+        function slateOn(P) {
+            slate.classList.toggle('hush', !!P.hush);
+            slate.classList.remove('off');
+            if (!orbOn) { orbOn = true; requestAnimationFrame(orbit); }
+        }
+        function slateOff() { slate.classList.add('off'); setTimeout(() => { if (slate.classList.contains('off')) orbOn = false; }, 500); }
+        drawSky(); addEventListener('resize', drawSky);
         const partOf = () => { const n = parseInt(location.hash.slice(1), 10); return isFinite(n) ? Math.max(0, Math.min(PARTS.length - 1, n - 1)) : 0; };
         function open(i) {
             cur = i;
             const P = PARTS[i];
             history.replaceState(null, '', '#' + (i + 1));          // no new history entry for each part
             try { localStorage.setItem('space-systems-lecture/part', String(i + 1)); } catch (err) { /* private window: nothing kept */ }
-            document.title = P.title + ' · Introduction to Space Systems';
-            document.getElementById('slate-k').textContent = (i + 1) + ' / ' + PARTS.length;
-            document.getElementById('slate-t').textContent = P.title;
-            document.getElementById('slate-s').textContent = P.sub;
-            slate.classList.remove('off');
+            document.title = P.hush ? 'Introduction to Space Systems' : P.title + ' · Introduction to Space Systems';
+            document.getElementById('slate-t').textContent = P.hush ? '' : P.title;
+            document.getElementById('slate-s').textContent = P.hush ? '' : P.sub;
+            loadedAt = 0;
+            slateOn(P);
+            clearTimeout(swapT);
+            if (frame) swapT = setTimeout(() => swap(P), 420);      // the card fades in over the page, then the page changes
+            else swap(P);
+        }
+        function swap(P) {
             if (frame) {                                            // a new frame for each part frees the last one's memory,
                 try {                                               // and its 3D drawing contexts at once, not when the browser gets round to it
                     for (const c of frame.contentDocument.querySelectorAll('canvas')) { const g = c.getContext('webgl2') || c.getContext('webgl'), x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
@@ -500,7 +557,7 @@
             frame.addEventListener('load', () => {
                 loadedAt = performance.now();
                 frame.focus();
-                setTimeout(() => slate.classList.add('off'), 250);
+                setTimeout(slateOff, 250);
             });
             frame.src = P.href;
             document.body.insertBefore(frame, slate);
