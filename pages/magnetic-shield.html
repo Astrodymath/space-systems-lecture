@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE MAGNETIC SHIELD: the Earth's field, the wind from the Sun and the Van Allen belts               version 01.00
+  THE MAGNETIC SHIELD: the Earth's field, the wind from the Sun and the Van Allen belts               version 01.01
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -48,6 +48,8 @@
     field, pole and belt tables, tools/t96_lines.py the field lines of the magnetosphere).
   Versions
     01.00 (24 Nov 2026) the first look.
+    01.01 (29 Nov 2026) zoomed in on the wandering pole, the decades between 1900, 2000 and today are named too, where
+          a name fits.
 ================================================================================================================
 -->
 <head>
@@ -5512,6 +5514,8 @@ three/build/three.module.js:
             pe: addLabel('an electron', 'body small', '#8fb4ff', cardOf('motion')), pp: addLabel('a proton', 'body small', '#ffa06a', cardOf('motion')),
             saa: addLabel('South Atlantic Anomaly', 'body', '#ff8a50', cardOf('saa')), iss: addLabel('ISS', 'ring', '#ffffff', cardOf('iss'))
         };
+        LB.dec = [];   // the other decades on the pole's track, named only when the reader zooms in
+        for (let i = 10; i <= 120; i += 10) if (i !== 100) { const L = addLabel(String(1900 + i), 'body small', '#ffd54f'); L.i = i; LB.dec.push(L); }
         for (const o of ORB) { LB[o.key] = addLabel(o.name, 'body', '#' + o.col.toString(16).padStart(6, '0'), cardOf(o.card)); LB[o.key].auto = true; }
         function place(L, p, show) {
             if (!show || !p) { L.el.hidden = true; return; }
@@ -5540,7 +5544,18 @@ three/build/three.module.js:
             if (k === 'wander') {
                 const p0 = efix(geoToEcef(HIST[0][4], HIST[0][5], 40)), p1 = efix(geoToEcef(HIST[100][4], HIST[100][5], 40)), h = histAt(S.year), pn = efix(geoToEcef(h[4], h[5], 40));
                 place(LB.y1900, p0, visible(p0)); place(LB.y2000, p1, visible(p1) && Math.abs(S.year - 2000) > 6); LB.yNow.set(`north magnetic pole, ${Math.floor(S.year)}`); place(LB.yNow, pn, visible(pn));
-            } else { LB.y1900.el.hidden = LB.y2000.el.hidden = LB.yNow.el.hidden = true; }
+                // the decades between: only closer than the step's own view, and only where a name fits without touching another
+                const zin = (camera.position.distanceTo(controls.target) - RE) / Math.max(1, fitDist(STEPS[S.step].view.fit * RE) - RE), W = canvas.clientWidth, H = canvas.clientHeight, boxes = [];
+                const scr = p => { const v = p.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+                const box = (L, p) => { if (L.el.hidden) return; const [x, y] = scr(p), w = (L.w || 40) + 16; boxes.push(L.el.classList.contains('lft') ? [x - w, y - 12, x + 6, y + 12] : [x - 6, y - 12, x + w, y + 12]); };
+                box(LB.yNow, pn); box(LB.y1900, p0); box(LB.y2000, p1);
+                for (const L of LB.dec) {
+                    const p = efix(geoToEcef(HIST[L.i][4], HIST[L.i][5], 40));
+                    let show = zin < 0.65 && Math.abs(S.year - (1900 + L.i)) > 4 && visible(p);
+                    if (show) { const [x, y] = scr(p), b = [x - 6, y - 12, x + (L.w || 40) + 16, y + 12]; if (boxes.some(q => q[0] < b[2] && b[0] < q[2] && q[1] < b[3] && b[1] < q[3])) show = false; else boxes.push(b); }
+                    place(L, p, show);
+                }
+            } else { LB.y1900.el.hidden = LB.y2000.el.hidden = LB.yNow.el.hidden = true; for (const L of LB.dec) L.el.hidden = true; }
             if (msph && S.mp) {
                 place(LB.wind, FR.toECI([S.bs.R - 3, 0, 23]), k === 'wind');
                 const rb = rBS(0.75, S.bs); place(LB.bow, FR.toECI([rb * Math.cos(0.75), 0, rb * Math.sin(0.75)]), k === 'wind');
