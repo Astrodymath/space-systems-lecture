@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FLYBYS: how we travel between the planets, from two burns around the Earth to Voyager's Grand Tour   version 01.03
+  FLYBYS: how we travel between the planets, from two burns around the Earth to Voyager's Grand Tour   version 01.04
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -48,6 +48,7 @@
     01.01 (25 Nov 2026) Vlad's review: the Voyager readouts have fixed widths (the timeline no longer jumps); the Io film placed 10 h after the closest approach, with a line of sight from each photograph; BepiColombo slower, with Pause, its capture told from the reader's date; spacecraft names and dates in a small card aside, a ring on each moving dot.
     01.03 (29 Nov 2026) Vlad's asks: a new step after the door to Mars, 'Doors to the planets': the cheapest leaving speed for Venus, Mars and Jupiter for every launch day 2026-2035 (tables_planets.py), today's speed and the doors on each chart, and a card of the planets one transfer reaches, with both burns, green where it is possible and red where it is not, and why (numbers from check_hohmann.py). Today's speeds are solved on the exact day (Lambert), not the nearest table day. Every date phrase follows the reader's calendar: BepiColombo's days since the capture and to the separation, ESCAPADE, Europa Clipper (Earth flyby 3 Dec 2026), Lucy, JUICE, Psyche, Voyager 1 (one light-day on 18 Nov 2026; no data in its signal since 14 Nov 2026). Juno's card says its funded mission ran to 30 Sep 2025.
     01.02 (29 Nov 2026) 'today' is the day the page is opened (?today=YYYY-MM-DD to set another): the door to Mars (open or closed, its speed, the next door), ESCAPADE, BepiColombo, the Voyagers' distances, the porkchop.
+    01.04 (29 Nov 2026) Other journeys: Next and Previous take the last journey's path, dots and names away (they stayed on the screen); each journey runs at its own uniform pace, the whole path in 16 s unless its fastest turn around the Sun would then take under 3 s (never over 60 s; Parker, MESSENGER and Webb were far too fast); the date shows month and year while it runs and the whole date, at a fixed width, once it stops.
 ================================================================================================================
 -->
 <head>
@@ -6730,11 +6731,15 @@ three/build/three.module.js:
             const l2 = glowDot(COL.violet, 10); l2.position.set(1.5, 0, 0); near.add(l2);
             const NL = { earth: lbl(K, 'Earth', 'body', COL.blue), l2: lbl(K, 'L2', 'body small', COL.violet), moon: lbl(K, 'the Moon’s orbit', 'body small', COL.grey), sun: lbl(K, '← to the Sun', 'body small', COL.yellow) };
             const D = { i: 0, jd: 0, play: true, cur: null };
+            const monthStr = jd => { const d = new Date(msOf(jd)); return `${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
             function rotFrame(jd) { const e = helioJ('earth', jd), x = norm3(e), z = [0, 0, 1], y = cross3(z, x); return { x, y, z }; }
             function webbAt(jd) { const p = misAt('jwst_earth', jd), f = rotFrame(jd); return [dot3(p, f.x) / 1e6, dot3(p, f.y) / 1e6, dot3(p, f.z) / 1e6]; }
             function choose(i) {
                 D.i = (i + M.length) % M.length; const m = M[D.i], sp = misSpan(m.key);
-                if (D.cur) { group.remove(D.cur.obj); D.cur.labels.forEach(l => put(l, null)); }
+                if (D.cur) {   // the journey before goes: its path and dots (held by helio or near), its names
+                    if (D.cur.obj.parent) D.cur.obj.parent.remove(D.cur.obj);
+                    for (const L of [...D.cur.labels, ...D.cur.fbs.map(f => f.label)]) { put(L, null); L.el.remove(); const j = LBL.indexOf(L); if (j >= 0) LBL.splice(j, 1); }
+                }
                 const obj = new T.Group(), labels = []; let line, fbs = [];
                 if (m.earth) {
                     const pts = []; for (let j = sp[0] + 30; j <= sp[1]; j += 2) pts.push(V(webbAt(j)));
@@ -6751,9 +6756,20 @@ three/build/three.module.js:
                 let R = 0; if (m.earth) R = 1.9; else { const v = VOY.mis[m.key].p; for (let k = 0; k < v.length; k += 3) R = Math.max(R, Math.hypot(v[k], v[k + 1], v[k + 2])); }
                 // the planets named: the launch planet, the ones flown by, and the outermost one the path reaches (the others crowd the middle)
                 const inside = ALLP.filter(k => len3(helioJ(k, sp[1])) < R * 1.05), show = new Set(['earth', ...m.fly]); if (inside.length) show.add(inside[inside.length - 1]);
-                D.cur = { m, obj, line, dot, lab, labels, fbs, sp, show, R: Math.max(R, 1.1) }; D.jd = sp[0]; D.play = true;
+                D.cur = { m, obj, line, dot, lab, labels, fbs, sp, show, R: Math.max(R, 1.1), rate: paceOf(m, sp) }; D.jd = sp[0]; D.play = true;
                 helio.visible = !m.earth; near.visible = !!m.earth;
                 caption(); if (S.started && STEPS[S.step].key === K) flyTo(poseOf(), 1300);
+            }
+            // days per second of the screen: the whole path in 16 s, unless its fastest turn around the Sun (the Webb telescope:
+            // around L2) would then take under 3 s; never longer than 60 s in all. Time stays uniform within a journey.
+            function paceOf(m, sp) {
+                const span = sp[1] - sp[0]; let loop = m.earth ? 180 : Infinity;
+                if (!m.earth) {
+                    const acc = [0]; let q = misAt(m.key, sp[0]);
+                    for (let j = sp[0] + 1; j <= sp[1]; j++) { const p = misAt(m.key, j), c = dot3(p, q) / (len3(p) * len3(q)); acc.push(acc[acc.length - 1] + Math.acos(clamp(c, -1, 1))); q = p; }
+                    for (let i = 0, k = 0; k < acc.length; k++) { while (acc[k] - acc[i + 1] >= TAU) i++; if (acc[k] - acc[i] >= TAU) loop = Math.min(loop, k - i); }
+                }
+                return Math.max(span / 60, Math.min(span / 16, loop / 3));
             }
             function poseOf() { const c = D.cur; if (!c) return { cam: v3(0, -1, 1), tgt: v3() }; if (c.m.earth) return { cam: v3(-0.4, -1.2, 1.1).normalize().multiplyScalar(fitDist(1.75)), tgt: v3(0.75, 0, 0) }; return { cam: v3(0.15, -0.8, 1).normalize().multiplyScalar(fitDist(c.R * 1.05)), tgt: v3() }; }
             STEPS.push({
@@ -6769,14 +6785,14 @@ three/build/three.module.js:
                 cards: Object.assign({}, sc.cards, Object.fromEntries(M.map(m => [m.key, () => ({ name: m.name, meta: m.who, col: m.col, text: m.text + (m.earth ? '' : ' The line is its path as JPL Horizons gives it, from launch to its arrival or to today.'), read: m.read, url: m.url })]))),
                 tick(t, dt) {
                     const c = D.cur; if (!c) return; dt = Math.min(dt, 0.1);
-                    if (D.play && !FLY.on) { D.jd += (c.sp[1] - c.sp[0]) / 16 * dt; if (D.jd >= c.sp[1]) { D.jd = c.sp[1]; D.play = false; } }
+                    if (D.play && !FLY.on) { D.jd += c.rate * dt; if (D.jd >= c.sp[1]) { D.jd = c.sp[1]; D.play = false; } }
                     const jd = D.jd; c.line.upTo(jd);
                     if (c.m.earth) { const p = webbAt(clamp(jd, c.sp[0] + 30, c.sp[1])); c.dot.position.set(p[0], p[1], p[2]); }
                     else { for (const k of ALLP) sc.set(k, helioJ(k, jd)); const p = misAt(c.m.key, jd); c.dot.position.set(p[0], p[1], p[2]); for (const f of c.fbs) f.dot.visible = jd >= f.jd; }
                 },
                 place() {
                     const c = D.cur; if (!c) return;
-                    put(c.lab, c.dot.position.clone()); CRAFTS.set([{ name: c.m.name, col: c.m.col, card: c.m.key, sub: dateStr(D.jd), w: 11 }]);
+                    put(c.lab, c.dot.position.clone()); CRAFTS.set([{ name: c.m.name, col: c.m.col, card: c.m.key, sub: D.play ? monthStr(D.jd) : dateStr(D.jd).padStart(11, '\u2007'), w: 11 }]);
                     if (c.m.earth) { put(NL.earth, v3(0, 0, 0)); put(NL.l2, l2.position.clone()); put(NL.moon, v3(0, -0.3844, 0)); put(NL.sun, v3(-0.75, 0, 0)); for (const k in sc.P) put(sc.P[k].label, null); put(sc.sunL, null); }
                     else { sc.place(); for (const k in sc.P) if (!c.show.has(k)) put(sc.P[k].label, null); for (const k in NL) put(NL[k], null); for (const f of c.fbs) put(f.label, D.jd >= f.jd ? f.dot.position.clone() : null); }
                 }

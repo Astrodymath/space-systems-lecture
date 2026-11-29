@@ -29,7 +29,8 @@ The site holds the interactive pages shown in class. In class each page is open 
 | Israel in space | `pages/israel-in-space.html` | 01.04 |
 | Inside a satellite | `pages/satellite-anatomy.html` | 01.03 |
 | The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.01 |
-| Flybys | `pages/flybys.html` | 01.03 |
+| Arnold | `pages/arnold.html` | 01.00 |
+| Flybys | `pages/flybys.html` | 01.04 |
 
 The pages are built elsewhere and copied here by `build.py`. The copies carry small hooks that tell the site when a page has passed its first or last step. A page opened on its own behaves as before.
 
