@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE SKY RIGHT NOW: every working satellite above the Technion, where it is at this second       version 01.01
+  THE SKY RIGHT NOW: every working satellite above the Technion, where it is at this second       version 01.02
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -55,6 +55,8 @@
     01.00 (24 Nov 2026) the first version.
     01.01 (29 Nov 2026) the members of a chosen group too big to name get a ring on the dome, where they are now, and
           the others fade further; Find, Constellations, Grid and Horizon plane close the card, so the two never overlap.
+    01.02 (29 Nov 2026) on a landscape screen the Find list is in two columns (three on a short screen), so that it fits without scrolling and
+          its last row (the geostationary belt, under "Orbits") is no longer hidden below the bottom of the list.
 ================================================================================================================
 -->
 <head>
@@ -576,6 +578,15 @@
         .drop { display: flex; flex-direction: column; gap: 2px; padding: 8px; min-width: 300px; max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain;
                 border-radius: var(--r-m); background: var(--glass); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
         .drop[hidden] { display: none; }
+        /* a landscape screen: two columns, so the whole list fits without scrolling (a heading stays with its first row) */
+        @media (orientation: landscape) and (min-height: 501px) {
+            .drop { display: block; column-count: 2; column-gap: 6px; width: min(860px, calc(100vw - 2 * clamp(16px, 3vw, 64px))); max-height: calc(100vh - 210px); }
+            .drop-head { break-after: avoid; padding-top: 8px; }
+            .drop-row { width: 100%; min-height: 38px; margin-bottom: 2px; break-inside: avoid; }
+        }
+        @media (orientation: landscape) and (min-height: 501px) and (max-height: 759px) {
+            .drop { column-count: 3; width: min(1080px, calc(100vw - 2 * clamp(16px, 3vw, 64px))); }
+        }
         .drop-head { padding: 10px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
         .drop-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: var(--r-s);
                     background: transparent; color: var(--text-2); font-family: var(--font-ui); font-size: clamp(14px, 1.05vw, 20px); font-weight: 500; cursor: pointer; text-align: left; }
