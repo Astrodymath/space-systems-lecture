@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  SPACE SYSTEMS SCHEMATICS: twelve drawings for the guest lecture, from the four pillars to the ingredients   version 01.04
+  SPACE SYSTEMS SCHEMATICS: twelve drawings for the guest lecture, from the four pillars to the ingredients   version 01.06
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -47,7 +47,7 @@
   Files
     Everything is built into this file. Sources: pages/src_schem/ (assemble.py joins core.js and steps/*.js).
   Versions
-    01.00 (25 Nov 2026) the first look. 01.01 (25 Nov 2026) the bullets in the caption go to their stage. 01.02 (25 Nov 2026) the space era, after the giants. 01.03 (25 Nov 2026) the inclination arc, the sliders in step with the chips, one title size, 'Within reach, and ours', labels kept on screen and apart on every size. 01.04 (25 Nov 2026) i drawn between Z and the angular momentum h, telemetry and command cards, the push and the wheel emptying made visible, a paint change fast-forwards the heat trace to its new average, the rocket equation card with its own trip picker, radial, along-track and cross-track axes, a read-more link on every card that has a serious source. 01.05 (29 Nov 2026) the pointing loop simulated: a sampled computer, a 'magnet' rate law (the turn rate set by the angle left), a wheel with a torque limit and a top speed, six fixed targets in a cycle, control off brakes the wheel and hands its spin to the body, a time warp, live numbers and cards; the Sun's activity on a slider in the torques ladder (F10.7 65 to 300); a change of paint no longer speeds up the orbit; Adelis-SAMSON in theory and in practice (three slightly tilted circular orbits).
+    01.00 (25 Nov 2026) the first look. 01.01 (25 Nov 2026) the bullets in the caption go to their stage. 01.02 (25 Nov 2026) the space era, after the giants. 01.03 (25 Nov 2026) the inclination arc, the sliders in step with the chips, one title size, 'Within reach, and ours', labels kept on screen and apart on every size. 01.04 (25 Nov 2026) i drawn between Z and the angular momentum h, telemetry and command cards, the push and the wheel emptying made visible, a paint change fast-forwards the heat trace to its new average, the rocket equation card with its own trip picker, radial, along-track and cross-track axes, a read-more link on every card that has a serious source. 01.05 (29 Nov 2026) the pointing loop simulated: a sampled computer, a 'magnet' rate law (the turn rate set by the angle left), a wheel with a torque limit and a top speed, six fixed targets in a cycle, control off brakes the wheel and hands its spin to the body, a time warp, live numbers and cards; the Sun's activity on a slider in the torques ladder (F10.7 65 to 300); a change of paint no longer speeds up the orbit; Adelis-SAMSON in theory and in practice (three slightly tilted circular orbits). 01.06 (29 Nov 2026) the pointing loop: a push comes from the side that does not fill the wheel further, so pushes alone no longer fill it (four the same way held more spin than the wheel stores, and the camera drifted for good); back from 'Too much spin', a wheel still full starts empty.
 ================================================================================================================
 -->
 <head>
@@ -5628,6 +5628,10 @@ three/build/three.module.js:
                  - control off: the computer stops asking; the wheel's own driver brakes it to rest, and by the conservation of H
                    its spin goes back into the body, which then turns uniformly (it stops if the satellite held no spin at all);
                  - the numbers are plausible for a microsatellite of about 50 kg: invented, not a real product.
+               CHOSEN FOR THE STORY:
+                 - a push comes from the side that does not fill the wheel further (a spin it already holds is pushed back), so
+                   pushes alone never fill it: only the last stage's steady disturbance does, and the magnetorquers empty it;
+                 - back from the last stage to the first two, a wheel still full of that disturbance's spin starts empty again.
                SIMPLIFIED (animation purposes -- take the control course and you will code something better):
                  - one axis only: real attitude is three axes and quaternions, and the axes couple (gyroscopic terms);
                  - perfect sensors: no star-tracker noise, no gyro drift, no estimator (a Kalman filter in real life);
@@ -5723,7 +5727,12 @@ three/build/three.module.js:
             }
             // a push from outside: it changes the total spin H. With the loop on, the wheel takes it and the camera comes back;
             // with the loop off, nothing stops the turn
-            function push() { D.wb += PUSH / IB; D.kickT = S.t; D.kickCtrl = D.ctrl; }
+            // with the loop off, nothing stops the turn. It comes from the side that does not fill the wheel further: four pushes
+            // the same way would hold more spin (0.12 N m s) than the wheel can store (0.10), and the camera would drift away for good
+            function push() {
+                const s = Htot() > PUSH / 2 ? -1 : 1;
+                D.wb += s * PUSH / IB; D.kickT = S.t; D.kickCtrl = D.ctrl; D.kickS = s; D.kickStop = !D.ctrl && Math.abs(Htot()) < 0.002;
+            }
             function newTarget() { D.ti = (D.ti + 1) % TARGETS.length; }
             function setCtrl(on) { D.ctrl = on; if (on) D.tc = D.t; }
 
@@ -5801,6 +5810,8 @@ three/build/three.module.js:
                 enter(k) { this.onStage(k); },
                 onStage(k) {
                     D.dist = k === 2; if (k !== 2) D.dump = false;
+                    // back from the last stage, the wheel may still be full of the disturbance's spin: the first two stages start it empty
+                    if (k < 2 && Math.abs(Htot()) > PUSH + 0.002) { D.wb = 0; D.W = 0; }
                     if (k === 2) { setCtrl(true); D.warp = 1000; } else if (D.warp === 1000) D.warp = 10;
                 },
                 tick(t, dt) {
@@ -5814,7 +5825,7 @@ three/build/three.module.js:
                     target.setDirection(dir(tgt()));
                     const e = wrap(tgt() - D.th), pts = []; for (let j = 0; j <= 40; j++) { const a = D.th + e * j / 40; pts.push(v3(-1.6 * Math.sin(a), 1.6 * Math.cos(a), 0.02)); } setTube(errArc, pts);
                     marks.forEach((m, j) => { const on = j === D.ti; m.material.opacity = on ? 1 : 0.35; m.scale.setScalar(on ? 1.35 + 0.15 * Math.sin(t * 4) : 1); });
-                    distA.visible = D.dist; dumpA.visible = D.dump && D.ctrl; kickA.visible = t - D.kickT < 1.6; kickA.rotation.z = D.th;
+                    distA.visible = D.dist; dumpA.visible = D.dump && D.ctrl; kickA.visible = t - D.kickT < 1.6; kickA.rotation.z = D.th; kickA.scale.y = D.kickS || 1;
                     D.err = Math.abs(e) * R2D;
                     if (lastTm < 0 || t - lastTm > 0.2) { lastTm = t; telemetry(); }
                 },
@@ -5831,7 +5842,7 @@ three/build/three.module.js:
                     put(L.wheel, v3(0, 0, 0.9).applyAxisAngle(v3(0, 0, 1), D.th).add(v3(0.35, 0, 0)));
                     if (D.dist) put(L.dist, v3(1.35 * Math.cos(-1.7), 1.35 * Math.sin(-1.7), -0.75));
                     if (D.dump && D.ctrl) put(L.dump, v3(1.35 * Math.cos(-0.9), 1.35 * Math.sin(-0.9), -0.95));
-                    const ka = S.t - D.kickT; if (ka < 4) { L.kick.t.textContent = D.kickCtrl ? 'a push: the loop brings it back' : 'a push: nothing stops the turn'; put(L.kick, v3(1.3 * Math.cos(D.th + 1.4), 1.3 * Math.sin(D.th + 1.4), 0.95)); }
+                    const ka = S.t - D.kickT; if (ka < 4) { L.kick.t.textContent = D.kickCtrl ? 'a push: the loop brings it back' : D.kickStop ? 'a push the other way: the turn stops' : 'a push: nothing stops the turn'; const ak = D.th + 1.4 * (D.kickS || 1); put(L.kick, v3(1.3 * Math.cos(ak), 1.3 * Math.sin(ak), 0.95)); }
                 }
             });
         })();
