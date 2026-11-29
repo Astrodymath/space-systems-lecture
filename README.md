@@ -1,1 +1,38 @@
-# space-systems-lecture
+# Introduction to Space Systems: the pages of a guest lecture
+
+A guest lecture given by Dr. Vlad Martinusi in *Introduction to Space Systems* at the Technion on 7 December 2026.
+
+**The website: <https://astrodymath.github.io/space-systems-lecture/>**
+
+The site holds the interactive pages shown in class. In class each page is open for a few minutes; the pages are made to be explored afterwards, at your own pace.
+
+## How the site is laid out
+
+- **`index.html`** is the start page. It shows the running order of the lecture, with the minutes of each part, and a card for every page.
+- **`lecture.html#n`** is the lecture player. It shows part *n* of the running order in a frame that fills the window.
+  - **Moving through a page.** Page Down, the right arrow or the space bar runs the page step by step.
+  - **Between pages.** After a page's last step, the next press opens the next page. Page Up on a page's first step goes back to the page before.
+  - **Full screen.** F11 makes the browser full screen, and it stays so from page to page.
+- **`pages/`** holds the pages themselves. Each one is a single file with its maps, photographs and music built in, so it also works with no network.
+
+## Versions
+
+| Page | File | Version |
+|---|---|---|
+| The window of the ISS | `pages/iss-window.html` | 01.04 |
+| From the plaza to space | `pages/plaza-zoom.html` | 01.06 |
+| Space systems schematics | `pages/space-schematics.html` | 01.04 |
+| Cutting the cone | `pages/cutting-the-cone.html` | 01.03 |
+| The orbit zoo | `pages/orbit-zoo.html` | 01.00 |
+| The sky right now | `pages/live-sky.html` | 01.00 |
+| The magnetic shield | `pages/magnetic-shield.html` | 01.00 |
+| Israel in space | `pages/israel-in-space.html` | 01.04 |
+| Inside a satellite | `pages/satellite-anatomy.html` | 01.03 |
+| The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.01 |
+| Flybys | `pages/flybys.html` | 01.03 |
+
+The pages are built elsewhere and copied here by `build.py`. For the player, the copies carry small hooks that tell it when a page has passed its first or last step. A page opened on its own behaves as before.
+
+## Licence
+
+CC BY-NC 4.0. The logos are not covered. The material built into the pages keeps its own licence. See [LICENSE.md](LICENSE.md) for the details.
