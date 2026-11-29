@@ -8,12 +8,11 @@ The site holds the interactive pages shown in class. In class each page is open 
 
 ## How the site is laid out
 
-- **`index.html`** is the start page. It shows the running order of the lecture, with the minutes of each part, and a card for every page.
-- **`lecture.html#n`** is the lecture player. It shows part *n* of the running order in a frame that fills the window.
-  - **Moving through a page.** Page Down, the right arrow or the space bar runs the page step by step.
+- **`index.html`** opens the lecture on its first page. Each page fills the window.
+  - **Moving through a page.** Page Down, the right arrow or the space bar runs the page step by step. On a touch screen, the small arrows at the sides do the same.
   - **Between pages.** After a page's last step, the next press opens the next page. Page Up on a page's first step goes back to the page before.
   - **Full screen.** F11 makes the browser full screen, and it stays so from page to page.
-- **`pages/`** holds the pages themselves. Each one is a single file with its maps, photographs and music built in, so it also works with no network.
+- **`pages/`** holds the pages themselves. Each one is a single file with its maps, photographs and music built in, so it also works with no network. Each page also works on its own.
 
 ## Versions
 
@@ -31,7 +30,7 @@ The site holds the interactive pages shown in class. In class each page is open 
 | The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.01 |
 | Flybys | `pages/flybys.html` | 01.03 |
 
-The pages are built elsewhere and copied here by `build.py`. For the player, the copies carry small hooks that tell it when a page has passed its first or last step. A page opened on its own behaves as before.
+The pages are built elsewhere and copied here by `build.py`. The copies carry small hooks that tell the site when a page has passed its first or last step. A page opened on its own behaves as before.
 
 ## Licence
 
