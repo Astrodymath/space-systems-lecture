@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.00
+  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.01
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -46,6 +46,7 @@
     page's CelesTrak snapshot into the bands: rerun it whenever that snapshot is refreshed).
   Versions
     01.00 (24 Nov 2026) the first look.
+    01.01 (29 Nov 2026) the last step's headline names the two orbits: GPS = Molniya (both 12 hours).
 ================================================================================================================
 -->
 <head>
@@ -485,6 +486,7 @@
         .cap-kick { font-size: clamp(14px, 1.25vw, 26px); font-weight: 500; color: var(--link); letter-spacing: 0.02em; }
         .cap-big { margin: 0.1em 0 0.12em; font-family: var(--font-mono); font-size: clamp(40px, 5.2vw, 110px); font-weight: 500; line-height: 1.0; color: var(--text); font-variant-numeric: tabular-nums; }
         .cap-big.long { font-size: clamp(30px, 3.4vw, 74px); }
+        .cap-big.longer { font-size: clamp(26px, 2.5vw, 54px); white-space: nowrap; }   /* a headline of words, kept on one line */
         .cap-big.ask { font-family: var(--font-ui); font-weight: 600; color: var(--accent); }
         .cap-line { font-size: clamp(16px, 1.45vw, 30px); line-height: 1.3; color: var(--text-2); }
         .cap-chips { display: flex; flex-wrap: wrap; gap: 0.35em 1em; margin-top: 0.6em; font-size: clamp(14px, 1.2vw, 25px); color: var(--text-2); }
@@ -4992,7 +4994,7 @@ three/build/three.module.js:
         const MOL_N45 = (() => { let n = 0; const T0 = perMin(MOL), K = 2000; for (let j = 0; j < K; j++) { const p = posOf(MOL, T_REF + j * T0 * 60e3 / K); if (Math.asin(p[2] / Math.hypot(...p)) * R2D > 45) n++; } return T0 / 60 * n / K; })();
         function caption() {
             const k = S.step, c = capEl, st = STEPS[k];
-            c.big.classList.remove('ask', 'long'); c.chips.innerHTML = ''; c.kick.textContent = st.title;
+            c.big.classList.remove('ask', 'long', 'longer'); c.chips.innerHTML = ''; c.kick.textContent = st.title;
             if (k === 0) {
                 c.big.textContent = fmt(CNT.all);
                 c.line.textContent = `active satellites, as tracked on ${dateT(T_SNAP)}; two in three are Starlink. They live in bands: low orbits below 2,000 km, medium orbits where the navigation satellites fly, the geostationary ring 35,786 km up, and long ellipses that swing between.`;
@@ -5024,8 +5026,8 @@ three/build/three.module.js:
                 c.line.textContent = `is the tilt at which the bulge stops turning an elongated orbit inside its plane, so its high point stays over the north. Near the top a satellite moves slowly: a Molniya orbit spends ${Math.round(MOL_N45)} of its 12 hours north of 45°, where geostationary satellites sit low on the horizon.`;
                 c.chips.innerHTML = chip('#b99bff', 'Molniya', `${fmt(Math.round(hp(MOL) / 100) * 100)} to ${fmt(Math.round(ha(MOL) / 100) * 100)} km, 12 h`) + chip('#ffb070', 'Tundra', '24 h') + chip(BAND.heo, 'HEO now', fmt(CNT.cls[4]));
             } else {
-                c.big.textContent = '12 h = 12 h'; c.big.classList.add('long');
-                c.line.textContent = `GPS circles at ${fmt(Math.round(heightOf(GPS1) / 100) * 100)} km; a Molniya orbit swings from ${fmt(Math.round(hp(MOL) / 100) * 100)} to ${fmt(Math.round(ha(MOL) / 100) * 100)} km. Same period, because it depends only on the size of the orbit, not on its shape. Make an orbit 4 times bigger and its period is 8 times longer: Kepler’s third law.`;
+                c.big.textContent = 'GPS = Molniya'; c.big.classList.add('longer');
+                c.line.textContent = `Both go round in 12 hours: GPS circles at ${fmt(Math.round(heightOf(GPS1) / 100) * 100)} km; a Molniya orbit swings from ${fmt(Math.round(hp(MOL) / 100) * 100)} to ${fmt(Math.round(ha(MOL) / 100) * 100)} km. Same period, because it depends only on the size of the orbit, not on its shape. Make an orbit 4 times bigger and its period is 8 times longer: Kepler’s third law.`;
                 c.chips.innerHTML = chip('#ffffff', 'ISS', `${Math.round(ISS_MIN)} min`) + chip(SYS.gps, 'GPS', '12 h') + chip(BAND.geo, 'GEO', '24 h') + chip('#b4c2d6', 'the Moon', '27.3 days');
             }
             c.box.classList.add('show'); fitCaption();

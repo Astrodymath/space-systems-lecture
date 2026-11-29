@@ -23,7 +23,7 @@ The site holds the interactive pages shown in class. In class each page is open 
 | From the plaza to space | `pages/plaza-zoom.html` | 01.06 |
 | Space systems schematics | `pages/space-schematics.html` | 01.04 |
 | Cutting the cone | `pages/cutting-the-cone.html` | 01.03 |
-| The orbit zoo | `pages/orbit-zoo.html` | 01.00 |
+| The orbit zoo | `pages/orbit-zoo.html` | 01.01 |
 | The sky right now | `pages/live-sky.html` | 01.00 |
 | The magnetic shield | `pages/magnetic-shield.html` | 01.00 |
 | Israel in space | `pages/israel-in-space.html` | 01.04 |
