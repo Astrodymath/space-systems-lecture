@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.06
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.07
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -88,6 +88,9 @@
       taken off), the Triangulum Galaxy from Hubble's inner mosaic. Laniakea: the clusters open cards and fly-to. Every
       card: a picture with its credit (a click shows it large) and when the light we see left it. The 1 km view: three
       places that matter on a long day at the Technion.
+    01.07 (30 Nov 2026) by night the page shows noon of the reader's day, the Sun at its highest over the plaza: the
+      plaza and Haifa in daylight, and the Sun, the Moon, the planets and the satellites where they are at that hour.
+      The first caption then says so ('The Ullmann plaza, today at noon'); ?now keeps the real moment whatever the hour.
 ================================================================================================================
 -->
 <head>
@@ -4862,6 +4865,22 @@ three/build/three.module.js:
         }
         const eciToEcef = (v, g) => { const c = Math.cos(g), s = Math.sin(g); return [c * v[0] + s * v[1], -s * v[0] + c * v[1], v[2]]; };
 
+        /* ---------- the page's clock: now, unless it is night at the plaza ---------- */
+        // Everything on the page is where it is at one moment, and that moment runs on with the real clock. By night the
+        // plaza and Haifa would be black, so then the moment is noon of the reader's day (the Sun at its highest over the
+        // plaza): the Sun, the Moon, the planets and the satellites are all where they are at that hour. ?now keeps the
+        // real moment whatever the hour.
+        const CLOCK = (() => {
+            const upOf = ms => { const s = eciToEcef(sunDir(ms), gmstOf(ms)); return s[0] * F.U[0] + s[1] * F.U[1] + s[2] * F.U[2]; };
+            const t = Date.now();
+            if (new URLSearchParams(location.search).has('now') || upOf(t) > Math.sin(6 * D2R)) return { off: 0, noon: false };
+            const d = new Date(t), m0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();   // the reader's midnight
+            let best = m0, top = -2;
+            for (let ms = m0; ms < m0 + 86400e3; ms += 60e3) { const u = upOf(ms); if (u > top) { top = u; best = ms; } }
+            return { off: best - t, noon: true };
+        })();
+        const nowMs = () => Date.now() + CLOCK.off;
+
         /* ---------- the Moon's own axes (IAU WGCCRE 2009, within about 1 km of the mean Earth frame), precessed to the date ---------- */
         function precess(v, Tc) {   // IAU 1976 precession, from J2000 to the mean equator and equinox of date
             const as = x => x / 3600 * D2R;
@@ -5570,7 +5589,7 @@ three/build/three.module.js:
             const s = STEPS[k];
             cap.box.classList.remove('show');
             setTimeout(() => {
-                cap.kick.textContent = s.kick; cap.big.textContent = s.big; cap.line.textContent = s.line; cap.big.classList.toggle('long', s.big.length > 14);
+                cap.kick.textContent = s.kick + (k === 0 && CLOCK.noon ? ', today at noon' : ''); cap.big.textContent = s.big; cap.line.textContent = s.line; cap.big.classList.toggle('long', s.big.length > 14);
                 if (k === 7) cap.line.textContent = gnssLine();
                 cap.box.classList.add('show');
             }, 380);
@@ -5765,7 +5784,7 @@ three/build/three.module.js:
                 keepOpacity(g); g.userData.r = PLANE_R[6]; g.scale.setScalar(g.userData.r); g.visible = false; g.userData.f = 0;
                 ECI.add(g); PL[key] = g;
             }
-            orientPlanes(Date.now());
+            orientPlanes(nowMs());
         }
         function orientPlanes(ms) {
             const z = new T.Vector3(0, 0, 1);
@@ -5846,7 +5865,7 @@ three/build/three.module.js:
         }
         function removeLabel(L) { L.el.remove(); const i = LBL.indexOf(L); if (i >= 0) LBL.splice(i, 1); }
         function setupIsrael(list) {   // one name for each place in the ring (Amos-3 and Dror-1 share 4° W)
-            const ms = Date.now(), g = gmstOf(ms);
+            const ms = nowMs(), g = gmstOf(ms);
             S.isr = list;
             S.isr.forEach(s => { s.pretty = prettyIsr(s.name); s.r = eciToEcef(satPos(s, ms), g); s.lon = Math.atan2(s.r[1], s.r[0]) * R2D; });
             S.amos = S.isr.find(s => s.pretty === 'Amos-17') || null;
@@ -5973,7 +5992,7 @@ three/build/three.module.js:
             return { az: ((Math.atan2(p.x, -p.z) * R2D) + 360) % 360, el: Math.asin(p.y / rho) * R2D, rho };
         }
         function gnssInfo() {
-            const { c, s } = S.gsel, ms = Date.now(), r = satPos(s, ms), r1 = satPos(s, ms + 500), r0 = satPos(s, ms - 500);
+            const { c, s } = S.gsel, ms = nowMs(), r = satPos(s, ms), r1 = satPos(s, ms + 500), r0 = satPos(s, ms - 500);
             const R = Math.hypot(...r), v = Math.hypot(r1[0] - r0[0], r1[1] - r0[1], r1[2] - r0[2]), P = 2 * Math.PI / s.el.n, h = Math.floor(P / 3600), mi = Math.round((P - 3600 * h) / 60);
             const hf = fromHaifa(eciToEcef(r, S.gmst)), up = hf.el > 0, yr = launchYear(s), info = GNSS_INFO[c.key];
             const read = [['Height', Math.round((R - RE) / 1000).toLocaleString('en-US') + ' km', 'above the ground'],
@@ -5988,9 +6007,9 @@ three/build/three.module.js:
         }
         function gnssOpen(c, s) {
             if (S.gsel && S.gsel.s === s) { if (S.haifa) haifaClose(); else mainCard.hide(); return; }
-            gnssClear(); S.gsel = { c, s, t: 0, gnss: true, pretty: s.rec ? s.name : `${c.name} (nominal place)`, r: eciToEcef(satPos(s, Date.now()), S.gmst) };
+            gnssClear(); S.gsel = { c, s, t: 0, gnss: true, pretty: s.rec ? s.name : `${c.name} (nominal place)`, r: eciToEcef(satPos(s, nowMs()), S.gmst) };
             if (S.gnssOpen) { S.gnssOpen = false; renderTools(); }
-            ORB.gselLine = lineFrom(orbitPath(s, Date.now(), 360), c.col, 0.95); ECI.add(ORB.gselLine);
+            ORB.gselLine = lineFrom(orbitPath(s, nowMs(), 360), c.col, 0.95); ECI.add(ORB.gselLine);
             haifaOpen(S.gsel);
         }
         function gnssClear() {
@@ -6625,7 +6644,7 @@ three/build/three.module.js:
             COS.gal.matrix.setPosition(new T.Vector3(SUN_GC, 0, -SUN_Z).applyMatrix4(B).multiplyScalar(KPC));
         }
         function buildCosmos() {
-            const ms = Date.now();
+            const ms = nowMs();
             COS.sol = buildSolar(ms); updateSolar(ms);
             COS.gal = buildGalaxy(); COS.lan = buildLaniakea(); COS.uni = buildUniverse();
             placeCosmos(ms); COS.built = true;
@@ -7238,7 +7257,7 @@ three/build/three.module.js:
 
         /* the cards */
         function solCard(b) {
-            const read = [], ms = SOL.ms || Date.now();
+            const read = [], ms = SOL.ms || nowMs();
             const orbitTiles = o => { const P = 2 * Math.PI / Math.sqrt(1.32712440018e20 / (o.a * AU) ** 3) / (365.25 * 86400);
                 read.push(['From the Sun', fmtN(o.a, o.a < 10 ? 2 : 1), 'au'], ['Year', fmtN(P, P < 10 ? 2 : P < 100 ? 1 : 0), 'years'], ['Eccentricity', fmtN(o.e, 3), ''], ['Inclination', fmtN(o.I * R2D, 1), '°']); };
             if (b.pl !== undefined) {
@@ -7563,7 +7582,7 @@ three/build/three.module.js:
 
         /* made with the rest of the Solar System: the small bodies, the camps, Halley's path, the names */
         function solBuild() {
-            const g = COS.sol, ms = Date.now();
+            const g = COS.sol, ms = nowMs();
             SOL.ms = ms; SOL.moonEci = moonPos(ms);
             SOL.small = SOLB.filter(b => b.kind === 'small' || b.kind === 'comet');
             const LBLD = { apophis: 1.2, bennu: 1.2, halley: 1e9, achilles: 2.5, hektor: 2.5, eurybates: 2.5, patroclus: 2.5 };
@@ -8635,7 +8654,7 @@ three/build/three.module.js:
         async function loadSatellites() {
             const sat = await loadSatelliteJs();
             S.iss = makeSat('ISS', TLE_ISS.l1, TLE_ISS.l2); S.sats.iss = 'built in';
-            const ms = Date.now();
+            const ms = nowMs();
             // all at once: the ISS, the geostationary ring and the four navigation constellations (each kept on this computer for a day)
             const [iss, geo, ...gn] = await Promise.all([celestrak('CATNR=25544', 'iss', 2), celestrak('GROUP=geo', 'geo', 24),
                 ...GNSS.map(c => celestrak('GROUP=' + c.group, 'gnss-' + c.key, 24))]);
@@ -8687,7 +8706,7 @@ three/build/three.module.js:
             return true;
         }
         function frame() {
-            const now = performance.now(), ms = Date.now(), dt = Math.min(0.1, (now - (S.lastT || now)) / 1000);
+            const now = performance.now(), ms = nowMs(), dt = Math.min(0.1, (now - (S.lastT || now)) / 1000);
             S.lastT = now;
             S.gmst = gmstOf(ms);
             dirToWorld(eciToEcef(sunDir(ms), S.gmst), U.uSun.value).normalize();
