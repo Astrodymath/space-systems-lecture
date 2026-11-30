@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  SPACE SYSTEMS SCHEMATICS: twelve drawings for the guest lecture, from the four pillars to the ingredients   version 01.07
+  SPACE SYSTEMS SCHEMATICS: twelve drawings for the guest lecture, from the four pillars to the ingredients   version 01.08
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -47,7 +47,7 @@
   Files
     Everything is built into this file. Sources: pages/src_schem/ (assemble.py joins core.js and steps/*.js).
   Versions
-    01.00 (25 Nov 2026) the first look. 01.01 (25 Nov 2026) the bullets in the caption go to their stage. 01.02 (25 Nov 2026) the space era, after the giants. 01.03 (25 Nov 2026) the inclination arc, the sliders in step with the chips, one title size, 'Within reach, and ours', labels kept on screen and apart on every size. 01.04 (25 Nov 2026) i drawn between Z and the angular momentum h, telemetry and command cards, the push and the wheel emptying made visible, a paint change fast-forwards the heat trace to its new average, the rocket equation card with its own trip picker, radial, along-track and cross-track axes, a read-more link on every card that has a serious source. 01.05 (29 Nov 2026) the pointing loop simulated: a sampled computer, a 'magnet' rate law (the turn rate set by the angle left), a wheel with a torque limit and a top speed, six fixed targets in a cycle, control off brakes the wheel and hands its spin to the body, a time warp, live numbers and cards; the Sun's activity on a slider in the torques ladder (F10.7 65 to 300); a change of paint no longer speeds up the orbit; Adelis-SAMSON in theory and in practice (three slightly tilted circular orbits). 01.06 (29 Nov 2026) the pointing loop: a push comes from the side that does not fill the wheel further, so pushes alone no longer fill it (four the same way held more spin than the wheel stores, and the camera drifted for good); back from 'Too much spin', a wheel still full starts empty. 01.07 (30 Nov 2026) the torques ladder: the Sun's slider moves the air's curve smoothly (only what depends on the Sun is drawn again, and the curve glides to the slider in about a tenth of a second), in steps of 1.
+    01.00 (25 Nov 2026) the first look. 01.01 (25 Nov 2026) the bullets in the caption go to their stage. 01.02 (25 Nov 2026) the space era, after the giants. 01.03 (25 Nov 2026) the inclination arc, the sliders in step with the chips, one title size, 'Within reach, and ours', labels kept on screen and apart on every size. 01.04 (25 Nov 2026) i drawn between Z and the angular momentum h, telemetry and command cards, the push and the wheel emptying made visible, a paint change fast-forwards the heat trace to its new average, the rocket equation card with its own trip picker, radial, along-track and cross-track axes, a read-more link on every card that has a serious source. 01.05 (29 Nov 2026) the pointing loop simulated: a sampled computer, a 'magnet' rate law (the turn rate set by the angle left), a wheel with a torque limit and a top speed, six fixed targets in a cycle, control off brakes the wheel and hands its spin to the body, a time warp, live numbers and cards; the Sun's activity on a slider in the torques ladder (F10.7 65 to 300); a change of paint no longer speeds up the orbit; Adelis-SAMSON in theory and in practice (three slightly tilted circular orbits). 01.06 (29 Nov 2026) the pointing loop: a push comes from the side that does not fill the wheel further, so pushes alone no longer fill it (four the same way held more spin than the wheel stores, and the camera drifted for good); back from 'Too much spin', a wheel still full starts empty. 01.07 (30 Nov 2026) the torques ladder: the Sun's slider moves the air's curve smoothly (only what depends on the Sun is drawn again, and the curve glides to the slider in about a tenth of a second), in steps of 1. 01.08 (30 Nov 2026) a slider's name and number keep the width of their longest form ('Very active Sun', 'F10.7 300'), so the slider no longer shifts under the hand when the words change.
 ================================================================================================================
 -->
 <head>
@@ -6688,7 +6688,21 @@ three/build/three.module.js:
             inp.addEventListener('keydown', e => e.stopPropagation());
             ['pointerdown', 'click'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation()));
             b.append(inp, out); if (t.key) { const k = document.createElement('kbd'); k.textContent = t.key; b.appendChild(k); }
-            toolsBox.appendChild(b); return b;
+            toolsBox.appendChild(b);
+            // the name and the number keep the width of their longest form, so the slider stays under the hand while they change
+            const n = Math.max(1, Math.min(400, Math.round((R.max - R.min) / R.step))), vals = [];
+            for (let i = 0; i <= n; i++) vals.push(+(R.min + (R.max - R.min) * i / n).toFixed(6));
+            out.style.minWidth = Math.max(...vals.map(v => String(R.out(v)).length)) + 'ch'; out.style.textAlign = 'right';
+            if (R.name) {
+                const names = [...new Set(vals.map(R.name))];
+                const fit = () => {
+                    const cs = getComputedStyle(nm), g = (fit.c = fit.c || document.createElement('canvas').getContext('2d'));
+                    g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                    nm.style.minWidth = ((Math.max(...names.map(x => g.measureText(x).width)) + 1) / parseFloat(cs.fontSize)).toFixed(3) + 'em';   // in em: it follows the size of the text
+                };
+                fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+            }
+            return b;
         }
         let TOOLS = [];
         function renderTools() { toolsBox.innerHTML = ''; const st = STEPS[S.step]; TOOLS = st.tools ? st.tools(S.stage) || [] : []; TOOLS.forEach(t => t.range ? toolRange(t) : toolButton(t)); }
