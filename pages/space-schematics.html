@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  SPACE SYSTEMS SCHEMATICS: twelve drawings for the guest lecture, from the four pillars to the ingredients   version 01.06
+  SPACE SYSTEMS SCHEMATICS: twelve drawings for the guest lecture, from the four pillars to the ingredients   version 01.07
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -47,7 +47,7 @@
   Files
     Everything is built into this file. Sources: pages/src_schem/ (assemble.py joins core.js and steps/*.js).
   Versions
-    01.00 (25 Nov 2026) the first look. 01.01 (25 Nov 2026) the bullets in the caption go to their stage. 01.02 (25 Nov 2026) the space era, after the giants. 01.03 (25 Nov 2026) the inclination arc, the sliders in step with the chips, one title size, 'Within reach, and ours', labels kept on screen and apart on every size. 01.04 (25 Nov 2026) i drawn between Z and the angular momentum h, telemetry and command cards, the push and the wheel emptying made visible, a paint change fast-forwards the heat trace to its new average, the rocket equation card with its own trip picker, radial, along-track and cross-track axes, a read-more link on every card that has a serious source. 01.05 (29 Nov 2026) the pointing loop simulated: a sampled computer, a 'magnet' rate law (the turn rate set by the angle left), a wheel with a torque limit and a top speed, six fixed targets in a cycle, control off brakes the wheel and hands its spin to the body, a time warp, live numbers and cards; the Sun's activity on a slider in the torques ladder (F10.7 65 to 300); a change of paint no longer speeds up the orbit; Adelis-SAMSON in theory and in practice (three slightly tilted circular orbits). 01.06 (29 Nov 2026) the pointing loop: a push comes from the side that does not fill the wheel further, so pushes alone no longer fill it (four the same way held more spin than the wheel stores, and the camera drifted for good); back from 'Too much spin', a wheel still full starts empty.
+    01.00 (25 Nov 2026) the first look. 01.01 (25 Nov 2026) the bullets in the caption go to their stage. 01.02 (25 Nov 2026) the space era, after the giants. 01.03 (25 Nov 2026) the inclination arc, the sliders in step with the chips, one title size, 'Within reach, and ours', labels kept on screen and apart on every size. 01.04 (25 Nov 2026) i drawn between Z and the angular momentum h, telemetry and command cards, the push and the wheel emptying made visible, a paint change fast-forwards the heat trace to its new average, the rocket equation card with its own trip picker, radial, along-track and cross-track axes, a read-more link on every card that has a serious source. 01.05 (29 Nov 2026) the pointing loop simulated: a sampled computer, a 'magnet' rate law (the turn rate set by the angle left), a wheel with a torque limit and a top speed, six fixed targets in a cycle, control off brakes the wheel and hands its spin to the body, a time warp, live numbers and cards; the Sun's activity on a slider in the torques ladder (F10.7 65 to 300); a change of paint no longer speeds up the orbit; Adelis-SAMSON in theory and in practice (three slightly tilted circular orbits). 01.06 (29 Nov 2026) the pointing loop: a push comes from the side that does not fill the wheel further, so pushes alone no longer fill it (four the same way held more spin than the wheel stores, and the camera drifted for good); back from 'Too much spin', a wheel still full starts empty. 01.07 (30 Nov 2026) the torques ladder: the Sun's slider moves the air's curve smoothly (only what depends on the Sun is drawn again, and the curve glides to the slider in about a tenth of a second), in steps of 1.
 ================================================================================================================
 -->
 <head>
@@ -5854,7 +5854,7 @@ three/build/three.module.js:
             const TH = 1 * D2R, CD = 2.2, AREA = Lc * 2 * Rc, ARM = 0.3, P_SUN = 4.56e-6, QR = 1.6, DIP = 1, BM = 7.8e15;
             // the Sun's activity: F10.7, its radio flux at 10.7 cm in solar flux units, 65 (the quiet Sun of a minimum) to 300 (a very active day)
             const F_MIN = RHO.F[0], F_MAX = RHO.F[RHO.F.length - 1], PRESETS = [70, 150, 250];
-            const ST = { alt: 500, F: 70 };
+            const ST = { alt: 500, F: 70, Ft: 70 };   // F: the Sun drawn now, Ft: the Sun of the slider (F glides to it)
             const sunWord = F => F < 90 ? 'Quiet Sun' : F < 150 ? 'Moderate Sun' : F < 220 ? 'Active Sun' : 'Very active Sun';
             // the density: log10 ρ interpolated linearly in F10.7 between the profiles of the table, then in height (as the atmosphere page does)
             const rho = (h, F) => {
@@ -5879,6 +5879,21 @@ three/build/three.module.js:
             };
             CARDS.gg.url = 'https://en.wikipedia.org/wiki/Gravity-gradient_stabilization'; CARDS.aero.url = 'https://en.wikipedia.org/wiki/Drag_(physics)'; CARDS.srp.url = 'https://en.wikipedia.org/wiki/Radiation_pressure'; CARDS.mag.url = 'https://en.wikipedia.org/wiki/Magnetorquer';
             let REF = null;
+            // the slider moves only what depends on the Sun (the air's curve, its dot and value, who wins), and the drawn F10.7
+            // glides to the slider's in about a tenth of a second, so the curve follows the hand smoothly
+            const GL = { on: false, t: 0 };
+            function glide() {
+                if (GL.on) return; GL.on = true; GL.t = performance.now();
+                const tick = now => {
+                    const dt = Math.min(0.05, (now - GL.t) / 1000); GL.t = now;
+                    ST.F += (ST.Ft - ST.F) * (1 - Math.exp(-dt / 0.08));
+                    if (Math.abs(ST.Ft - ST.F) < 0.05) ST.F = ST.Ft;
+                    if (REF && REF.live && REF.live()) { if (ST.F !== ST.Ft) { requestAnimationFrame(tick); return; } }
+                    else ST.F = ST.Ft;   // the chart is not on the screen: nothing to animate
+                    GL.on = false;
+                };
+                requestAnimationFrame(tick);
+            }
             STEPS.push({
                 key: 'torque', title: 'The torques ladder', kind: '2d', stages: 4, cards: CARDS,
                 minSize: p => p ? [520, 560] : [0, 0],
@@ -5894,10 +5909,10 @@ three/build/three.module.js:
                 tools(k) {
                     if (k < 1) return [];
                     // the slider follows F10.7; the key S steps through a quiet, a moderate and an active Sun
-                    const nextF = () => PRESETS.find(p => p > ST.F) || PRESETS[0];
-                    return [{ label: sunWord(ST.F), key: 'S', col: COL.yellow, title: 'the Sun’s activity: F10.7, its radio flux at 10.7 cm, in solar flux units', aria: 'the Sun’s activity, F10.7',
-                        range: { min: F_MIN, max: F_MAX, step: 5, value: ST.F, out: v => `F10.7 ${v}`, name: sunWord, input: v => { ST.F = v; redraw(true); } },
-                        click: () => { ST.F = nextF(); redraw(true); } }];
+                    const nextF = () => PRESETS.find(p => p > ST.Ft) || PRESETS[0];
+                    return [{ label: sunWord(ST.Ft), key: 'S', col: COL.yellow, title: 'the Sun’s activity: F10.7, its radio flux at 10.7 cm, in solar flux units', aria: 'the Sun’s activity, F10.7',
+                        range: { min: F_MIN, max: F_MAX, step: 1, value: ST.Ft, out: v => `F10.7 ${v}`, name: sunWord, input: v => { ST.Ft = v; glide(); } },
+                        click: () => { ST.Ft = nextF(); glide(); } }];
                 },
                 draw(c) {
                     const { w, h, U } = c, g0 = c.at(0), fs = clamp(U * 0.86, 12.5, 24);
@@ -5908,24 +5923,29 @@ three/build/three.module.js:
                     tx(g0, x1, y1 + fs * 2.1, 'height, km', { size: fs * 0.8, anchor: 'end', cls: 't3' });
                     ln(g0, x0, y1, x1, y1, COL.grey, 1.2, { op: 0.6 });
                     // who wins at each height: a band on top (last stage)
-                    if (c.stage >= 3) {
-                        const g = c.at(3); let prevK = null, xs = x0;
+                    let bandG = null;
+                    const band = g => {
+                        let prevK = null, xs = x0;
                         const win = a => KEYS.reduce((b, q) => TQ[q[0]](a) > TQ[b[0]](a) ? q : b, KEYS[0]);
                         for (let a = H0; a <= H1 + 0.1; a += 2) {
                             const q = win(Math.min(a, H1)); if (prevK && (q !== prevK || a >= H1)) { const xe = X(Math.min(a, H1)); rect(g, xs, y0 - fs * 2.2, xe - xs, fs * 1.5, 3, prevK[2], null, 0, { op: 0.75 }); if (xe - xs > textW(prevK[1], fs * 0.82, 600) + 10) tx(g, (xs + xe) / 2, y0 - fs * 1.45, prevK[1], { size: fs * 0.82, anchor: 'middle', weight: 600, fill: 'var(--sci-bg)' }); xs = xe; }
                             prevK = q;
                         }
+                    };
+                    if (c.stage >= 3) {
+                        const g = c.at(3); bandG = E('g', {}, g); band(bandG);
                         { const two = 'the largest\ntorque', tw = Math.max(textW('the largest', fs * 0.75), textW('torque', fs * 0.75)); if (x0 - 8 - tw > 2) tx(g, x0 - 8, y0 - fs * 1.45, two, { size: fs * 0.75, cls: 't3', anchor: 'end', lh: 1.05 }); else tx(g, x0, Math.max(fs * 0.6, y0 - fs * 2.75), 'the largest torque', { size: fs * 0.75, cls: 't3' }); }
                     }
                     // the curves
-                    const lgx = x1 + fs * 1.2;
+                    const lgx = x1 + fs * 1.2; let airPath = null;
+                    const curve = k => { let d = ''; for (let a = H0; a <= H1; a += 5) d += (a === H0 ? 'M' : 'L') + X(a).toFixed(1) + ',' + Y(TQ[k](a)).toFixed(1); return d; };
                     KEYS.forEach(([k, name, col, st], j) => {
                         if (c.stage < st) return;
                         const g = c.at(st); let d = '';
                         // the air: the band that the Sun's activity sweeps, from F10.7 = 65 to 300, under the curve of the slider's value
                         if (k === 'aero') { let up = '', dn = ''; for (let a = H0; a <= H1; a += 5) up += (a === H0 ? 'M' : 'L') + X(a).toFixed(1) + ',' + Y(TQ.aero(a, F_MAX)).toFixed(1); for (let a = H1; a >= H0; a -= 5) dn += 'L' + X(a).toFixed(1) + ',' + Y(TQ.aero(a, F_MIN)).toFixed(1); E('path', { d: up + dn + 'Z', fill: col, opacity: 0.13, stroke: 'none' }, g); }
-                        for (let a = H0; a <= H1; a += 5) d += (a === H0 ? 'M' : 'L') + X(a).toFixed(1) + ',' + Y(TQ[k](a)).toFixed(1);
-                        pth(g, d, col, 3.2);
+                        d = curve(k);
+                        const cv = pth(g, d, col, 3.2); if (k === 'aero') airPath = cv;
                         const hit = E('g', { class: 'hit', 'data-card': k, tabindex: 0, role: 'button', 'aria-label': name }, g), ly = y0 + fs * 1.0 + j * fs * 2.9;
                         rect(hit, lgx - 6, ly - fs * 1.1, legendW, fs * 2.4, 8, 'rgba(10, 19, 36, 0.7)', col, 1.2, { cls: 'nd' });
                         ln(hit, lgx + 4, ly - fs * 0.1, lgx + fs * 1.4, ly - fs * 0.1, col, 3.2);
@@ -5955,6 +5975,12 @@ three/build/three.module.js:
                     zone.addEventListener('pointermove', e => { if (dragging) fromEv(e); });
                     zone.addEventListener('pointerup', () => { dragging = false; });
                     upd();
+                    REF.live = () => {
+                        if (!airPath || !airPath.isConnected) return false;
+                        airPath.setAttribute('d', curve('aero'));
+                        if (bandG) { bandG.textContent = ''; band(bandG); }
+                        upd(); return true;
+                    };
                 },
                 keys(low, k) { if (k === '[' || k === ']') { ST.alt = clamp(ST.alt + (k === ']' ? 50 : -50), 200, 1000); redraw(true); } }
             });
