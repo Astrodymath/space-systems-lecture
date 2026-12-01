@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FLYBYS: how we travel between the planets, from two burns around the Earth to Voyager's Grand Tour   version 01.04
+  FLYBYS: how we travel between the planets, from two burns around the Earth to Voyager's Grand Tour   version 01.05
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -49,6 +49,7 @@
     01.03 (29 Nov 2026) Vlad's asks: a new step after the door to Mars, 'Doors to the planets': the cheapest leaving speed for Venus, Mars and Jupiter for every launch day 2026-2035 (tables_planets.py), today's speed and the doors on each chart, and a card of the planets one transfer reaches, with both burns, green where it is possible and red where it is not, and why (numbers from check_hohmann.py). Today's speeds are solved on the exact day (Lambert), not the nearest table day. Every date phrase follows the reader's calendar: BepiColombo's days since the capture and to the separation, ESCAPADE, Europa Clipper (Earth flyby 3 Dec 2026), Lucy, JUICE, Psyche, Voyager 1 (one light-day on 18 Nov 2026; no data in its signal since 14 Nov 2026). Juno's card says its funded mission ran to 30 Sep 2025.
     01.02 (29 Nov 2026) 'today' is the day the page is opened (?today=YYYY-MM-DD to set another): the door to Mars (open or closed, its speed, the next door), ESCAPADE, BepiColombo, the Voyagers' distances, the porkchop.
     01.04 (29 Nov 2026) Other journeys: Next and Previous take the last journey's path, dots and names away (they stayed on the screen); each journey runs at its own uniform pace, the whole path in 16 s unless its fastest turn around the Sun would then take under 3 s (never over 60 s; Parker, MESSENGER and Webb were far too fast); the date shows month and year while it runs and the whole date, at a fixed width, once it stops.
+    01.05 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
 ================================================================================================================
 -->
 <head>
@@ -533,9 +534,9 @@
             max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; border-left: 3px solid var(--c, var(--accent));
         }
         .card.show { opacity: 1; transform: translate(0, -50%); visibility: visible; transition: opacity 240ms ease, transform 240ms ease; }
-        .card-title { margin: 0 2.2em 0 0; font-size: clamp(22px, 2.1vw, 44px); font-weight: 600; line-height: 1.15; }
-        .card-meta { margin-top: 0.35em; font-size: clamp(13px, 1.05vw, 21px); color: var(--link); }
-        .card-text { margin: 0.7em 0 0; font-size: clamp(15px, 1.3vw, 27px); line-height: 1.42; color: var(--text-2); }
+        .card-title { margin: 0 2.2em 0 0; font-size: var(--card-fs-title); font-weight: 600; line-height: 1.15; }
+        .card-meta { margin-top: 0.35em; font-size: var(--card-fs-meta); color: var(--link); }
+        .card-text { margin: 0.7em 0 0; font-size: var(--card-fs-text); line-height: 1.42; color: var(--text-2); }
         .card-text:empty { display: none; }
         .card-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
         .card-close:hover { color: var(--text); background: var(--surface-2); }
@@ -543,14 +544,14 @@
         .card-read:empty { display: none; }
         .card-read .rd { display: flex; flex-direction: column; min-width: 0; }
         .card-read .rd.wide { grid-column: 1 / -1; }
-        .card-read .k { font-size: clamp(12px, 0.9vw, 18px); color: var(--text-3); }
+        .card-read .k { font-size: var(--card-fs-key); color: var(--text-3); }
         .card-read .vu { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 0.3em; }
-        .card-read .v { font-family: var(--font-mono); font-size: clamp(20px, 1.75vw, 36px); font-weight: 500; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
-        .card-read .rd.wide .v { font-family: var(--font-ui); font-size: clamp(15px, 1.2vw, 24px); }
-        .card-read .u { font-size: clamp(13px, 1vw, 20px); color: var(--text-3); }
-        .card-live { margin: 0.8em 0 0; font-family: var(--font-mono); font-size: clamp(13px, 1vw, 20px); line-height: 1.35; color: var(--link); }
+        .card-read .v { font-family: var(--font-mono); font-size: var(--card-fs-value); font-weight: 500; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+        .card-read .rd.wide .v { font-family: var(--font-ui); font-size: var(--card-fs-text); }
+        .card-read .u { font-size: var(--card-fs-key); color: var(--text-3); }
+        .card-live { margin: 0.8em 0 0; font-family: var(--font-mono); font-size: var(--card-fs-meta); line-height: 1.35; color: var(--link); }
         .card-live:empty { display: none; }
-        .card-link { display: inline-block; margin-top: 0.9em; font-size: clamp(14px, 1.1vw, 22px); color: var(--link); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+        .card-link { display: inline-block; margin-top: 0.9em; font-size: var(--card-fs-link); color: var(--link); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
         .card-text p { margin: 0.6em 0 0; }
         /* the planets one transfer reaches (the doors step): green rows possible, red rows not, the cell that rules a planet out in deeper red */
         .reach { width: 100%; margin: 0.2em 0 0.3em; border-collapse: separate; border-spacing: 0 3px; font-size: clamp(12px, 0.95vw, 19px); line-height: 1.25; color: var(--text); }
@@ -604,7 +605,7 @@
         @keyframes fin { from { opacity: 0; } }
         .beat { transform-box: fill-box; transform-origin: center; animation: beat 2.2s ease-out infinite; pointer-events: none; }
         @keyframes beat { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
-        .card-go { all: unset; display: inline-block; margin-top: 0.7em; padding: 0.45em 0.9em; border: 1px solid var(--c, var(--accent)); border-radius: 999px; color: var(--c, var(--accent)); cursor: pointer; font-weight: 600; font-size: clamp(14px, 0.95vw, 19px); }
+        .card-go { all: unset; display: inline-block; margin-top: 0.7em; padding: 0.45em 0.9em; border: 1px solid var(--c, var(--accent)); border-radius: 999px; color: var(--c, var(--accent)); cursor: pointer; font-weight: 600; font-size: var(--card-fs-link); }
         .card-go:hover { background: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); } .card-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .dv-pick { all: unset; display: inline-block; margin: 0.3em 0.35em 0 0; padding: 0.18em 0.7em; border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; font-size: 0.86em; color: var(--ink-300); }
         .dv-pick:hover { border-color: var(--c); color: var(--c); } .dv-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -683,18 +684,18 @@
         .photo-img { min-width: 0; min-height: 0; display: grid; place-items: center; }
         .photo-img img { max-width: 100%; max-height: calc(100vh - 2 * clamp(16px, 3vw, 56px)); object-fit: contain; border-radius: 4px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7); }
         .photo-side { min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6em; padding-right: 8px; }
-        .photo-kick { font-size: clamp(14px, 1.1vw, 22px); color: var(--link); font-weight: 500; }
-        .photo-title { margin: 0; font-size: clamp(26px, 2.6vw, 54px); font-weight: 600; line-height: 1.1; color: var(--text); }
-        .photo-date { font-family: var(--font-mono); font-size: clamp(15px, 1.25vw, 26px); color: var(--text-2); }
-        .photo-text { margin: 0.2em 0 0; font-size: clamp(16px, 1.4vw, 29px); line-height: 1.42; color: var(--text-2); }
+        .photo-kick { font-size: var(--card-fs-meta); color: var(--link); font-weight: 500; }
+        .photo-title { margin: 0; font-size: var(--card-fs-title); font-weight: 600; line-height: 1.1; color: var(--text); }
+        .photo-date { font-family: var(--font-mono); font-size: var(--card-fs-meta); color: var(--text-2); }
+        .photo-text { margin: 0.2em 0 0; font-size: var(--card-fs-text); line-height: 1.42; color: var(--text-2); }
         .photo-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7em 1.2em; margin-top: 0.4em; }
-        .photo-read .k { display: block; font-size: clamp(12px, 0.9vw, 18px); color: var(--text-3); }
-        .photo-read .v { font-family: var(--font-mono); font-size: clamp(18px, 1.6vw, 34px); color: var(--text); font-variant-numeric: tabular-nums; }
+        .photo-read .k { display: block; font-size: var(--card-fs-key); color: var(--text-3); }
+        .photo-read .v { font-family: var(--font-mono); font-size: var(--card-fs-value); color: var(--text); font-variant-numeric: tabular-nums; }
         .photo-read .v small { font-size: 0.6em; color: var(--text-3); margin-left: 0.25em; }
-        .photo-cred { font-size: clamp(12px, 0.9vw, 17px); color: var(--text-3); margin-top: auto; padding-top: 0.6em; }
+        .photo-cred { font-size: var(--card-fs-key); color: var(--text-3); margin-top: auto; padding-top: 0.6em; }
         .photo-cred a { color: var(--link); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
         .photo-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 0.4em; }
-        .photo-nav button { all: unset; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--glass-border); color: var(--text-2); cursor: pointer; font-size: clamp(14px, 1vw, 20px); }
+        .photo-nav button { all: unset; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--glass-border); color: var(--text-2); cursor: pointer; font-size: var(--card-fs-link); }
         .photo-nav button:hover { color: var(--text); background: var(--surface-2); } .photo-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.3em; }
         .photo-strip img { width: clamp(44px, 3.6vw, 70px); height: clamp(44px, 3.6vw, 70px); object-fit: cover; border-radius: 4px; opacity: 0.55; cursor: pointer; border: 2px solid transparent; }
@@ -730,7 +731,34 @@
             .photo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto; }
             .photo-img img { max-height: 46vh; }
         }
+        /* === LECTURE CARD TYPE v1 BEGIN === the type sizes of the cards on every page of the guest lecture.
+           One source: pages/card_type/card_type.css. Each page carries this block at the end of its style (written there
+           by card_type_sync.py), and on the website every page also links pages/card-type.css, a copy of this file, which
+           comes after it and wins: change that one file and the cards of all the pages change together.
+           Fluid, as the identity's type: each size grows with the width of the window between a floor and a ceiling.
+           Vlad, 1 Dec 2026, the moderate scale: card text about 15 px on a laptop and 18 px on the hall projector (it was
+           19 and 25), titles 20 and 24 px (were 30 and 40), the floors low enough for a phone, never under 12 px.
+           The caption at the left keeps its own big sizes on large screens; on a phone it shrinks (the last rule). */
+        :root {
+            --card-fs-title: clamp(16px, calc(8px + 0.833vw), 26px);    /* the card's name: 20 px at 1440 px, 24 at 1920 */
+            --card-fs-text:  clamp(13px, calc(6px + 0.625vw), 19px);    /* its text: 15 / 18 */
+            --card-fs-meta:  clamp(12px, calc(7px + 0.417vw), 16px);    /* the line under the name, the live lines: 13 / 15 */
+            --card-fs-key:   clamp(12px, calc(10px + 0.208vw), 15px);   /* the names and units of the numbers, credits: 13 / 14 */
+            --card-fs-value: clamp(16px, calc(8px + 0.833vw), 26px);    /* the numbers: 20 / 24 */
+            --card-fs-link:  clamp(13px, calc(8px + 0.417vw), 17px);    /* the read-more link and the card's buttons: 14 / 16 */
+        }
+        /* a phone, upright or on its side: the caption's sizes, which on a large screen are made for the back of the hall */
+        @media (max-width: 760px), (max-height: 520px) {
+            .cap-kick, .caption.folded .cap-kick { font-size: clamp(12px, 2.8vw, 14px); }
+            .cap-big { font-size: clamp(26px, 7.5vw, 34px); }
+            .cap-big.long, .cap-big.longer, .caption.tight .cap-big.long { font-size: clamp(20px, 5.5vw, 26px); }
+            .caption.folded .cap-big, .caption.folded .cap-big.long { font-size: clamp(14px, 3.6vw, 16px); }
+            .cap-line, .caption.tight .cap-line { font-size: clamp(13px, 3.6vw, 15px); }
+            .cap-chips { font-size: clamp(12px, 3.2vw, 14px); }
+        }
+        /* === LECTURE CARD TYPE v1 END === */
     </style>
+    <link rel="stylesheet" href="card-type.css">
 </head>
 <body>
     <canvas id="view" aria-label="The three-dimensional view of the step"></canvas>

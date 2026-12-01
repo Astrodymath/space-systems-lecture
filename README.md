@@ -19,18 +19,18 @@ The site holds the interactive pages shown in class. In class each page is open 
 | Page | File | Version |
 |---|---|---|
 | The window of the ISS | `pages/iss-window.html` | 01.04 |
-| From the plaza to space | `pages/plaza-zoom.html` | 01.07 |
-| Space systems schematics | `pages/space-schematics.html` | 01.08 |
+| From the plaza to space | `pages/plaza-zoom.html` | 01.08 |
+| Space systems schematics | `pages/space-schematics.html` | 01.09 |
 | Cutting the cone | `pages/cutting-the-cone.html` | 01.04 |
 | Newton's cannon: the game | `pages/cannon-game.html` | 01.02 |
-| The orbit zoo | `pages/orbit-zoo.html` | 01.01 |
-| The sky right now | `pages/live-sky.html` | 01.02 |
-| The magnetic shield | `pages/magnetic-shield.html` | 01.01 |
-| Israel in space | `pages/israel-in-space.html` | 01.04 |
-| Inside a satellite | `pages/satellite-anatomy.html` | 01.03 |
-| The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.01 |
+| The orbit zoo | `pages/orbit-zoo.html` | 01.02 |
+| The sky right now | `pages/live-sky.html` | 01.03 |
+| The magnetic shield | `pages/magnetic-shield.html` | 01.02 |
+| Israel in space | `pages/israel-in-space.html` | 01.05 |
+| Inside a satellite | `pages/satellite-anatomy.html` | 01.04 |
+| The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.02 |
 | Arnold | `pages/arnold.html` | 01.00 |
-| Flybys | `pages/flybys.html` | 01.04 |
+| Flybys | `pages/flybys.html` | 01.05 |
 
 The pages are built elsewhere and copied here by `build.py`. The copies carry small hooks that tell the site when a page has passed its first or last step. A page opened on its own behaves as before.
 

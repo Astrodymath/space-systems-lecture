@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.07
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.08
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -91,6 +91,7 @@
     01.07 (30 Nov 2026) by night the page shows noon of the reader's day, the Sun at its highest over the plaza: the
       plaza and Haifa in daylight, and the Sun, the Moon, the planets and the satellites where they are at that hour.
       The first caption then says so ('The Ullmann plaza, today at noon'); ?now keeps the real moment whatever the hour.
+    01.08 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
 ================================================================================================================
 -->
 <head>
@@ -587,19 +588,19 @@
         }
         .card.show { opacity: 1; transform: translate(0, -50%); visibility: visible; transition: opacity 240ms ease, transform 240ms ease; }
         .card.israel { border-left: 3px solid #4fa3ff; } .card.landing { border-left: 3px solid var(--sci-node); } .card.plan { border-left: 3px solid var(--sci-sun); }
-        .card-title { margin: 0 2.2em 0 0; font-size: clamp(22px, 2.1vw, 44px); font-weight: 600; line-height: 1.15; }
-        .card-meta { margin-top: 0.35em; font-size: clamp(13px, 1.05vw, 21px); color: var(--link); }
-        .card-text { margin-top: 0.7em; font-size: clamp(15px, 1.3vw, 27px); line-height: 1.42; color: var(--text-2); }
+        .card-title { margin: 0 2.2em 0 0; font-size: var(--card-fs-title); font-weight: 600; line-height: 1.15; }
+        .card-meta { margin-top: 0.35em; font-size: var(--card-fs-meta); color: var(--link); }
+        .card-text { margin-top: 0.7em; font-size: var(--card-fs-text); line-height: 1.42; color: var(--text-2); }
         .card-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: transparent; color: var(--text-3); cursor: pointer; }
         .card-close:hover { color: var(--text); background: var(--surface-2); }
 
         .card.part { border-left: 3px solid var(--accent); } .card.gnss { border-left: 3px solid #ffab40; }
         .card-read { margin-top: 0.7em; display: grid; grid-template-columns: auto auto 1fr; column-gap: 0.7em; row-gap: 0.3em; align-items: baseline; }
         .card-read:empty { display: none; }
-        .card-read .k { font-size: clamp(14px, 1.1vw, 22px); color: var(--text-3); }
-        .card-read .v { font-family: var(--font-mono); font-size: clamp(24px, 2.3vw, 46px); font-weight: 500; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
-        .card-read .u { font-size: clamp(13px, 1vw, 20px); color: var(--text-3); }
-        .card-link { display: inline-block; margin-top: 0.9em; font-size: clamp(14px, 1.1vw, 22px); color: var(--link); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+        .card-read .k { font-size: var(--card-fs-key); color: var(--text-3); }
+        .card-read .v { font-family: var(--font-mono); font-size: var(--card-fs-value); font-weight: 500; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+        .card-read .u { font-size: var(--card-fs-key); color: var(--text-3); }
+        .card-link { display: inline-block; margin-top: 0.9em; font-size: var(--card-fs-link); color: var(--link); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
         .card-link:hover { color: var(--text); border-bottom-color: var(--text); }
         .card-link[hidden] { display: none; }
         /* the Solar System up close: the cards of the bodies, with their numbers in tiles, and their places */
@@ -608,11 +609,11 @@
         .card-read.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1em; row-gap: 0.7em; }
         .card-read.tiles .rd { display: flex; flex-direction: column; min-width: 0; }
         .card-read.tiles .rd.wide { grid-column: 1 / -1; }
-        .card-read.tiles .k { font-size: clamp(12px, 0.9vw, 18px); }
+        .card-read.tiles .k { font-size: var(--card-fs-key); }
         .card-read.tiles .vu { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 0.3em; }
-        .card-read.tiles .v { font-size: clamp(20px, 1.75vw, 36px); text-align: left; }
-        .card-read.tiles .rd.wide .v { font-family: var(--font-ui); font-size: clamp(15px, 1.2vw, 24px); font-weight: 500; }
-        .card-live { margin: 0.8em 0 0; font-family: var(--font-mono); font-size: clamp(13px, 1vw, 20px); line-height: 1.35; color: var(--link); }
+        .card-read.tiles .v { font-size: var(--card-fs-value); text-align: left; }
+        .card-read.tiles .rd.wide .v { font-family: var(--font-ui); font-size: var(--card-fs-text); font-weight: 500; }
+        .card-live { margin: 0.8em 0 0; font-family: var(--font-mono); font-size: var(--card-fs-meta); line-height: 1.35; color: var(--link); }
         .card-live[hidden] { display: none; }
         .card-fig { margin: 0.8em 0 0; }
         .card-fig[hidden] { display: none; }
@@ -687,9 +688,9 @@
         .site.part .site-name { display: none; }
         .site.part:hover .site-name, .site.part.picked .site-name, .iss-marks.near .site.part .site-name { display: inline; }
         .iss-head { position: absolute; left: clamp(14px, 2vw, 36px); top: clamp(12px, 2vh, 28px); max-width: 62%; pointer-events: none; }
-        .iss-title { font-size: clamp(22px, 2.2vw, 44px); font-weight: 600; line-height: 1.15; color: var(--text); }
-        .iss-live { margin-top: 0.35em; font-family: var(--font-mono); font-size: clamp(13px, 1.05vw, 21px); line-height: 1.35; color: var(--link); }
-        .iss-facts { margin-top: 0.25em; font-size: clamp(13px, 1vw, 19px); color: var(--text-2); }
+        .iss-title { font-size: var(--card-fs-title); font-weight: 600; line-height: 1.15; color: var(--text); }
+        .iss-live { margin-top: 0.35em; font-family: var(--font-mono); font-size: var(--card-fs-meta); line-height: 1.35; color: var(--link); }
+        .iss-facts { margin-top: 0.25em; font-size: var(--card-fs-meta); color: var(--text-2); }
         .iss-note { position: absolute; left: clamp(14px, 2vw, 36px); bottom: clamp(10px, 1.6vh, 22px); max-width: 58%; font-size: clamp(11px, 0.85vw, 15px); line-height: 1.4; color: var(--text-3); pointer-events: none; }
         .iss-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%;
                      background: var(--glass); color: var(--text-2); cursor: pointer; z-index: 3; }
@@ -713,7 +714,34 @@
             body:has(#card.show) .tools, body:has(#card.show) .credits { opacity: 0; pointer-events: none; }
             .card-read.tiles { column-gap: 0.7em; }
         }
+        /* === LECTURE CARD TYPE v1 BEGIN === the type sizes of the cards on every page of the guest lecture.
+           One source: pages/card_type/card_type.css. Each page carries this block at the end of its style (written there
+           by card_type_sync.py), and on the website every page also links pages/card-type.css, a copy of this file, which
+           comes after it and wins: change that one file and the cards of all the pages change together.
+           Fluid, as the identity's type: each size grows with the width of the window between a floor and a ceiling.
+           Vlad, 1 Dec 2026, the moderate scale: card text about 15 px on a laptop and 18 px on the hall projector (it was
+           19 and 25), titles 20 and 24 px (were 30 and 40), the floors low enough for a phone, never under 12 px.
+           The caption at the left keeps its own big sizes on large screens; on a phone it shrinks (the last rule). */
+        :root {
+            --card-fs-title: clamp(16px, calc(8px + 0.833vw), 26px);    /* the card's name: 20 px at 1440 px, 24 at 1920 */
+            --card-fs-text:  clamp(13px, calc(6px + 0.625vw), 19px);    /* its text: 15 / 18 */
+            --card-fs-meta:  clamp(12px, calc(7px + 0.417vw), 16px);    /* the line under the name, the live lines: 13 / 15 */
+            --card-fs-key:   clamp(12px, calc(10px + 0.208vw), 15px);   /* the names and units of the numbers, credits: 13 / 14 */
+            --card-fs-value: clamp(16px, calc(8px + 0.833vw), 26px);    /* the numbers: 20 / 24 */
+            --card-fs-link:  clamp(13px, calc(8px + 0.417vw), 17px);    /* the read-more link and the card's buttons: 14 / 16 */
+        }
+        /* a phone, upright or on its side: the caption's sizes, which on a large screen are made for the back of the hall */
+        @media (max-width: 760px), (max-height: 520px) {
+            .cap-kick, .caption.folded .cap-kick { font-size: clamp(12px, 2.8vw, 14px); }
+            .cap-big { font-size: clamp(26px, 7.5vw, 34px); }
+            .cap-big.long, .cap-big.longer, .caption.tight .cap-big.long { font-size: clamp(20px, 5.5vw, 26px); }
+            .caption.folded .cap-big, .caption.folded .cap-big.long { font-size: clamp(14px, 3.6vw, 16px); }
+            .cap-line, .caption.tight .cap-line { font-size: clamp(13px, 3.6vw, 15px); }
+            .cap-chips { font-size: clamp(12px, 3.2vw, 14px); }
+        }
+        /* === LECTURE CARD TYPE v1 END === */
     </style>
+    <link rel="stylesheet" href="card-type.css">
 </head>
 <body>
     <canvas id="view" aria-label="From the Ullmann plaza of the Technion to the Moon, through the powers of ten"></canvas>

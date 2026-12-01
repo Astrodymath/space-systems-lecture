@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  SPACE SYSTEMS SCHEMATICS: twelve drawings for the guest lecture, from the four pillars to the ingredients   version 01.08
+  SPACE SYSTEMS SCHEMATICS: twelve drawings for the guest lecture, from the four pillars to the ingredients   version 01.09
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -48,6 +48,7 @@
     Everything is built into this file. Sources: pages/src_schem/ (assemble.py joins core.js and steps/*.js).
   Versions
     01.00 (25 Nov 2026) the first look. 01.01 (25 Nov 2026) the bullets in the caption go to their stage. 01.02 (25 Nov 2026) the space era, after the giants. 01.03 (25 Nov 2026) the inclination arc, the sliders in step with the chips, one title size, 'Within reach, and ours', labels kept on screen and apart on every size. 01.04 (25 Nov 2026) i drawn between Z and the angular momentum h, telemetry and command cards, the push and the wheel emptying made visible, a paint change fast-forwards the heat trace to its new average, the rocket equation card with its own trip picker, radial, along-track and cross-track axes, a read-more link on every card that has a serious source. 01.05 (29 Nov 2026) the pointing loop simulated: a sampled computer, a 'magnet' rate law (the turn rate set by the angle left), a wheel with a torque limit and a top speed, six fixed targets in a cycle, control off brakes the wheel and hands its spin to the body, a time warp, live numbers and cards; the Sun's activity on a slider in the torques ladder (F10.7 65 to 300); a change of paint no longer speeds up the orbit; Adelis-SAMSON in theory and in practice (three slightly tilted circular orbits). 01.06 (29 Nov 2026) the pointing loop: a push comes from the side that does not fill the wheel further, so pushes alone no longer fill it (four the same way held more spin than the wheel stores, and the camera drifted for good); back from 'Too much spin', a wheel still full starts empty. 01.07 (30 Nov 2026) the torques ladder: the Sun's slider moves the air's curve smoothly (only what depends on the Sun is drawn again, and the curve glides to the slider in about a tenth of a second), in steps of 1. 01.08 (30 Nov 2026) a slider's name and number keep the width of their longest form ('Very active Sun', 'F10.7 300'), so the slider no longer shifts under the hand when the words change.
+    01.09 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
 ================================================================================================================
 -->
 <head>
@@ -531,9 +532,9 @@
             max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; border-left: 3px solid var(--c, var(--accent));
         }
         .card.show { opacity: 1; transform: translate(0, -50%); visibility: visible; transition: opacity 240ms ease, transform 240ms ease; }
-        .card-title { margin: 0 2.2em 0 0; font-size: clamp(22px, 2.1vw, 44px); font-weight: 600; line-height: 1.15; }
-        .card-meta { margin-top: 0.35em; font-size: clamp(13px, 1.05vw, 21px); color: var(--link); }
-        .card-text { margin: 0.7em 0 0; font-size: clamp(15px, 1.3vw, 27px); line-height: 1.42; color: var(--text-2); }
+        .card-title { margin: 0 2.2em 0 0; font-size: var(--card-fs-title); font-weight: 600; line-height: 1.15; }
+        .card-meta { margin-top: 0.35em; font-size: var(--card-fs-meta); color: var(--link); }
+        .card-text { margin: 0.7em 0 0; font-size: var(--card-fs-text); line-height: 1.42; color: var(--text-2); }
         .card-text:empty { display: none; }
         .card-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
         .card-close:hover { color: var(--text); background: var(--surface-2); }
@@ -541,14 +542,14 @@
         .card-read:empty { display: none; }
         .card-read .rd { display: flex; flex-direction: column; min-width: 0; }
         .card-read .rd.wide { grid-column: 1 / -1; }
-        .card-read .k { font-size: clamp(12px, 0.9vw, 18px); color: var(--text-3); }
+        .card-read .k { font-size: var(--card-fs-key); color: var(--text-3); }
         .card-read .vu { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 0.3em; }
-        .card-read .v { font-family: var(--font-mono); font-size: clamp(20px, 1.75vw, 36px); font-weight: 500; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
-        .card-read .rd.wide .v { font-family: var(--font-ui); font-size: clamp(15px, 1.2vw, 24px); }
-        .card-read .u { font-size: clamp(13px, 1vw, 20px); color: var(--text-3); }
-        .card-live { margin: 0.8em 0 0; font-family: var(--font-mono); font-size: clamp(13px, 1vw, 20px); line-height: 1.35; color: var(--link); }
+        .card-read .v { font-family: var(--font-mono); font-size: var(--card-fs-value); font-weight: 500; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+        .card-read .rd.wide .v { font-family: var(--font-ui); font-size: var(--card-fs-text); }
+        .card-read .u { font-size: var(--card-fs-key); color: var(--text-3); }
+        .card-live { margin: 0.8em 0 0; font-family: var(--font-mono); font-size: var(--card-fs-meta); line-height: 1.35; color: var(--link); }
         .card-live:empty { display: none; }
-        .card-link { display: inline-block; margin-top: 0.9em; font-size: clamp(14px, 1.1vw, 22px); color: var(--link); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+        .card-link { display: inline-block; margin-top: 0.9em; font-size: var(--card-fs-link); color: var(--link); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
         .card-link:hover { color: var(--text); border-bottom-color: var(--text); }
         .card-link[hidden] { display: none; }
 
@@ -598,7 +599,7 @@
         @keyframes fin { from { opacity: 0; } }
         .beat { transform-box: fill-box; transform-origin: center; animation: beat 2.2s ease-out infinite; pointer-events: none; }
         @keyframes beat { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
-        .card-go { all: unset; display: inline-block; margin-top: 0.7em; padding: 0.45em 0.9em; border: 1px solid var(--c, var(--accent)); border-radius: 999px; color: var(--c, var(--accent)); cursor: pointer; font-weight: 600; font-size: clamp(14px, 0.95vw, 19px); }
+        .card-go { all: unset; display: inline-block; margin-top: 0.7em; padding: 0.45em 0.9em; border: 1px solid var(--c, var(--accent)); border-radius: 999px; color: var(--c, var(--accent)); cursor: pointer; font-weight: 600; font-size: var(--card-fs-link); }
         .card-go:hover { background: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); } .card-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .dv-pick { all: unset; display: inline-block; margin: 0.3em 0.35em 0 0; padding: 0.18em 0.7em; border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; font-size: 0.86em; color: var(--ink-300); }
         .dv-pick:hover { border-color: var(--c); color: var(--c); } .dv-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -644,7 +645,34 @@
         @media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
             body:has(.card.show) .tools { opacity: 0; pointer-events: none; }
         }
+        /* === LECTURE CARD TYPE v1 BEGIN === the type sizes of the cards on every page of the guest lecture.
+           One source: pages/card_type/card_type.css. Each page carries this block at the end of its style (written there
+           by card_type_sync.py), and on the website every page also links pages/card-type.css, a copy of this file, which
+           comes after it and wins: change that one file and the cards of all the pages change together.
+           Fluid, as the identity's type: each size grows with the width of the window between a floor and a ceiling.
+           Vlad, 1 Dec 2026, the moderate scale: card text about 15 px on a laptop and 18 px on the hall projector (it was
+           19 and 25), titles 20 and 24 px (were 30 and 40), the floors low enough for a phone, never under 12 px.
+           The caption at the left keeps its own big sizes on large screens; on a phone it shrinks (the last rule). */
+        :root {
+            --card-fs-title: clamp(16px, calc(8px + 0.833vw), 26px);    /* the card's name: 20 px at 1440 px, 24 at 1920 */
+            --card-fs-text:  clamp(13px, calc(6px + 0.625vw), 19px);    /* its text: 15 / 18 */
+            --card-fs-meta:  clamp(12px, calc(7px + 0.417vw), 16px);    /* the line under the name, the live lines: 13 / 15 */
+            --card-fs-key:   clamp(12px, calc(10px + 0.208vw), 15px);   /* the names and units of the numbers, credits: 13 / 14 */
+            --card-fs-value: clamp(16px, calc(8px + 0.833vw), 26px);    /* the numbers: 20 / 24 */
+            --card-fs-link:  clamp(13px, calc(8px + 0.417vw), 17px);    /* the read-more link and the card's buttons: 14 / 16 */
+        }
+        /* a phone, upright or on its side: the caption's sizes, which on a large screen are made for the back of the hall */
+        @media (max-width: 760px), (max-height: 520px) {
+            .cap-kick, .caption.folded .cap-kick { font-size: clamp(12px, 2.8vw, 14px); }
+            .cap-big { font-size: clamp(26px, 7.5vw, 34px); }
+            .cap-big.long, .cap-big.longer, .caption.tight .cap-big.long { font-size: clamp(20px, 5.5vw, 26px); }
+            .caption.folded .cap-big, .caption.folded .cap-big.long { font-size: clamp(14px, 3.6vw, 16px); }
+            .cap-line, .caption.tight .cap-line { font-size: clamp(13px, 3.6vw, 15px); }
+            .cap-chips { font-size: clamp(12px, 3.2vw, 14px); }
+        }
+        /* === LECTURE CARD TYPE v1 END === */
     </style>
+    <link rel="stylesheet" href="card-type.css">
 </head>
 <body>
     <canvas id="view" aria-label="The three-dimensional view of the step"></canvas>
