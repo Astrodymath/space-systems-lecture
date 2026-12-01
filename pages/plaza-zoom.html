@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.08
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.09
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -92,6 +92,12 @@
       plaza and Haifa in daylight, and the Sun, the Moon, the planets and the satellites where they are at that hour.
       The first caption then says so ('The Ullmann plaza, today at noon'); ?now keeps the real moment whatever the hour.
     01.08 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
+    01.09 (1 Dec 2026) the ISS window has a button 'Where is it now' (or W): a card on the real clock with the ground
+      track (one orbit back, one ahead, the night, the ring inside which the ISS is above the plaza's horizon) and the
+      pass over the plaza: when the station is below the horizon, its next rise (time, azimuth), the highest point and
+      the length of the pass; when it is up, its azimuth, elevation and distance live, and the same for the pass under
+      way; a sky plot of the pass and whether it can be seen with the naked eye. By night the window's live line says
+      that the 3D station is at noon. On a phone the cards of the window are a sheet at the bottom.
 ================================================================================================================
 -->
 <head>
@@ -695,7 +701,33 @@
         .iss-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%;
                      background: var(--glass); color: var(--text-2); cursor: pointer; z-index: 3; }
         .iss-close:hover { color: var(--text); background: var(--surface-2); }
-        .iss-win .card { position: absolute; right: clamp(14px, 2vw, 36px); width: min(32vw, 560px); z-index: 2; }
+        .iss-win .card { position: absolute; right: clamp(14px, 2vw, 36px); top: calc(50% + 30px); width: min(32vw, 560px); max-height: calc(100% - 84px); z-index: 2; }   /* below the window's close button */
+        /* where is it now: the button under the station's name, and its card (the ground track, the pass over the plaza) */
+        .iss-where-btn { pointer-events: auto; display: inline-flex; align-items: center; gap: 0.55em; margin-top: 0.8em; min-height: 36px; padding: 0.4em 1em 0.4em 0.8em;
+                         border: 1px solid var(--accent-line); border-radius: var(--r-pill); background: var(--glass); color: var(--text); font: inherit; font-size: var(--card-fs-link); font-weight: 600; cursor: pointer;
+                         -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+        .iss-where-btn svg { width: 1.15em; height: 1.15em; flex: none; color: var(--accent); }
+        .iss-where-btn:hover { background: var(--surface-2); }
+        .iss-where-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .iss-where-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+        .iss-win .card.where { width: min(36vw, 620px); }
+        #whereMap { display: block; width: 100%; aspect-ratio: 2 / 1; margin-top: 0.7em; border: 1px solid var(--glass-border); border-radius: var(--r-s); background: var(--sci-earth); }
+        .where-legend { display: flex; flex-wrap: wrap; gap: 0.25em 1.1em; margin-top: 0.5em; font-size: var(--card-fs-key); color: var(--text-2); }
+        .where-legend .sw.ring { width: 11px; height: 11px; margin: 0 3px; border: 1.5px solid var(--c); border-radius: 50%; background: rgba(0, 170, 255, 0.16); }
+        .where-legend .sw.ball { box-shadow: 0 0 0 1.5px #fff; }
+        .where-legend .sw.pass { border-top-width: 3px; }
+        .where-legend .sw.night { width: 16px; height: 10px; border: 1px solid var(--glass-border); border-radius: 2px; background: rgba(2, 6, 18, 0.75); }
+        .where-state { margin: 0.8em 0 0; font-size: var(--card-fs-text); font-weight: 600; line-height: 1.35; color: var(--text); }
+        .where-state.up { color: var(--link); }
+        .where-row { display: grid; grid-template-columns: minmax(110px, 32%) 1fr; gap: 1.1em; align-items: center; margin-top: 0.6em; }
+        .where-row .card-read { margin-top: 0; }
+        .where-sky { text-align: center; }
+        #whereSky { display: block; width: 100%; aspect-ratio: 1; }
+        .where-sky-cap { margin-top: 0.2em; font-size: var(--card-fs-key); line-height: 1.3; color: var(--text-3); }
+        .where-eye { margin: 0.7em 0 0; font-size: var(--card-fs-meta); line-height: 1.4; color: var(--text-2); }
+        .where-eye b { font-weight: 600; color: var(--sci-sun); }
+        .card.where .card-text { font-size: var(--card-fs-key); line-height: 1.45; color: var(--text-3); }
+        .card.where { border-left: 3px solid var(--accent); }
         .credits { position: fixed; right: 12px; bottom: 8px; max-width: 44vw; font-size: 10px; line-height: 1.35; color: var(--text-3); text-align: right; pointer-events: none; opacity: 0.75; }
         .loading { position: fixed; left: 50%; top: 50%; translate: -50% -50%; color: var(--text-2); font-size: var(--fs-3); }
         /* phones: upright, the card is a sheet at the bottom; lying, it runs the full height on the right; either way it covers the switches while open */
@@ -713,6 +745,21 @@
         @media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
             body:has(#card.show) .tools, body:has(#card.show) .credits { opacity: 0; pointer-events: none; }
             .card-read.tiles { column-gap: 0.7em; }
+        }
+        /* the cards of the ISS window on a phone: upright a sheet at the bottom, lying the full height on the right */
+        @media (orientation: portrait) {
+            .iss-win .card, .iss-win .card.where { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 64%; transform: translate(0, 12px); }
+            .iss-win .card.show { transform: none; }
+            .iss-head { max-width: calc(100% - 70px); }
+        }
+        @media (orientation: landscape) and (max-height: 500px) {
+            .iss-win .card, .iss-win .card.where { top: 8px; bottom: 8px; right: 8px; width: min(52vw, 460px); max-height: none; transform: translate(12px, 0); }
+            .iss-win .card.show { transform: none; }
+        }
+        @media (max-width: 760px), (max-height: 520px) {
+            .where-row { grid-template-columns: 1fr; }
+            .where-sky { width: min(200px, 70%); margin: 0 auto; }
+            .iss-where-btn { margin-top: 0.6em; }
         }
         /* === LECTURE CARD TYPE v1 BEGIN === the type sizes of the cards on every page of the guest lecture.
            One source: pages/card_type/card_type.css. Each page carries this block at the end of its style (written there
@@ -777,6 +824,10 @@
             <div class="iss-title" id="issTitle">The International Space Station</div>
             <div class="iss-live" id="issLive">&nbsp;</div>
             <div class="iss-facts">109 m by 73 m, about 450 t, with people on board since 2 November 2000</div>
+            <button type="button" class="iss-where-btn" id="issWhereBtn" aria-expanded="false" aria-controls="issWhere" title="Where is it now (key W)">
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c-2.2 2.4-2.2 10 0 12.4M8 1.8c2.2 2.4 2.2 10 0 12.4"/><circle cx="11.6" cy="4.6" r="1.6" fill="currentColor" stroke="none"/></svg>
+                <span>Where is it now</span>
+            </button>
         </div>
         <div class="iss-note">A simplified model of the station as it is in late 2026: its modules, the truss, the eight wings with their new roll-out arrays, and the radiators, in their true sizes, with the arrays facing the real Sun. Visiting ships are not shown. Drag to turn, scroll to zoom, click a marker; Esc closes.</div>
         <button type="button" class="iss-close" id="issClose" aria-label="Close the ISS window">
@@ -792,6 +843,29 @@
         <div class="card-read" id="issCardRead"></div>
         <a class="card-link" id="issCardLink" target="_blank" rel="noopener" hidden>Read more</a>
     </div>
+        <section class="card where" id="issWhere" role="dialog" aria-labelledby="whereTitle" aria-hidden="true">
+            <button type="button" class="card-close" id="issWhereClose" aria-label="Close" title="Close (key W)">
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+            </button>
+            <h2 class="card-title" id="whereTitle">Where is it now</h2>
+            <div class="card-meta" id="whereMeta">&nbsp;</div>
+            <canvas id="whereMap" aria-label="The ground track of the ISS"></canvas>
+            <div class="where-legend">
+                <span class="legend-row"><span class="sw" style="--c: var(--sci-track)"></span>Last orbit</span>
+                <span class="legend-row"><span class="sw dash" style="--c: var(--sci-track)"></span>Next orbit</span>
+                <span class="legend-row"><span class="sw pass" style="--c: #ffffff"></span><span id="whereLegPass">Next pass</span></span>
+                <span class="legend-row"><span class="sw ball" style="--c: var(--sci-satellite)"></span>ISS</span>
+                <span class="legend-row"><span class="sw ring" style="--c: var(--sci-nadir)"></span>Above our horizon</span>
+            </div>
+            <p class="where-state" id="whereState">&nbsp;</p>
+            <div class="where-row">
+                <div class="where-sky"><canvas id="whereSky" aria-label="The pass on the sky of the plaza"></canvas><div class="where-sky-cap">The sky above the plaza, north up</div></div>
+                <div class="card-read" id="whereRead"></div>
+            </div>
+            <p class="where-eye" id="whereEye"></p>
+            <p class="card-text" id="whereNote"></p>
+            <a class="card-link" href="https://spotthestation.nasa.gov/" target="_blank" rel="noopener">Spot the Station, NASA ↗</a>
+        </section>
     </div>
     <div class="credits" id="credits">&nbsp;</div>
     <div class="lightbox" id="lightbox" role="dialog" aria-label="Picture" hidden><img id="lbImg" alt=""><p id="lbCap"></p></div>
@@ -6350,7 +6424,7 @@ three/build/three.module.js:
             IW.open = true; document.getElementById('issWin').hidden = false;
             issResize();
         }
-        function closeIss() { if (!IW.open) return; IW.open = false; issCard.hide(); document.getElementById('issWin').hidden = true; }
+        function closeIss() { if (!IW.open) return; IW.open = false; issCard.hide(); setWhere(false); document.getElementById('issWin').hidden = true; }
         function issResize() { if (!IW.built) return; const w = IW.cv.clientWidth, h = IW.cv.clientHeight; IW.r.setSize(w, h, false); IW.cam.aspect = w / h; IW.cam.updateProjectionMatrix(); }
         function issTick(ms) {   // the station's frame now, the Sun in it, the Earth turning below, and the live line
             const r = satPos(S.iss, ms), r2 = satPos(S.iss, ms + 1000), R = Math.hypot(...r);
@@ -6370,7 +6444,7 @@ three/build/three.module.js:
             if (!IW.liveT || ms - IW.liveT > 500) {
                 IW.liveT = ms;
                 const re = eciToEcef(r, g), lat = Math.atan2(re[2], Math.hypot(re[0], re[1])) * R2D, lon = Math.atan2(re[1], re[0]) * R2D;
-                document.getElementById('issLive').textContent = `Now over ${Math.abs(lat).toFixed(1)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}° ${lon >= 0 ? 'E' : 'W'} · `
+                document.getElementById('issLive').textContent = `${CLOCK.noon ? 'Around noon today, over' : 'Now over'} ${Math.abs(lat).toFixed(1)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}° ${lon >= 0 ? 'E' : 'W'} · `
                     + `${Math.round((R - RE) / 1000)} km up · ${(vel.length() / 1000).toFixed(2)} km/s · ${shadow ? 'in the Earth’s shadow (lit here so you can see it)' : 'in sunlight'}`;
             }
         }
@@ -6391,6 +6465,346 @@ three/build/three.module.js:
             const b = canvas.getBoundingClientRect();
             return Math.hypot(e.clientX - ((v.x + 1) / 2 * b.width + b.left), e.clientY - ((1 - v.y) / 2 * b.height + b.top)) < 22;
         }
+
+        /* ---------- where is the ISS now: its ground track and its passes over the plaza, on the real clock ----------
+           Always the real moment (by night the rest of the page shows noon), with SGP4 from the station's TLE. A pass runs
+           from rise to set above the 0° plane of the plaza's horizon (the geodetic up; no refraction: the Carmel and the
+           buildings hide the lowest few degrees anyway). It is searched every 20 s up to three days ahead, its rise and set
+           refined to about a tenth of a second, its highest point by a golden-section search. Seen with the naked eye: the
+           station in sunlight (outside the Earth's shadow cylinder) while the Sun is more than 6° below the plaza's horizon.
+           The map is the one of the ISS window page (plate carrée, the night of the moment with the cities' lights, the
+           point below the Sun); its ring is the plaza's: inside it the ISS is above our horizon. W or the button opens it. */
+        const WH = { open: false, w: 0, h: 0, dpr: 1, day: null, lights: null, bg: null, tmp: null, shade: null, mask: null, bgT: 0, drawT: 0,
+                     tr: null, trK: 0, trSat: null, pass: null, passSat: null, passT: 0, col: null, html: '' };
+        const HAIFA_TZ = 'Asia/Jerusalem', WH_STEP = 30000;
+        const WH_FMT = (() => {
+            const mk = o => { try { return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: HAIFA_TZ }, o)); } catch (e) { return new Intl.DateTimeFormat('en-GB', o); } };
+            return { t: mk({ hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }), d: mk({ weekday: 'short', day: 'numeric', month: 'short' }),
+                     dm: mk({ day: 'numeric', month: 'short' }) };
+        })();
+        const whT = ms => WH_FMT.t.format(new Date(ms)), whD = ms => WH_FMT.d.format(new Date(ms)).replace(',', '');
+        function haifaOffset(ms) {   // Haifa's offset from UTC at that moment, in minutes (120 in winter, 180 in summer)
+            try {
+                const p = {};
+                new Intl.DateTimeFormat('en-US', { timeZone: HAIFA_TZ, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+                    .formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+                return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(ms / 60000) * 60000) / 60000);
+            } catch (e) { return 120; }
+        }
+        const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+        const compass = az => COMPASS[Math.round(az / 22.5) % 16];
+        const pad2 = n => String(n).padStart(2, '0');
+        const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${pad2(s % 60)}`; };
+        const inWords = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min` : s >= 60 ? `${Math.floor(s / 60)} min ${pad2(s % 60)} s` : `${s} s`; };
+        function lookFromPlaza(r, ms) {   // azimuth (from the north through the east) and elevation in degrees, distance in m
+            const p = eciToEcef(r, gmstOf(ms)), d = [p[0] - F.O[0], p[1] - F.O[1], p[2] - F.O[2]], rho = Math.hypot(d[0], d[1], d[2]);
+            const dot = v => d[0] * v[0] + d[1] * v[1] + d[2] * v[2];
+            return { az: (Math.atan2(dot(F.E), dot(F.N)) * R2D + 360) % 360, el: Math.asin(dot(F.U) / rho) * R2D, rho };
+        }
+        const elAt = (s, ms) => lookFromPlaza(satPos(s, ms), ms).el;
+        function inShadow(r, ms) {   // the Earth's shadow as a cylinder, as in the window above
+            const sE = sunDir(ms), along = r[0] * sE[0] + r[1] * sE[1] + r[2] * sE[2];
+            return along < 0 && Math.hypot(r[0] - along * sE[0], r[1] - along * sE[1], r[2] - along * sE[2]) < RE;
+        }
+        function sunElev(ms) { const s = eciToEcef(sunDir(ms), gmstOf(ms)); return Math.asin(clamp(s[0] * F.U[0] + s[1] * F.U[1] + s[2] * F.U[2], -1, 1)) * R2D; }
+        function subPoint(r, ms) {   // the point below the station: geodetic latitude, longitude (degrees) and height (m)
+            const p = eciToEcef(r, gmstOf(ms)), q = Math.hypot(p[0], p[1]);
+            let la = Math.atan2(p[2], q * (1 - WGS_E2)), N = WGS_A;
+            for (let k = 0; k < 3; k++) { const s = Math.sin(la); N = WGS_A / Math.sqrt(1 - WGS_E2 * s * s); la = Math.atan2(p[2] + WGS_E2 * N * s, q); }
+            return { lat: la * R2D, lon: Math.atan2(p[1], p[0]) * R2D, alt: q / Math.cos(la) - N };
+        }
+        function crossing(s, a, b) {   // the moment between a and b at which the elevation goes through 0°
+            const ea = elAt(s, a) > 0;
+            for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if ((elAt(s, m) > 0) === ea) a = m; else b = m; }
+            return (a + b) / 2;
+        }
+        function findPass(s, t0) {   // the pass under way at t0, or else the next one within three days; null if none
+            const STEP = 20e3;
+            let rise;
+            if (elAt(s, t0) > 0) {
+                let a = t0;
+                while (elAt(s, a - STEP) > 0 && t0 - a < 3600e3) a -= STEP;
+                rise = crossing(s, a - STEP, a);
+            } else {
+                for (let t = t0 + STEP; t < t0 + 3 * 86400e3; t += STEP) if (elAt(s, t) > 0) { rise = crossing(s, t - STEP, t); break; }
+                if (rise === undefined) return null;
+            }
+            let b = rise + STEP;
+            while (elAt(s, b) > 0 && b - rise < 3600e3) b += STEP;
+            const set = crossing(s, b - STEP, b);
+            const n = Math.max(2, Math.ceil((set - rise) / 5000)), pts = [];   // every 5 s or so: where in the sky, sunlit or not, the sky dark or not
+            for (let k = 0; k <= n; k++) {
+                const t = rise + (set - rise) * k / n, r = satPos(s, t), lk = lookFromPlaza(r, t);
+                pts.push({ t, az: lk.az, el: Math.max(0, lk.el), lit: !inShadow(r, t), dark: sunElev(t) < -6, g: subPoint(r, t) });
+            }
+            let kb = 0;
+            pts.forEach((p, k) => { if (p.el > pts[kb].el) kb = k; });
+            let lo = pts[Math.max(0, kb - 1)].t, hi = pts[Math.min(n, kb + 1)].t;
+            const gr = (Math.sqrt(5) - 1) / 2;
+            for (let it = 0; it < 28; it++) { const m1 = hi - gr * (hi - lo), m2 = lo + gr * (hi - lo); if (elAt(s, m1) < elAt(s, m2)) lo = m1; else hi = m2; }
+            const tTop = (lo + hi) / 2, top = lookFromPlaza(satPos(s, tTop), tTop);
+            const vis = pts.filter(p => p.lit && p.dark);
+            return { rise, set, tTop, top, riseAz: lookFromPlaza(satPos(s, rise), rise).az, setAz: lookFromPlaza(satPos(s, set), set).az, pts,
+                     vis: vis.length ? [vis[0].t, vis[vis.length - 1].t] : null, anyDark: pts.some(p => p.dark) };
+        }
+        // the map: the day and the lights at 2048 × 1024, the night of the moment at 192 × 96
+        const whCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+        function whereImages() {
+            const mk = (img, tint) => {
+                const c = whCanvas(2048, 1024), x = c.getContext('2d');
+                if (img) x.drawImage(img, 0, 0, 2048, 1024);
+                if (tint) { x.globalCompositeOperation = 'multiply'; x.fillStyle = tint; x.fillRect(0, 0, 2048, 1024); }
+                return c;
+            };
+            WH.day = mk(U.uDay.value && U.uDay.value.image); WH.lights = mk(U.uLights.value && U.uLights.value.image, '#ffc98a');
+            const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+            WH.col = { track: v('--sci-track'), sat: v('--sci-satellite'), nadir: v('--sci-nadir'), grat: v('--sci-graticule'), eq: v('--sci-equator'),
+                       sun: v('--sci-sun'), text: v('--text'), text2: v('--text-2'), text3: v('--text-3'), mono: v('--font-mono') || 'monospace' };
+        }
+        function whereSize() {
+            const cv = document.getElementById('whereMap'), dpr = Math.min(2, window.devicePixelRatio || 1);
+            const pw = Math.round(cv.clientWidth * dpr), ph = Math.round(pw / 2);
+            if (pw > 0 && (pw !== WH.w || ph !== WH.h)) { cv.width = WH.w = pw; cv.height = WH.h = ph; WH.dpr = dpr; WH.bg = whCanvas(pw, ph); WH.tmp = whCanvas(pw, ph); WH.bgT = 0; }
+        }
+        function whereNight(Le) {
+            const W = 192, H = 96;
+            if (!WH.shade) { WH.shade = whCanvas(W, H); WH.mask = whCanvas(W, H); }
+            const xs = WH.shade.getContext('2d'), xm = WH.mask.getContext('2d'), a = xs.createImageData(W, H), b = xm.createImageData(W, H);
+            for (let j = 0; j < H; j++) {
+                const la = (90 - (j + 0.5) * 180 / H) * D2R, cl = Math.cos(la), sl = Math.sin(la);
+                for (let i = 0; i < W; i++) {
+                    const lo = (-180 + (i + 0.5) * 360 / W) * D2R;
+                    const se = cl * Math.cos(lo) * Le[0] + cl * Math.sin(lo) * Le[1] + sl * Le[2], nt = 1 - smooth(-0.12, 0.02, se), k = 4 * (j * W + i);
+                    a.data[k] = 2; a.data[k + 1] = 6; a.data[k + 2] = 18; a.data[k + 3] = Math.round(196 * nt);
+                    b.data[k] = b.data[k + 1] = b.data[k + 2] = 255; b.data[k + 3] = Math.round(255 * nt * nt);
+                }
+            }
+            xs.putImageData(a, 0, 0); xm.putImageData(b, 0, 0);
+        }
+        const whX = lo => (lo + 180) / 360 * WH.w, whY = la => (90 - la) / 180 * WH.h;
+        const unwrapLon = (l, ref) => { while (l - ref > 180) l -= 360; while (l - ref < -180) l += 360; return l; };
+        function whRing(lat, lon, lam) {   // a circle of angular radius lam around (lat, lon), in unwrapped map coordinates
+            const sp = Math.sin(lat * D2R), cp = Math.cos(lat * D2R), sl = Math.sin(lam), cl = Math.cos(lam), out = [];
+            for (let k = 0; k <= 90; k++) {
+                const az = k * 4 * D2R, la2 = Math.asin(sp * cl + cp * sl * Math.cos(az));
+                const lo2 = lon * D2R + Math.atan2(Math.sin(az) * sl * cp, cl - sp * Math.sin(la2));
+                out.push([whX(unwrapLon(lo2 * R2D, lon)), whY(la2 * R2D)]);
+            }
+            return out;
+        }
+        function whStroke(x, xy, close) {   // a line in unwrapped longitudes, drawn three times a world apart
+            for (const sh of [-WH.w, 0, WH.w]) {
+                x.beginPath(); xy.forEach(([px, py], i) => (i ? x.lineTo(px + sh, py) : x.moveTo(px + sh, py)));
+                if (close) { x.closePath(); x.fill(); }
+                x.stroke();
+            }
+        }
+        function whereBackground(ms, alt) {
+            const { w, h, dpr } = WH, C = WH.col, x = WH.bg.getContext('2d'), Le = eciToEcef(sunDir(ms), gmstOf(ms));
+            x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+            x.drawImage(WH.day, 0, 0, w, h);
+            x.fillStyle = 'rgba(4, 10, 24, 0.14)'; x.fillRect(0, 0, w, h);
+            whereNight(Le); x.drawImage(WH.shade, 0, 0, w, h);
+            const t = WH.tmp.getContext('2d');
+            t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, w, h); t.drawImage(WH.lights, 0, 0, w, h);
+            t.globalCompositeOperation = 'destination-in'; t.drawImage(WH.mask, 0, 0, w, h);
+            x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.85; x.drawImage(WH.tmp, 0, 0);
+            x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+            // the graticule every 30°, the equator brighter, and its labels on small dark plates
+            x.lineWidth = Math.max(1, 0.8 * dpr); x.strokeStyle = C.grat; x.globalAlpha = 0.75; x.beginPath();
+            for (let lo = -150; lo <= 150; lo += 30) { const X = Math.round(whX(lo)) + 0.5; x.moveTo(X, 0); x.lineTo(X, h); }
+            for (let la = -60; la <= 60; la += 30) { if (!la) continue; const Y = Math.round(whY(la)) + 0.5; x.moveTo(0, Y); x.lineTo(w, Y); }
+            x.stroke();
+            x.strokeStyle = C.eq; x.globalAlpha = 0.55; x.beginPath(); x.moveTo(0, Math.round(whY(0)) + 0.5); x.lineTo(w, Math.round(whY(0)) + 0.5); x.stroke(); x.globalAlpha = 1;
+            const fs = Math.max(11, Math.min(13, w / dpr / 42)) * dpr, m = 3 * dpr;
+            x.font = `500 ${fs.toFixed(1)}px ${C.mono}`; x.textBaseline = 'middle'; x.textAlign = 'left';
+            const tag = (s, px, py) => {
+                const tw = x.measureText(s).width, ph = fs * 1.35;
+                x.fillStyle = 'rgba(4, 10, 24, 0.72)'; x.beginPath(); if (x.roundRect) x.roundRect(px, py - ph / 2, tw + 2 * m, ph, 2 * dpr); else x.rect(px, py - ph / 2, tw + 2 * m, ph); x.fill();
+                x.fillStyle = C.text2; x.fillText(s, px + m, py + 0.5 * dpr);
+            };
+            const roomy = w / dpr > 380;
+            (roomy ? [[-120, '120°W'], [-60, '60°W'], [0, '0°'], [60, '60°E'], [120, '120°E']] : [[-120, '120°W'], [0, '0°'], [120, '120°E']]).forEach(([lo, s]) => tag(s, whX(lo) + 2 * dpr, h - fs * 0.9));
+            (roomy ? [[60, '60°N'], [30, '30°N'], [-30, '30°S'], [-60, '60°S']] : [[60, '60°N'], [-60, '60°S']]).forEach(([la, s]) => tag(s, 2 * dpr, whY(la)));
+            // the point below the Sun
+            const sx = whX(Math.atan2(Le[1], Le[0]) * R2D), sy = whY(Math.asin(clamp(Le[2], -1, 1)) * R2D), rs = 3.6 * dpr;
+            x.strokeStyle = C.sun; x.fillStyle = C.sun; x.lineWidth = 1.3 * dpr;
+            x.beginPath(); x.arc(sx, sy, rs, 0, 2 * Math.PI); x.fill(); x.beginPath();
+            for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; x.moveTo(sx + Math.cos(a) * rs * 1.7, sy + Math.sin(a) * rs * 1.7); x.lineTo(sx + Math.cos(a) * rs * 2.5, sy + Math.sin(a) * rs * 2.5); }
+            x.stroke();
+            // the plaza's ring: inside it the station (at its height now) is above our horizon
+            x.fillStyle = 'rgba(0, 170, 255, 0.14)'; x.strokeStyle = C.nadir; x.lineWidth = 1.4 * dpr; x.globalAlpha = 0.95;
+            whStroke(x, whRing(ORIGIN.lat, ORIGIN.lon, Math.acos(RE / (RE + alt))), true);
+            x.globalAlpha = 1;
+        }
+        function whereTechnion(x, fs, m) {   // the plaza's dot and name, in front of the tracks
+            const { dpr } = WH, C = WH.col;
+            const hx = whX(ORIGIN.lon), hy = whY(ORIGIN.lat), rh = 2.6 * dpr;
+            x.fillStyle = C.text; x.strokeStyle = 'rgba(0, 0, 0, 0.75)'; x.lineWidth = 1.2 * dpr;
+            x.beginPath(); x.arc(hx, hy, rh, 0, 2 * Math.PI); x.fill(); x.stroke();
+            x.font = `600 ${fs.toFixed(1)}px ${C.mono}`;   // under its dot, on a dark plate: the ISS's name goes above its own
+            const tw = x.measureText('Technion').width, ty = hy + rh + 3 * dpr, ph = fs * 1.3;
+            x.fillStyle = 'rgba(4, 10, 24, 0.78)'; x.beginPath(); if (x.roundRect) x.roundRect(hx - tw / 2 - m, ty, tw + 2 * m, ph, 2 * dpr); else x.rect(hx - tw / 2 - m, ty, tw + 2 * m, ph); x.fill();
+            x.fillStyle = C.text; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Technion', hx, ty + ph / 2 + 0.5 * dpr);
+            x.textAlign = 'left';
+        }
+        function whereTrack(ms) {   // the ground track on a grid of 30 s, one orbit back and one ahead
+            const k0 = Math.floor(ms / WH_STEP);
+            if (WH.tr && WH.trK === k0 && WH.trSat === S.iss) return WH.tr;
+            const P = 2 * Math.PI / S.iss.el.n * 1000, nB = Math.ceil(P / WH_STEP), pts = [];
+            for (let k = k0 - nB; k <= k0 + nB + 1; k++) { const t = k * WH_STEP, g = subPoint(satPos(S.iss, t), t); pts.push({ t, lat: g.lat, lon: g.lon }); }
+            WH.tr = pts; WH.trK = k0; WH.trSat = S.iss;
+            return pts;
+        }
+        function whereMap(ms, g, P) {
+            if (!WH.w) return;
+            const { w, dpr } = WH, C = WH.col, x = document.getElementById('whereMap').getContext('2d');
+            if (performance.now() - WH.bgT > 5000) { whereBackground(ms, g.alt); WH.bgT = performance.now(); }
+            x.globalAlpha = 1; x.setLineDash([]); x.drawImage(WH.bg, 0, 0);
+            const pts = whereTrack(ms), per = 2 * Math.PI / S.iss.el.n * 1000;
+            let split = pts.findIndex(p => p.t > ms); if (split < 0) split = pts.length;
+            const past = [[whX(g.lon), whY(g.lat)]], next = [[whX(g.lon), whY(g.lat)]];
+            let ref = g.lon;
+            for (let i = split - 1; i >= 0 && pts[i].t >= ms - per; i--) { ref = unwrapLon(pts[i].lon, ref); past.unshift([whX(ref), whY(pts[i].lat)]); }
+            ref = g.lon;
+            for (let i = split; i < pts.length && pts[i].t <= ms + per; i++) { ref = unwrapLon(pts[i].lon, ref); next.push([whX(ref), whY(pts[i].lat)]); }
+            x.lineJoin = 'round'; x.lineCap = 'round'; x.strokeStyle = C.track; x.lineWidth = 1.7 * dpr;
+            const nc = 12, step = Math.ceil((past.length - 1) / nc);
+            for (let c = 0; c < nc; c++) {
+                const seg = past.slice(c * step, Math.min(past.length, (c + 1) * step + 1));
+                if (seg.length < 2) continue;
+                x.globalAlpha = 0.18 + 0.82 * (c + 1) / nc; whStroke(x, seg);
+            }
+            x.globalAlpha = 0.9; x.setLineDash([5 * dpr, 4.5 * dpr]); whStroke(x, next); x.setLineDash([]); x.globalAlpha = 1;
+            // the pass over the plaza, from its rise to its set: white on a dark edge
+            if (P) {
+                let r2 = P.pts[0].g.lon;
+                const seg = P.pts.map(p => { r2 = unwrapLon(p.g.lon, r2); return [whX(r2), whY(p.g.lat)]; });
+                x.strokeStyle = 'rgba(0, 0, 0, 0.65)'; x.lineWidth = 5 * dpr; whStroke(x, seg);
+                x.strokeStyle = '#ffffff'; x.lineWidth = 2.6 * dpr; whStroke(x, seg);
+            }
+            whereTechnion(x, Math.max(11, Math.min(13, w / dpr / 42)) * dpr, 3 * dpr);
+            // the ISS: a red dot with a white ring and a soft glow, and its name
+            const ix = whX(g.lon), iy = whY(g.lat), ri = 4 * dpr;
+            for (const sh of [-w, 0, w]) {
+                const cx = ix + sh;
+                if (cx < -ri * 4 || cx > w + ri * 4) continue;
+                const gl = x.createRadialGradient(cx, iy, 0, cx, iy, ri * 3.6);
+                gl.addColorStop(0, 'rgba(255, 45, 45, 0.45)'); gl.addColorStop(1, 'rgba(255, 45, 45, 0)');
+                x.fillStyle = gl; x.beginPath(); x.arc(cx, iy, ri * 3.6, 0, 2 * Math.PI); x.fill();
+                x.fillStyle = '#ffffff'; x.beginPath(); x.arc(cx, iy, ri + 1.6 * dpr, 0, 2 * Math.PI); x.fill();
+                x.fillStyle = C.sat; x.beginPath(); x.arc(cx, iy, ri, 0, 2 * Math.PI); x.fill();
+                if (cx < 0 || cx > w) continue;
+                const fs = Math.max(11, Math.min(14, w / dpr / 38)) * dpr;
+                x.font = `600 ${fs.toFixed(1)}px ${C.mono}`; x.fillStyle = C.text; x.textBaseline = 'bottom'; x.shadowColor = 'rgba(0, 0, 0, 0.9)'; x.shadowBlur = 3 * dpr;
+                const lx = cx + ri + 4 * dpr, right = lx + x.measureText('ISS').width > w - 2 * dpr;
+                x.textAlign = right ? 'right' : 'left'; x.fillText('ISS', right ? cx - ri - 4 * dpr : lx, iy - ri * 0.6);
+                x.shadowBlur = 0; x.textAlign = 'left'; x.textBaseline = 'middle';
+            }
+        }
+        function whereSky(P, live) {   // the plaza's sky seen as a map from above: the zenith in the middle, the horizon on the rim
+            const cv = document.getElementById('whereSky'), dpr = WH.dpr, N = Math.round(cv.clientWidth * dpr);
+            if (!N) return;
+            if (cv.width !== N) { cv.width = N; cv.height = N; }
+            const x = cv.getContext('2d'), C = WH.col, fs = Math.max(11, Math.min(13, cv.clientWidth / 13)) * dpr, m = fs * 1.4, c = N / 2, R = c - m;
+            x.clearRect(0, 0, N, N); x.setLineDash([]); x.globalAlpha = 1;
+            x.fillStyle = 'rgba(4, 10, 24, 0.6)'; x.beginPath(); x.arc(c, c, R, 0, 2 * Math.PI); x.fill();
+            x.strokeStyle = C.text3; x.lineWidth = dpr; x.stroke();
+            x.globalAlpha = 0.6; x.setLineDash([3 * dpr, 3 * dpr]);
+            for (const e of [30, 60]) { x.beginPath(); x.arc(c, c, R * (90 - e) / 90, 0, 2 * Math.PI); x.stroke(); }
+            x.setLineDash([]); x.globalAlpha = 0.35; x.beginPath(); x.moveTo(c - R, c); x.lineTo(c + R, c); x.moveTo(c, c - R); x.lineTo(c, c + R); x.stroke(); x.globalAlpha = 1;
+            x.font = `600 ${fs.toFixed(1)}px ${C.mono}`; x.fillStyle = C.text2; x.textAlign = 'center'; x.textBaseline = 'middle';
+            x.fillText('N', c, m / 2); x.fillText('S', c, N - m / 2); x.fillText('E', N - m / 2, c); x.fillText('W', m / 2, c);
+            const xy = (az, el) => { const r = R * (90 - clamp(el, 0, 90)) / 90; return [c + r * Math.sin(az * D2R), c - r * Math.cos(az * D2R)]; };
+            const path = pts => { x.beginPath(); pts.forEach((p, i) => { const [u, v] = xy(p.az, p.el); if (i) x.lineTo(u, v); else x.moveTo(u, v); }); x.stroke(); };
+            if (P) {
+                x.lineJoin = 'round'; x.lineCap = 'round';
+                x.strokeStyle = 'rgba(0, 0, 0, 0.6)'; x.lineWidth = 4.5 * dpr; path(P.pts);
+                x.strokeStyle = '#ffffff'; x.lineWidth = 2 * dpr; path(P.pts);
+                if (P.vis) { x.strokeStyle = C.sun; x.lineWidth = 3.2 * dpr; path(P.pts.filter(p => p.t >= P.vis[0] - 1 && p.t <= P.vis[1] + 1)); }
+                const a = P.pts[P.pts.length - 3] || P.pts[0], b = P.pts[P.pts.length - 1], [x1, y1] = xy(a.az, a.el), [x2, y2] = xy(b.az, b.el);
+                const an = Math.atan2(y2 - y1, x2 - x1), L = 8 * dpr;   // an arrow at the set: the way it goes
+                x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(x2, y2);
+                x.lineTo(x2 - L * Math.cos(an - 0.42), y2 - L * Math.sin(an - 0.42)); x.lineTo(x2 - L * Math.cos(an + 0.42), y2 - L * Math.sin(an + 0.42)); x.closePath(); x.fill();
+                const [tx, ty] = xy(P.top.az, P.top.el);
+                x.beginPath(); x.arc(tx, ty, 2.8 * dpr, 0, 2 * Math.PI); x.fill();
+                const s = `${Math.round(P.top.el)}°`, tw = x.measureText(s).width, dx = tx - c, dy = ty - c, d = Math.hypot(dx, dy);
+                let lx = d > 4 * dpr ? tx + dx / d * (tw * 0.5 + 8 * dpr) : tx + tw * 0.5 + 8 * dpr, ly = d > 4 * dpr ? ty + dy / d * (fs * 0.6 + 6 * dpr) : ty;
+                if (Math.hypot(lx - c, ly - c) > R - fs * 0.4) { lx = tx - (d > 4 * dpr ? dx / d : -1) * (tw * 0.5 + 8 * dpr); ly = ty - (d > 4 * dpr ? dy / d : 0) * (fs * 0.6 + 6 * dpr); }
+                x.shadowColor = 'rgba(0, 0, 0, 0.9)'; x.shadowBlur = 3 * dpr; x.fillStyle = C.text; x.fillText(s, lx, ly); x.shadowBlur = 0;
+            }
+            if (live) {
+                const [u, v] = xy(live.az, live.el), ri = 4 * dpr;
+                x.fillStyle = '#ffffff'; x.beginPath(); x.arc(u, v, ri + 1.6 * dpr, 0, 2 * Math.PI); x.fill();
+                x.fillStyle = C.sat; x.beginPath(); x.arc(u, v, ri, 0, 2 * Math.PI); x.fill();
+            }
+        }
+        function whereRead(ms, P, live) {   // the words and the numbers, rebuilt only when they change
+            const off = haifaOffset(ms), mine = -new Date(ms).getTimezoneOffset();
+            let meta = `Real time: ${whD(ms)}, ${whT(ms)} Haifa time (UTC+${off / 60})`;
+            if (mine !== off) meta += ` · ${new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} on your clock`;
+            const where = az => `${compass(az)} (${Math.round(az) % 360}°)`;
+            const day = t => { const d = WH_FMT.dm.format(new Date(t)); return d === WH_FMT.dm.format(new Date(ms)) ? 'today' : d === WH_FMT.dm.format(new Date(ms + 86400e3)) ? 'tomorrow' : whD(t); };
+            const mins = t => (t / 60000).toFixed(1);
+            let state, rows = [], eye = '', up = false;
+            if (!P) state = 'Below the horizon of the plaza, with no pass in the next three days.';
+            else if (live && ms >= P.rise && ms <= P.set) {
+                up = true;
+                state = `Above the horizon of the plaza now: look ${compass(live.az)}, ${Math.round(live.el)}° up.`;
+                rows = [['Azimuth', `${Math.round(live.az) % 360}°`, compass(live.az)],
+                        ['Elevation', `${live.el.toFixed(1)}°`, 'above the horizon'],
+                        ['Distance', Math.round(live.rho / 1000).toLocaleString('en-US'), 'km'],
+                        ['Highest', `${Math.round(P.top.el)}°`, `${P.tTop < ms ? 'was ' : ''}at ${whT(P.tTop)}, ${where(P.top.az)}`],
+                        ['Sets in', mmss(P.set - ms), `min:s, at ${whT(P.set)}, ${where(P.setAz)}`],
+                        ['Lasts', mins(P.set - P.rise), `min, risen at ${whT(P.rise)}, ${where(P.riseAz)}`]];
+            } else {
+                state = `Below the horizon of the plaza. Next pass in ${inWords(P.rise - ms)}${P.top.el < 10 ? `, a low one: ${Math.round(P.top.el)}° at most` : ''}.`;
+                rows = [['Rises', whT(P.rise), `${day(P.rise)}, ${where(P.riseAz)}`],
+                        ['Highest', `${Math.round(P.top.el)}°`, `at ${whT(P.tTop)}, ${where(P.top.az)}`],
+                        ['Sets', whT(P.set), where(P.setAz)],
+                        ['Lasts', mins(P.set - P.rise), 'min, from rise to set']];
+            }
+            if (P) eye = P.vis ? `<b>Seen with the naked eye</b> from ${whT(P.vis[0])} to ${whT(P.vis[1])} (yellow on the sky plot): the station in sunlight, the sky over the plaza dark.`
+                : P.anyDark ? 'Not seen with the naked eye: while the sky is dark the station is in the Earth’s shadow.' : 'Not seen with the naked eye: the pass is in daylight.';
+            const el = S.iss.el, age = (ms - el.epoch) / 86400e3;
+            const note = `${S.iss.rec ? 'SGP4' : 'Kepler with the J2 drift (SGP4 did not load)'} from the TLE of ${WH_FMT.dm.format(new Date(el.epoch))} (${S.sats.iss === 'CelesTrak' ? 'CelesTrak' : 'built in'}), for the Ullmann plaza, 32.78° N, 35.02° E, from the 0° horizon: the Carmel and the buildings hide the lowest degrees.`
+                + (age > 3 ? ` The TLE is ${Math.round(age)} days old: the times may be off by a minute or more.` : '');
+            const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            const html = rows.map(([k, v, u]) => `<span class="k">${esc(k)}</span><span class="v">${esc(v)}</span><span class="u">${esc(u)}</span>`).join('');
+            const key = [meta, state, html, eye, note, up].join('|');
+            if (key === WH.html) return;
+            WH.html = key;
+            document.getElementById('whereMeta').textContent = meta;
+            const st = document.getElementById('whereState'); st.textContent = state; st.classList.toggle('up', up);
+            document.getElementById('whereRead').innerHTML = html;
+            document.getElementById('whereEye').innerHTML = eye;
+            document.getElementById('whereNote').textContent = note;
+            document.getElementById('whereLegPass').textContent = up ? 'This pass' : 'Next pass';
+        }
+        function whereTick(force) {
+            if (!WH.open || !S.iss || !F.O) return;
+            const now = performance.now();
+            if (!force && now - WH.drawT < 500) return;
+            WH.drawT = now;
+            const ms = Date.now();
+            if (WH.passSat !== S.iss || (WH.pass && ms > WH.pass.set) || (!WH.pass && ms - WH.passT > 600e3)) {
+                WH.pass = findPass(S.iss, ms); WH.passSat = S.iss; WH.passT = ms; WH.tr = null;
+            }
+            whereSize();
+            const r = satPos(S.iss, ms), g = subPoint(r, ms), lk = lookFromPlaza(r, ms), live = lk.el > 0 ? lk : null, P = WH.pass;
+            whereMap(ms, g, P);
+            whereSky(P, live);
+            whereRead(ms, P, live);
+        }
+        function setWhere(on) {
+            if (on === WH.open) return;
+            WH.open = on;
+            const card = document.getElementById('issWhere');
+            card.classList.toggle('show', on); card.setAttribute('aria-hidden', on ? 'false' : 'true');
+            document.getElementById('issWhereBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+            if (on) { issCard.hide(); if (!WH.day) whereImages(); WH.html = ''; WH.bgT = 0; whereTick(true); }
+        }
+        issCard.onShow = info => { if (info) setWhere(false); };
 
 
         /* ---------- above the Moon: the Solar System, the Milky Way, Laniakea and the observable universe ----------
@@ -8668,6 +9082,8 @@ three/build/three.module.js:
             }, [7, 8], ISR_COL);
             buildSites();
             document.getElementById('issClose').addEventListener('click', closeIss);
+            document.getElementById('issWhereBtn').addEventListener('click', ev => { ev.stopPropagation(); setWhere(!WH.open); });
+            document.getElementById('issWhereClose').addEventListener('click', ev => { ev.stopPropagation(); setWhere(false); });
             S.ready = true;
             frame(); goStep(0, true);
             setTimeout(musicEl, 1500);   // ready long before the Solar System
@@ -8819,7 +9235,7 @@ three/build/three.module.js:
             ORB.plaza.visible = alt < 900;
             // the line at 100 km: a ring around the Earth seen edge on at that step
             if (IW.open) {   // the ISS window covers the view: only the station is drawn
-                issTick(ms); IW.ctl.update(); IW.r.render(IW.sc, IW.cam); issMarks();
+                issTick(ms); IW.ctl.update(); IW.r.render(IW.sc, IW.cam); issMarks(); whereTick();
             } else {
                 placeLabels(); placeSites(); solPlaceSpots();
                 const farOut = camera.position.distanceTo(U.uEarthC.value) > 3e10;   // far beyond the Moon the Earth and the Moon are under a pixel: not drawn
@@ -8854,7 +9270,7 @@ three/build/three.module.js:
             const W = window.innerWidth, H = window.innerHeight;
             renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
         }
-        window.addEventListener('resize', () => { resize(); if (IW.open) issResize(); });
+        window.addEventListener('resize', () => { resize(); if (IW.open) issResize(); if (WH.open) { WH.bgT = 0; whereTick(true); } });
 
         /* ---------- the music: Bach's Little Fugue (BWV 578), from the Solar System up ----------
            It starts when the zoom leaves the Moon for the Solar System, plays whole and unedited, and stops softly when
@@ -8925,10 +9341,10 @@ three/build/three.module.js:
             else if (k === 'PageUp' || k === 'ArrowLeft' || k === 'Backspace') next(-1);
             else if (k === 'Home') goStep(0);
             else if (k === 'End') goStep(STEPS.length - 1);
-            else if (IW.open && k !== 'f' && k !== 'F') return;
+            else if (IW.open && k !== 'f' && k !== 'F' && k !== 'w' && k !== 'W' && k !== 'Escape') return;
             else if (k >= '0' && k <= '9') goStep(+k);
             else if (k === 'm' || k === 'M') goStep(10);
-            else if (k === 'Escape') { if (lightboxClose()) {} else if (IW.open) { if (issCard.info) issCard.hide(); else closeIss(); } else if (S.haifa) toggleHaifa(); else if (S.findOpen) { S.findOpen = false; renderTools(); } else if (!solEsc() && !dsEsc()) mainCard.hide(); }
+            else if (k === 'Escape') { if (lightboxClose()) {} else if (IW.open) { if (WH.open) setWhere(false); else if (issCard.info) issCard.hide(); else closeIss(); } else if (S.haifa) toggleHaifa(); else if (S.findOpen) { S.findOpen = false; renderTools(); } else if (!solEsc() && !dsEsc()) mainCard.hide(); }
             else if (k === 'e' || k === 'E') togglePlane('eq');
             else if (k === 'c' || k === 'C') togglePlane('ecl');
             else if (k === 'o' || k === 'O') togglePlane('moon');
@@ -8937,6 +9353,7 @@ three/build/three.module.js:
             else if (k === 'g' || k === 'G') { if (S.step === 7) { S.gnssOpen = !S.gnssOpen; renderTools(); } }
             else if ((k === 'u' || k === 'U') && S.step === 12) toggleNearSun();
             else if ((k === 'p' || k === 'P') && S.step >= 11) toggleMusic();
+            else if ((k === 'w' || k === 'W') && IW.open) setWhere(!WH.open);
             else if (k === 'i' || k === 'I') { if (IW.open) closeIss(); else if (S.step >= 5 && S.step <= 8) openIss(); }
             else if (k === 't' || k === 'T') foldCaption(!cap.box.classList.contains('folded'));
             else if (k === 'r' || k === 'R') { if (S.step === 11 && (SOL.focus || SOL.anim)) solBack(); else if (dsOn() && (DS.focus || DS.anim)) dsBack(); else goStep(S.step); }   // back to the step's own view after looking around
