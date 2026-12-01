@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.12
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.13
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -115,6 +115,10 @@
       own switch (N). Gravity has a switch for each body (Earth, Moon, Sun; the word Gravity switches all three),
       and the key G shows them one at a time, then all three together, then none; the legend lists all three, each
       with its switch.
+    01.13 (1 Dec 2026) the observable universe: a card “Why 93 billion light-years?” (W) on why what we see is far
+      wider than the 13.8 billion years the oldest light has travelled (space has stretched under it meanwhile),
+      with a read-more link. The view now backs away much farther, until the whole observable universe is a speck;
+      its glow keeps its brightness as it shrinks, and the labels and our red dot leave once it is small.
 ================================================================================================================
 -->
 <head>
@@ -787,7 +791,7 @@
         .frc-row .p, .frc-row .x { font-size: 0.9em; color: var(--text-2); }
         .frc:not(.sizes) .frc-row .v, .frc:not(.sizes) .frc-row .p, .frc:not(.sizes) .frc-row .x { display: none; }
         .frc-note { margin: 4px 10px 2px; max-width: 64ch; font-size: var(--card-fs-key); line-height: 1.4; color: var(--text-3); }
-        .card.forces { border-left: 3px solid var(--accent); }
+        .card.forces, .card.why { border-left: 3px solid var(--accent); }
         .tool kbd:empty { display: none; }
         .tool.tool-grp { gap: 6px; padding: 4px 10px 4px 14px; cursor: default; }
         .tool.tool-grp:hover { color: var(--text-2); background: var(--glass); }
@@ -814,7 +818,10 @@
         @media (orientation: portrait) { .frc { left: 8px; right: 8px; max-width: none; } }
         @media (orientation: landscape) and (max-height: 500px) { .frc { left: 8px; max-width: min(52vw, 460px); }
             .tools { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 2px; } }   /* a phone lying down: the switches scroll when they do not fit */
-        .card.forces .card-read .u { color: var(--text-2); }
+        .card.forces .card-read .u, .card.why .card-read .u { color: var(--text-2); }
+        .card.why .card-read { grid-template-columns: auto 1fr; row-gap: 0.15em; }   /* each value with its line below it, full width */
+        .card.why .card-read .v { text-align: left; }
+        .card.why .card-read .u { grid-column: 1 / -1; margin-bottom: 0.45em; }
         /* phones: upright, the card is a sheet at the bottom; lying, it runs the full height on the right; either way it covers the switches while open */
         #card { z-index: 6; }
         @media (orientation: portrait) {
@@ -5751,8 +5758,8 @@ three/build/three.module.js:
             closeIss();
             mainCard.hide(); S.haifa = false; S.gnssOpen = false; S.findOpen = false; S.frcOpen = false; gnssClear(); renderMapSw(); solClear(); dsClear();
             controls.minDistance = k <= 3 ? 2 : k === 4 ? 1000 : k === 10 ? 1.08 * MOON_R : k >= 11 ? [2e10, 3e16, 3e21, 3e24][k - 11] : 0.9 * RE;
-            controls.maxDistance = k >= 11 ? [1e15, 1e22, 1e25, 1e28][k - 11] : 3e9;
-            const far = k >= 9 ? 1e28 : 4e9; if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); }
+            controls.maxDistance = k >= 11 ? [1e15, 1e22, 1e25, 1.5e29][k - 11] : 3e9;   // the last step: back away until the whole observable universe is a speck
+            const far = k === 14 ? 1e30 : k >= 9 ? 1e28 : 4e9; if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); }
             COS.nearSun = false;
             flyTo(stepPose(k), instant ? 0 : (k >= 11 ? 9000 : k === 9 ? 7500 : 4800), k, k >= 9);
             showCaption(k);
@@ -6424,6 +6431,18 @@ three/build/three.module.js:
                 url: 'https://en.wikipedia.org/wiki/Orbital_station-keeping'
             }, 'forces');
         }
+        function uniCard() {   // W at the last step: why what we can see is far wider than the universe is old
+            if (S.step !== 14) return;
+            mainCard.show({
+                name: 'Why 93 billion light-years?', kind: 'why', meta: 'The universe is 13.8 billion years old, yet what we can see of it is far wider',
+                text: 'The oldest light we receive, the cosmic microwave background, has travelled for 13.8 billion years. Had space stood still, its source would be 13.8 billion light-years away. But space has been stretching all that time, and it has carried the source far beyond that. Nothing moves through space faster than light, yet nothing limits how fast space itself stretches. So 13.8 billion years is how long the light has travelled, not how far its source is now.',
+                read: [['Then', '42 million ly', 'the distance of the source when the light set out, 380,000 years after the Big Bang'],
+                       ['Stretched since', '×1,100', 'every distance in the universe, while the light was on its way'],
+                       ['Now', '46.5 billion ly', 'to the edge of what we can see, in every direction; twice that is the 93 billion across'],
+                       ['The edge', 'a horizon', 'as far as light has had time to come, around any observer; the universe very likely goes on beyond']],
+                url: 'https://en.wikipedia.org/wiki/Observable_universe', linkText: 'Read more: the observable universe'
+            }, 'why');
+        }
 
         /* ---------- the switches at the top right, by step ---------- */
         const toolsBox = document.getElementById('tools'), TOOL = {};
@@ -6512,6 +6531,7 @@ three/build/three.module.js:
                 if (solLampable(SOL.focus)) { TOOL.light = toolButton('Light on the night side', 'L', '#fff1c8', S.light, toggleLight); TOOL.light.hidden = true; }
                 toolButton('Back to the Solar System', 'R', '#ffd54f', false, solBack).setAttribute('aria-pressed', 'false');
             }
+            if (k === 14) toolButton('Why 93 billion light-years?', 'W', 'var(--accent)', false, uniCard).setAttribute('aria-pressed', 'false');
             if ((k === 12 || k === 13) && (DS.focus || DS.anim)) toolButton(k === 12 ? 'Back to the Milky Way' : 'Back to Laniakea', 'R', '#cfe0ff', false, dsBack).setAttribute('aria-pressed', 'false');
             toolsBox.scrollTop = keepTop;
             frcLegend();
@@ -7245,14 +7265,14 @@ three/build/three.module.js:
                      mesh() {
                          const g = new T.BufferGeometry();
                          g.setAttribute('position', new T.BufferAttribute(P.subarray(0, 3 * k), 3)); g.setAttribute('acol', new T.BufferAttribute(C.subarray(0, 3 * k), 3)); g.setAttribute('asz', new T.BufferAttribute(Z.subarray(0, k), 1));
-                         const m = new T.ShaderMaterial({ uniforms: { uOp: { value: 0 }, uPx: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+                         const m = new T.ShaderMaterial({ uniforms: { uOp: { value: 0 }, uDim: { value: 1 }, uPx: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
                              vertexShader: LOGD_V + `attribute vec3 acol; attribute float asz; uniform float uPx; varying vec3 vC;
                                  void main() { vC = acol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = asz * uPx;
                                      if (mv.z > -1.0 || abs(gl_Position.x) > 1.5 * gl_Position.w || abs(gl_Position.y) > 1.5 * gl_Position.w) { gl_Position = vec4(0.0, 0.0, -2.0, 1.0); gl_PointSize = 0.0; }   // behind or far off the screen: dropped early
                                      #include <logdepthbuf_vertex>
                                  }`,
-                             fragmentShader: LOGD_F + `uniform float uOp; varying vec3 vC;
-                                 void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(vC * smoothstep(1.0, 0.15, r) * uOp, 1.0);
+                             fragmentShader: LOGD_F + `uniform float uOp, uDim; varying vec3 vC;
+                                 void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(vC * smoothstep(1.0, 0.15, r) * uOp * uDim, 1.0);
                                      ${LOGD_END}
                                  }` });
                          const o = new T.Points(g, m); o.frustumCulled = false; return o;
@@ -7443,7 +7463,7 @@ three/build/three.module.js:
                 const a = Math.abs(gy(x * s1, y * s1 + 1.1, z * s1 + 2.3)), b = Math.abs(gy(z * s2 + 0.7, x * s2, y * s2 + 1.9));
                 if (a < 0.16 || (b < 0.1 && r() < 0.6)) { const v = 0.3 + 0.55 * r(); P.add(x, y, z, v, 0.88 * v, 0.75 * v, 1.2 + 0.9 * r()); }
             }
-            g.add(P.mesh());
+            const pts = P.mesh(); g.add(pts); g.userData.pts = pts;
             const cmb = new T.Mesh(new T.SphereGeometry(R_OBS, 160, 80), new T.ShaderMaterial({
                 uniforms: { uOp: { value: 0 } }, transparent: true, depthWrite: false,
                 vertexShader: LOGD_V + `varying vec3 vP, vN, vV; void main() { vP = normalize(position); vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = mat3(modelViewMatrix) * normal, q = -mv.xyz; vN = normalize(n / max(max(abs(n.x), abs(n.y)), abs(n.z))); vV = normalize(q / max(max(abs(q.x), abs(q.y)), abs(q.z))); gl_Position = projectionMatrix * mv;
@@ -7462,7 +7482,7 @@ three/build/three.module.js:
                         ${LOGD_END}
                     }` }));
             cmb.renderOrder = -1; cmb.userData.near = true; g.add(cmb);
-            const lan = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0, 0, 0], 3)), dotsMaterial('#ff3b3b', 12)); lan.frustumCulled = false; g.add(lan);
+            const lan = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0, 0, 0], 3)), dotsMaterial('#ff3b3b', 12)); lan.frustumCulled = false; g.add(lan); g.userData.lan = lan;
             g.traverse(o => { if (o.material) o.material.depthTest = false; });   // all of it glows: no depth test (and none of the cost of one)
             keepOpacity(g); g.visible = false; g.userData.f = 0; ECI.add(g);
             return g;
@@ -7501,15 +7521,22 @@ three/build/three.module.js:
             COS.gaL = addLabel('Great Attractor', 'cos big', inG(COS.lan, LAN.ga), [13], '#ffffff');
             COS.clusters.forEach(c => { c.lbl = addLabel(c.inL ? c.name : `${c.name} (next door)`, 'cos dim', inG(COS.lan, c.p), [13], c.inL ? '#fff3d8' : '#cfe0ff'); });
             // the observable universe
-            addLabel('Laniakea: we are here', 'cos big mw', inG(COS.uni, [0, 0, 0]), [14], '#ff5a5a');
+            { const at = inG(COS.uni, [0, 0, 0]); addLabel('Laniakea: we are here', 'cos big mw', q => COS.uniSmall ? null : at(q), [14], '#ff5a5a'); }
             addLabel('The oldest light: the cosmic microwave background, 380,000 years after the Big Bang', 'cos', q => {
-                if (COS.uni.userData.f <= 0.4) return null;
+                if (COS.uni.userData.f <= 0.4 || COS.uniSmall) return null;
                 const O = COS.uni.localToWorld(new T.Vector3()), Rw = COS.uni.localToWorld(new T.Vector3(R_OBS, 0, 0)).distanceTo(O), tc = camera.position.clone().sub(O), D = tc.length();
                 if (D < 1.05 * Rw) return null;
                 tc.divideScalar(D); const m = camera.matrixWorld.elements, u = new T.Vector3(-m[0] - 0.8 * m[4], -m[1] - 0.8 * m[5], -m[2] - 0.8 * m[6]); u.addScaledVector(tc, -u.dot(tc)).normalize();
                 const k = Rw / D; return q.copy(O).addScaledVector(tc, Rw * k).addScaledVector(u, Rw * Math.sqrt(1 - k * k));
             }, [14], '#ffd2a0');
             solBuild(); dsBuild();
+        }
+        function uniFrame(k) {   // backing away from the observable universe: its foam keeps its brightness as it shrinks (else it piles up into a white disc), and once it is a speck, nothing else is drawn
+            if (!COS.built || k !== 14 || !COS.uni.visible) { COS.uniSmall = false; return; }
+            const O = COS.uni.localToWorld(new T.Vector3()), Rw = R_OBS * MPC, D = camera.position.distanceTo(O), D0 = 2.75 * Rw;
+            COS.uni.userData.pts.material.uniforms.uDim.value = D > D0 ? Math.max(0.02, (D0 / D) ** 2) : 1;
+            const px = Rw / D / Math.tan(camera.fov * D2R / 2) * window.innerHeight / 2;
+            COS.uniSmall = px < 40; COS.uni.userData.lan.visible = !COS.uniSmall;
         }
         function cosmosPose(kind) {   // { target, cam } in the plaza frame
             const C = U.uEarthC.value, w = (o, p) => o.localToWorld(new T.Vector3(...p));
@@ -9564,6 +9591,7 @@ three/build/three.module.js:
             GNSS.forEach(c => { const on = (k === 7 || (k === 8 && S.gnssGeo && (!S.haifa || S.hsat.gnss))) && c.on; fade(c.dots, on, 1, dt); fade(c.lines, on, k === 7 ? 0.2 : 0.1, dt); });
             fade(ORB.geoRing, k === 8 || k === 9, 0.6, dt); fade(ORB.geoDots, k === 8 || k === 9, 1, dt); fade(ORB.isrDots, k === 8, 1, dt);
             frcFrame(ms, dt, k);
+            uniFrame(k);
             fade(ORB.moonOrbit, k === 9 || k === 10, 0.35, dt);
             cosmosFrame(ms, k, dt); solFade(); dsFade();
             fade(ORB.karmanRing, k === 4 && karmanRing(), 0.9, dt);
@@ -9650,7 +9678,7 @@ three/build/three.module.js:
             if (dsOn() && dsHud()) return;
             const a = Math.max(alt, 0);
             altLbl.textContent = S.step >= 9 ? 'Distance from the Earth' : 'Camera height';
-            const ly = a / LY, big = (v, u) => v >= 1e9 ? `${(v / 1e9).toFixed(1)} billion ${u}` : v >= 1e6 ? `${(v / 1e6).toFixed(1)} million ${u}` : `${Math.round(v).toLocaleString('en-US')} ${u}`;
+            const ly = a / LY, big = (v, u) => v >= 1e12 ? `${(v / 1e12).toFixed(1)} trillion ${u}` : v >= 1e9 ? `${(v / 1e9).toFixed(1)} billion ${u}` : v >= 1e6 ? `${(v / 1e6).toFixed(1)} million ${u}` : `${Math.round(v).toLocaleString('en-US')} ${u}`;
             hud.textContent = a < 1000 ? `${a.toFixed(0)} m` : a < 1e5 ? `${(a / 1000).toFixed(1)} km` : a < 1.5e12 ? `${Math.round(a / 1000).toLocaleString('en-US')} km`
                 : ly < 0.5 ? `${(a / AU).toFixed(a < 15 * AU ? 1 : 0)} au` : big(ly, 'light-years');
         }
@@ -9746,6 +9774,7 @@ three/build/three.module.js:
             else if ((k === 'u' || k === 'U') && S.step === 12) toggleNearSun();
             else if ((k === 'p' || k === 'P') && S.step >= 11) toggleMusic();
             else if ((k === 'w' || k === 'W') && IW.open) setWhere(!WH.open);
+            else if ((k === 'w' || k === 'W') && S.step === 14) uniCard();
             else if (k === 'i' || k === 'I') { if (IW.open) closeIss(); else if (S.step >= 5 && S.step <= 8) openIss(); }
             else if (k === 't' || k === 'T') foldCaption(!cap.box.classList.contains('folded'));
             else if (k === 'r' || k === 'R') { if (S.step === 11 && (SOL.focus || SOL.anim)) solBack(); else if (dsOn() && (DS.focus || DS.anim)) dsBack(); else goStep(S.step); }   // back to the step's own view after looking around
