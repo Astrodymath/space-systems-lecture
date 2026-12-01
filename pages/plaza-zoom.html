@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.10
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.11
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -103,6 +103,14 @@
       satellite seen from Haifa) stays folded while its numbers run on. The card of a satellite seen from Haifa has a
       small sky plot beside its text: the path of its pass across the sky (dashed while it is still to come), the 10°
       mask of the receivers for a navigation satellite, where it is now, and when it is in view.
+    01.11 (1 Dec 2026) the forces on the geostationary ring, at that step: arrows at 24 points of the ring, worked out for
+      the page's moment from where the Moon and the Sun really are. Gravity (G): blue to the Earth, white to the Moon,
+      yellow to the Sun; sunlight pressure (S): orange, away from the Sun, none in the Earth's shadow. Each colour is drawn
+      to its own scale. A second view (D) shows what changes the orbit: the Moon and the Sun less the Earth's own fall
+      toward them (their tide), and of the Earth only its oval equator, the pull along the ring (EGM96 to degree 4).
+      The legend at the bottom left names the colours (a click on a row hides that force); Sizes (V) adds each force's
+      size, its share of the Earth's pull and how much its arrows are magnified. "What each force does" (X) opens a card:
+      the tilt, the drift in longitude, the daily bob, and how the operators keep each satellite in its box.
 ================================================================================================================
 -->
 <head>
@@ -750,6 +758,44 @@
         .card.where { border-left: 3px solid var(--accent); }
         .credits { position: fixed; right: 12px; bottom: 8px; max-width: 44vw; font-size: 10px; line-height: 1.35; color: var(--text-3); text-align: right; pointer-events: none; opacity: 0.75; }
         .loading { position: fixed; left: 50%; top: 50%; translate: -50% -50%; color: var(--text-2); font-size: var(--fs-3); }
+        /* 01.11: the legend of the forces on the geostationary ring, at the bottom left; with Sizes (V) it gets its numbers */
+        .frc { position: fixed; left: clamp(16px, 3vw, 64px); bottom: calc(clamp(16px, 3vh, 40px) + 2.4em); z-index: 3; max-width: min(46vw, 760px); padding: 8px;
+               border-radius: var(--r-m); background: var(--glass); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+               font-size: var(--card-fs-text); color: var(--text-2); }
+        .frc[hidden] { display: none; }
+        .frc-mode { display: flex; gap: 6px; margin-bottom: 4px; }
+        .frc-mode button { min-height: 40px; padding: 6px 14px; border-radius: var(--r-pill); border: 1px solid var(--glass-border); background: transparent; color: var(--text-3);
+                           font: inherit; font-size: var(--card-fs-meta); cursor: pointer; white-space: nowrap; }
+        .frc-mode button:hover { color: var(--text); background: var(--surface-2); }
+        .frc-mode button[aria-pressed="true"] { color: var(--text); border-color: var(--accent-line); background: var(--accent-soft); }
+        .frc-mode kbd { margin-left: 6px; font-family: var(--font-mono); font-size: 0.8em; color: var(--text-3); border: 1px solid var(--glass-border); border-radius: 4px; padding: 0 5px; }
+        .frc-rows { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; }
+        .frc.sizes .frc-rows { grid-template-columns: auto auto auto auto auto; }
+        .frc-row, .frc-head { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+        .frc-row { min-height: 40px; padding: 3px 10px; border: 0; border-radius: var(--r-s); background: transparent; color: var(--text-3); font: inherit; text-align: left; cursor: pointer; }
+        .frc-row:hover { background: var(--surface-2); }
+        .frc-row.on { color: var(--text); }
+        .frc-row .ar { width: 2.1em; height: 0.75em; color: var(--c); opacity: 0.3; }
+        .frc-row.on .ar { opacity: 1; }
+        .frc-head { padding: 2px 10px 0; font-size: var(--card-fs-key); color: var(--text-3); }
+        .frc-head span:nth-child(n+3), .frc-row .v, .frc-row .p, .frc-row .x { text-align: right; white-space: nowrap; }
+        .frc-row .v, .frc-row .p, .frc-row .x { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+        .frc-row .p, .frc-row .x { font-size: 0.9em; color: var(--text-2); }
+        .frc:not(.sizes) .frc-row .v, .frc:not(.sizes) .frc-row .p, .frc:not(.sizes) .frc-row .x { display: none; }
+        .frc-note { margin: 4px 10px 2px; max-width: 64ch; font-size: var(--card-fs-key); line-height: 1.4; color: var(--text-3); }
+        .card.forces { border-left: 3px solid var(--accent); }
+        .tool kbd:empty { display: none; }
+        @media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {   /* a phone: under the caption (placed by the page), smaller, without the shares */
+            .frc { bottom: auto; overflow-y: auto; overscroll-behavior: contain; padding: 6px; font-size: 13px; }
+            .frc-mode button { min-height: 36px; padding: 4px 10px; font-size: 12px; }
+            .frc-mode kbd, .frc-head, .frc-row .p { display: none; }
+            .frc.sizes .frc-rows { grid-template-columns: auto 1fr auto auto; }
+            .frc-row { min-height: 34px; padding: 2px 6px; column-gap: 8px; }
+            .frc-note { margin: 4px 6px 2px; font-size: 12px; }
+        }
+        @media (orientation: portrait) { .frc { left: 8px; right: 8px; max-width: none; } }
+        @media (orientation: landscape) and (max-height: 500px) { .frc { left: 8px; max-width: min(52vw, 460px); } }
+        .card.forces .card-read .u { color: var(--text-2); }
         /* phones: upright, the card is a sheet at the bottom; lying, it runs the full height on the right; either way it covers the switches while open */
         #card { z-index: 6; }
         @media (orientation: portrait) {
@@ -845,6 +891,14 @@
         <a class="card-link" id="cardLink" target="_blank" rel="noopener" hidden>Read more</a>
     </div>
     <div class="tools" id="tools" aria-label="Switches"></div>
+    <div class="frc" id="frc" aria-label="The forces on the ring" hidden>
+        <div class="frc-mode" role="group" aria-label="What the arrows show (key D)">
+            <button type="button" id="frcPull" aria-pressed="true">The pulls</button>
+            <button type="button" id="frcDist" aria-pressed="false">What changes the orbit <kbd>D</kbd></button>
+        </div>
+        <div class="frc-rows" id="frcRows"></div>
+        <p class="frc-note" id="frcNote"></p>
+    </div>
     <div class="iss-win" id="issWin" role="dialog" aria-labelledby="issTitle" hidden>
         <canvas id="issView" aria-label="The International Space Station in 3D"></canvas>
         <div class="iss-marks" id="issMarks"></div>
@@ -5147,7 +5201,8 @@ three/build/three.module.js:
             uDay: { value: null }, uLights: { value: null }, uWater: { value: null }, uReal: { value: null }, uRealMix: { value: 0 }
         };
         const S = { step: 0, anim: null, gmst: 0, ready: false, imagery: false, iss: null, geo: [], isr: [], amos: null, sats: { iss: '', geo: '' },
-                    dragging: false, moonPrev: null, lastT: 0, planes: { eq: false, ecl: false, moon: false }, haifa: false, light: false, gnssOpen: false, findOpen: false };
+                    dragging: false, moonPrev: null, lastT: 0, planes: { eq: false, ecl: false, moon: false }, haifa: false, light: false, gnssOpen: false, findOpen: false,
+                    frc: { grav: false, light: false, sizes: false, dist: false, off: {} } };
         controls.addEventListener('start', () => { S.dragging = true; });
         controls.addEventListener('end', () => { S.dragging = false; });
 
@@ -5675,7 +5730,7 @@ three/build/three.module.js:
             const prev = S.step;
             S.step = k;
             closeIss();
-            mainCard.hide(); S.haifa = false; S.gnssOpen = false; S.findOpen = false; gnssClear(); renderMapSw(); solClear(); dsClear();
+            mainCard.hide(); S.haifa = false; S.gnssOpen = false; S.findOpen = false; S.frcOpen = false; gnssClear(); renderMapSw(); solClear(); dsClear();
             controls.minDistance = k <= 3 ? 2 : k === 4 ? 1000 : k === 10 ? 1.08 * MOON_R : k >= 11 ? [2e10, 3e16, 3e21, 3e24][k - 11] : 0.9 * RE;
             controls.maxDistance = k >= 11 ? [1e15, 1e22, 1e25, 1e28][k - 11] : 3e9;
             const far = k >= 9 ? 1e28 : 4e9; if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); }
@@ -6166,9 +6221,184 @@ three/build/three.module.js:
             return best;
         }
 
+        /* ---------- the forces on the geostationary ring (01.11): arrows at 24 points of the ring, each force on its own ---------- */
+        // Every force is worked out for the page's moment, from where the Moon and the Sun really are. Each colour is drawn
+        // to its own scale, given in the legend: the Earth's pull is millions of times the push of sunlight. Two views (key D):
+        // the pulls themselves, and what is left of them once the Earth's own share is taken away, which is what changes the
+        // orbit: the Moon and the Sun less the Earth's own fall toward them (their tide), and of the Earth only its oval
+        // equator (the tesseral terms of EGM96 to degree 4, the pull along the ring).
+        const GM_E = 3.986004418e14, GM_SUN = 1.32712440018e20, GM_MOON = 4.9028e12, R_GEO = 42164.17e3, G_GEO = GM_E / R_GEO ** 2;
+        const SRP = { P: 1361 / 299792458, cr: 1.3, am: 0.02 };   // sunlight's pressure at 1 au; a typical communications satellite, 0.02 m² for each kg, its wings included
+        // the east pull on the ring: the sum of f (−C̄nm sin mλ + S̄nm cos mλ), f = μ/r² (R/r)^n m P̄nm(0) at r = 42,164 km (EGM96, R = 6,378,136.3 m)
+        const TESS = [[2, 1.986995e-2, 2.43914352e-6, -1.40016684e-6], [1, -1.257379e-3, 2.03046201e-6, 2.48200416e-7], [3, 4.869806e-3, 7.21321757e-7, 1.41434926e-6],
+                      [2, -3.937566e-4, 3.50501624e-7, 6.62480026e-7], [4, 1.041782e-3, -1.88519633e-7, 3.08803882e-7]];   // [m, f, C̄nm, S̄nm] for nm = 22, 31, 33, 42, 44
+        const FRC_DEF = {   // the colours Vlad chose: blue to the Earth, white to the Moon, yellow to the Sun; the push of sunlight in orange
+            earth: { col: '#4d8dff', name: ['Earth', 'Earth’s oval equator'], mag: [1, 3e6] },
+            moon: { col: '#f4f6ff', name: ['Moon', 'Moon’s tide'], mag: [5e3, 3e4] },
+            sun: { col: '#ffd54f', name: ['Sun', 'Sun’s tide'], mag: [30, 3e4] },
+            light: { col: '#ff9442', name: ['Sunlight, pushing', 'Sunlight, pushing'], mag: [1e6, 1e6] }
+        };
+        const FRC_N = 24, FRC_L0 = 0.26 * R_GEO, FRC_SH = 0.006 * R_GEO, FRC_HL = 0.06 * R_GEO, FRC_HR = 0.02 * R_GEO;   // the Earth's pull is 0.26 of the ring's radius long
+        const FRC = { built: false, fam: {}, pts: [], acc: null, vals: null, T: 0 };
+        function sunDist(ms) { const g = (357.528 + 0.9856003 * (jd(ms) - 2451545.0)) * D2R; return (1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g)) * AU; }
+        function frcBuild() {
+            const shG = new T.CylinderGeometry(1, 1, 1, 12); shG.translate(0, 0.5, 0);
+            const hdG = new T.ConeGeometry(1, 1, 20); hdG.translate(0, 0.5, 0);
+            for (const key in FRC_DEF) {
+                const g = new T.Group(), mat = new T.MeshBasicMaterial({ color: FRC_DEF[key].col, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
+                const sh = new T.InstancedMesh(shG, mat, FRC_N), hd = new T.InstancedMesh(hdG, mat, FRC_N);
+                g.add(sh, hd); keepOpacity(g); g.visible = false; g.userData.f = 0; ECEF.add(g);
+                FRC.fam[key] = { g, sh, hd, cur: new Float64Array(3 * FRC_N), tgt: new Float64Array(3 * FRC_N), drawn: false };
+            }
+            for (let k = 0; k < FRC_N; k++) { const l = k * 2 * Math.PI / FRC_N; FRC.pts.push([R_GEO * Math.cos(l), R_GEO * Math.sin(l), 0]); }
+            FRC.built = true;
+        }
+        function frcCompute(ms) {   // the accelerations at the 24 points (ECEF, m/s²), both views, and the sizes for the legend
+            const g = gmstOf(ms), m = eciToEcef(moonPos(ms), g), sd = eciToEcef(sunDir(ms), g), rs = sunDist(ms), s = sd.map(x => x * rs);
+            const push = SRP.P * (AU / rs) ** 2 * SRP.cr * SRP.am, A = { pull: {}, dist: {} };
+            for (const key in FRC_DEF) { A.pull[key] = new Float64Array(3 * FRC_N); A.dist[key] = new Float64Array(3 * FRC_N); }
+            const third = (key, GM, b, p, j) => {   // a far body at b: its pull on the point p, and the same less its pull on the Earth's centre
+                const d = [b[0] - p[0], b[1] - p[1], b[2] - p[2]], dd = Math.hypot(...d), bb = Math.hypot(...b);
+                for (let i = 0; i < 3; i++) { const a = GM * d[i] / dd ** 3; A.pull[key][j + i] = a; A.dist[key][j + i] = a - GM * b[i] / bb ** 3; }
+            };
+            let lit = 0;
+            FRC.pts.forEach((p, k) => {
+                const j = 3 * k, r = Math.hypot(...p), lam = Math.atan2(p[1], p[0]);
+                for (let i = 0; i < 3; i++) A.pull.earth[j + i] = -GM_E * p[i] / r ** 3;
+                let at = 0; for (const [mo, f, c, sn] of TESS) at += f * (-c * Math.sin(mo * lam) + sn * Math.cos(mo * lam));
+                A.dist.earth[j] = -at * Math.sin(lam); A.dist.earth[j + 1] = at * Math.cos(lam);
+                third('moon', GM_MOON, m, p, j); third('sun', GM_SUN, s, p, j);
+                const along = p[0] * sd[0] + p[1] * sd[1] + p[2] * sd[2];
+                const shade = along < 0 && Math.hypot(p[0] - along * sd[0], p[1] - along * sd[1], p[2] - along * sd[2]) < WGS_A;   // the Earth's shadow as a cylinder
+                if (!shade) lit++;
+                for (let i = 0; i < 3; i++) A.pull.light[j + i] = A.dist.light[j + i] = shade ? 0 : -push * sd[i];
+            });
+            const top = a => { let t = 0; for (let k = 0; k < FRC_N; k++) t = Math.max(t, Math.hypot(a[3 * k], a[3 * k + 1], a[3 * k + 2])); return t; };
+            const mm = Math.hypot(...m);
+            FRC.acc = A; FRC.T = ms;
+            FRC.vals = { pull: { earth: G_GEO, moon: GM_MOON / mm ** 2, sun: GM_SUN / rs ** 2, light: push }, dist: { earth: top(A.dist.earth), moon: top(A.dist.moon), sun: top(A.dist.sun), light: push },
+                         lit, moonKm: mm / 1e3, moonDec: Math.asin(m[2] / mm) * R2D, sunDec: Math.asin(sd[2]) * R2D };
+            frcTargets();
+        }
+        function frcTargets() {   // the drawn arrows (m) of the view chosen
+            if (!FRC.acc) return;
+            const mode = S.frc.dist ? 'dist' : 'pull', ix = S.frc.dist ? 1 : 0;
+            for (const key in FRC_DEF) { const a = FRC.acc[mode][key], t = FRC.fam[key].tgt, f = FRC_L0 * FRC_DEF[key].mag[ix] / G_GEO; for (let i = 0; i < a.length; i++) t[i] = a[i] * f; }
+            frcLegend();
+        }
+        const FM = new T.Matrix4(), FQ = new T.Quaternion(), FY = new T.Vector3(0, 1, 0), FD = new T.Vector3(), FP = new T.Vector3(), FS = new T.Vector3();
+        function frcDraw(f) {   // a shaft and a head for each point; the head shrinks on a short arrow, a very short one is not drawn
+            for (let k = 0; k < FRC_N; k++) {
+                const p = FRC.pts[k], v = f.cur, len = Math.hypot(v[3 * k], v[3 * k + 1], v[3 * k + 2]);
+                if (len < 0.012 * R_GEO) { FM.makeScale(0, 0, 0); f.sh.setMatrixAt(k, FM); f.hd.setMatrixAt(k, FM); continue; }
+                FD.set(v[3 * k] / len, v[3 * k + 1] / len, v[3 * k + 2] / len); FQ.setFromUnitVectors(FY, FD);
+                const hl = Math.min(FRC_HL, 0.45 * len), hr = FRC_HR * hl / FRC_HL, sl = len - hl;
+                FP.set(p[0], p[1], p[2]); FM.compose(FP, FQ, FS.set(FRC_SH, sl, FRC_SH)); f.sh.setMatrixAt(k, FM);
+                FP.addScaledVector(FD, sl); FM.compose(FP, FQ, FS.set(hr, hl, hr)); f.hd.setMatrixAt(k, FM);
+            }
+            f.sh.instanceMatrix.needsUpdate = true; f.hd.instanceMatrix.needsUpdate = true;
+        }
+        function frcFrame(ms, dt, k) {   // each frame: the families fade in and out; a new view grows out of the old one
+            if (!FRC.built) return;
+            let any = false;
+            for (const key in FRC_DEF) {
+                const f = FRC.fam[key], on = k === 8 && (key === 'light' ? S.frc.light : S.frc.grav) && !S.frc.off[key];
+                fadeG(f.g, on, dt);
+                if (f.g.visible) any = true; else { f.cur.fill(0); f.drawn = false; }
+            }
+            if (!any) return;
+            if (PHONE.matches) frcPlace();
+            if (!FRC.acc || Math.abs(ms - FRC.T) > 5000) frcCompute(ms);
+            const s = 1 - Math.exp(-dt / 0.3);
+            for (const key in FRC_DEF) {
+                const f = FRC.fam[key]; if (!f.g.visible) continue;
+                let ch = 0; for (let i = 0; i < f.cur.length; i++) { const d = (f.tgt[i] - f.cur[i]) * s; f.cur[i] += d; ch = Math.max(ch, Math.abs(d)); }
+                if (ch > 20 || !f.drawn) { frcDraw(f); f.drawn = true; }
+            }
+        }
+        // the legend at the bottom left: which colour is which (a click on a row hides or shows that force), the two views,
+        // and with the Sizes switch (V) each force's size now, its share of the Earth's pull, and how much its arrows are magnified
+        const fmtAcc = a => a >= 0.1 ? a.toFixed(3) + ' m/s²' : a >= 1e-3 ? (a * 1e3).toPrecision(2) + ' mm/s²' : (a * 1e6).toPrecision(2) + ' µm/s²';
+        function fmtShare(x) {
+            if (x > 0.995) return '100 %';
+            if (x >= 1e-3) return (x * 100).toPrecision(2) + ' %';
+            const n = 1 / x, e = 10 ** (Math.floor(Math.log10(n)) - 1), r = Math.round(n / e) * e;
+            return '1 in ' + (r >= 1e6 ? (r / 1e6).toPrecision(2) + ' million' : r.toLocaleString('en-US'));
+        }
+        function frcLegend() {
+            const box = document.getElementById('frc'); if (!box) return;
+            const show = S.step === 8 && (S.frc.grav || S.frc.light);
+            box.hidden = !show; if (!show) return;
+            box.classList.toggle('sizes', S.frc.sizes);
+            document.getElementById('frcPull').setAttribute('aria-pressed', S.frc.dist ? 'false' : 'true');
+            document.getElementById('frcDist').setAttribute('aria-pressed', S.frc.dist ? 'true' : 'false');
+            const rows = document.getElementById('frcRows'), mode = S.frc.dist ? 'dist' : 'pull', ix = S.frc.dist ? 1 : 0, V = FRC.vals;
+            rows.innerHTML = '';
+            const cell = (r, cl, tx) => { const e = document.createElement('span'); e.className = cl; e.textContent = tx; r.appendChild(e); return e; };
+            if (S.frc.sizes) { const h = document.createElement('div'); h.className = 'frc-head'; ['', '', S.frc.dist ? 'at most' : 'now', 'of the Earth’s pull', 'arrows drawn'].forEach(t => cell(h, '', t)); rows.appendChild(h); }
+            for (const key of ['earth', 'moon', 'sun', 'light']) {
+                if (key === 'light' ? !S.frc.light : !S.frc.grav) continue;
+                const d = FRC_DEF[key], r = document.createElement('button'); r.type = 'button'; r.className = 'frc-row' + (S.frc.off[key] ? '' : ' on');
+                r.style.setProperty('--c', d.col); r.setAttribute('aria-pressed', S.frc.off[key] ? 'false' : 'true'); r.title = S.frc.off[key] ? 'Show these arrows' : 'Hide these arrows';
+                r.innerHTML = '<svg class="ar" viewBox="0 0 36 12" aria-hidden="true"><path d="M1 6h26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M25 1l10 5-10 5z" fill="currentColor"/></svg>';
+                cell(r, 'nm', d.name[ix]);
+                const a = V ? V[mode][key] : 0, dark = key === 'light' && V && !V.lit;
+                cell(r, 'v', !V ? '…' : dark ? 'none: all in the shadow' : fmtAcc(a));
+                cell(r, 'p', !V || dark ? '' : fmtShare(a / G_GEO));
+                cell(r, 'x', '×' + d.mag[ix].toLocaleString('en-US'));
+                r.addEventListener('click', ev => { ev.stopPropagation(); S.frc.off[key] = !S.frc.off[key]; frcLegend(); });
+                rows.appendChild(r);
+            }
+            const ns = x => `${Math.abs(x).toFixed(0)}° ${x < 0 ? 'south' : 'north'}`;
+            let note = S.frc.dist ? 'A tide is a pull less the Earth’s own fall toward that body: only that part changes the orbit. Of the Earth, only its slightly oval equator is left, pulling along the ring. ' : 'Each colour is drawn to its own scale. ';
+            if (V) note += `Now: the Moon ${(Math.round(V.moonKm / 1000) * 1000).toLocaleString('en-US')} km away and ${ns(V.moonDec)} of the equator, the Sun ${ns(V.sunDec)}.`;
+            if (V && S.frc.light && V.lit && V.lit < FRC_N) note += ` ${FRC_N - V.lit} of the points are in the Earth’s shadow: no push there.`;
+            document.getElementById('frcNote').textContent = note;
+            frcPlace();
+        }
+        function frcPlace() {   // on a phone the legend sits under the caption, and scrolls if it is too long; on a large screen at the bottom left (CSS)
+            const box = document.getElementById('frc');
+            if (box.hidden || !PHONE.matches) { box.style.removeProperty('top'); box.style.removeProperty('max-height'); return; }
+            const t = Math.round(cap.box.getBoundingClientRect().bottom + 8);
+            if (box.style.top !== t + 'px') { box.style.top = t + 'px'; box.style.maxHeight = Math.max(120, (matchMedia('(orientation: portrait)').matches ? 0.5 : 1) * (window.innerHeight - t) - 56) + 'px'; }
+        }
+        function frcToggle(w) {   // G, S, V: gravity, sunlight, the sizes
+            if (S.step !== 8) return;
+            if (!FRC.built) frcBuild();
+            S.frc[w] = !S.frc[w];
+            if (w === 'grav' && S.frc.grav) ['earth', 'moon', 'sun'].forEach(q => { S.frc.off[q] = false; });
+            if (w === 'light' && S.frc.light) S.frc.off.light = false;
+            if (w === 'sizes' && S.frc.sizes && !S.frc.grav && !S.frc.light) S.frc.grav = true;
+            renderTools();
+        }
+        function frcMode(dist) {   // D: the pulls, or what changes the orbit
+            if (S.step !== 8) return;
+            if (!FRC.built) frcBuild();
+            S.frc.dist = dist === undefined ? !S.frc.dist : dist;
+            if (!S.frc.grav && !S.frc.light) S.frc.grav = true;
+            frcTargets(); renderTools();
+        }
+        document.getElementById('frcPull').addEventListener('click', ev => { ev.stopPropagation(); frcMode(false); });
+        document.getElementById('frcDist').addEventListener('click', ev => { ev.stopPropagation(); frcMode(true); });
+        function frcCard() {   // X: what each force does, and how the satellites are held
+            if (S.step !== 8) return;
+            mainCard.show({
+                name: 'What each force does to the ring', kind: 'forces', meta: 'And how each satellite is kept in its place',
+                text: 'Left alone, a geostationary satellite does not stay put: the Moon and the Sun tilt its orbit, the Earth’s oval equator pushes it along the ring, sunlight stretches its circle. Hamilton’s mechanics, the pulls averaged over days and months, predicts these slow drifts and the cheapest burns; small burns keep each satellite in its box.',
+                read: [['Moon and Sun', '0.9°', 'a year: the tilt out of the equator; 15° after 27 years if left alone'],
+                       ['Oval equator', '75° E · 105° W', 'where a free satellite drifts to: a push forward lifts it to a slower orbit, so it drifts against the blue arrows'],
+                       ['Sunlight', '±12 km', 'a daily bob in height: the circle made a slight ellipse'],
+                       ['Kept within', '±0.05°', 'a box about 75 km wide, by small burns every week or two'],
+                       ['Fuel a year', '50 m/s', 'nearly all north–south, against the tilt; east–west at most 2'],
+                       ['At the end', '+300 km', 'lifted above the ring, out of the others’ way']],
+                url: 'https://en.wikipedia.org/wiki/Orbital_station-keeping'
+            }, 'forces');
+        }
+
         /* ---------- the switches at the top right, by step ---------- */
         const toolsBox = document.getElementById('tools'), TOOL = {};
         const PHONE = matchMedia('(orientation: portrait), (orientation: landscape) and (max-height: 500px)');
+        PHONE.addEventListener('change', () => { if (S.ready) renderTools(); });
         function toolButton(label, key, col, pressed, onClick) {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'tool'; b.style.setProperty('--c', col);
             b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
@@ -6202,6 +6432,32 @@ three/build/three.module.js:
                     toolsBox.appendChild(d);
                 }
             }
+            if (k === 8) {   // the forces on the ring: four switches; on a phone, folded into one list
+                const pie = `conic-gradient(${FRC_DEF.earth.col} 0 120deg, ${FRC_DEF.moon.col} 0 240deg, ${FRC_DEF.sun.col} 0)`;
+                const items = [['Gravity', 'G', '#cfd8e6', S.frc.grav, () => frcToggle('grav'), pie], ['Sunlight pressure', 'S', FRC_DEF.light.col, S.frc.light, () => frcToggle('light')],
+                               ['Sizes', 'V', 'var(--accent)', S.frc.sizes, () => frcToggle('sizes')], ['What each force does', 'X', 'var(--accent)', null, () => { S.frcOpen = false; renderTools(); frcCard(); }]];
+                if (!PHONE.matches) items.forEach(([l, key, col, on, fn, bg]) => {
+                    const b = toolButton(l, key, col, !!on, fn); if (on === null) b.setAttribute('aria-pressed', 'false');
+                    if (bg && on) b.querySelector('.sw').style.background = bg;
+                });
+                else {
+                    const b = toolButton('Forces', '', 'var(--accent)', S.frcOpen, () => { S.frcOpen = !S.frcOpen; renderTools(); });
+                    b.classList.add('drop-btn'); b.setAttribute('aria-expanded', S.frcOpen ? 'true' : 'false');
+                    if (S.frcOpen) {
+                        const d = document.createElement('div'); d.className = 'drop';
+                        items.forEach(([l, key, col, on, fn, bg]) => {
+                            const r = document.createElement('button'); r.type = 'button'; r.className = 'drop-row' + (on ? ' on' : ''); r.style.setProperty('--c', col);
+                            if (on !== null) r.setAttribute('aria-pressed', on ? 'true' : 'false');
+                            r.innerHTML = '<span class="sw"></span><span class="nm"></span><span class="who"></span><b></b>'; r.querySelector('.nm').textContent = l;
+                            if (bg && on) r.querySelector('.sw').style.background = bg;
+                            if (on === null) r.querySelector('.sw').style.borderRadius = '3px';
+                            r.addEventListener('click', ev => { ev.stopPropagation(); fn(); });
+                            d.appendChild(r);
+                        });
+                        toolsBox.appendChild(d);
+                    }
+                }
+            }
             if (k === 12) toolButton('Around the Sun', 'U', '#ffd54f', COS.nearSun, toggleNearSun);
             if (k === 10) { TOOL.light = toolButton('Light on the night side', 'L', '#fff1c8', S.light, toggleLight); TOOL.light.hidden = true; }
             if (k === 11 && (SOL.focus || SOL.anim)) {
@@ -6209,6 +6465,8 @@ three/build/three.module.js:
                 toolButton('Back to the Solar System', 'R', '#ffd54f', false, solBack).setAttribute('aria-pressed', 'false');
             }
             if ((k === 12 || k === 13) && (DS.focus || DS.anim)) toolButton(k === 12 ? 'Back to the Milky Way' : 'Back to Laniakea', 'R', '#cfe0ff', false, dsBack).setAttribute('aria-pressed', 'false');
+
+            frcLegend();
         }
         function togglePlane(p) { if (!(PLANE_ON[S.step] || []).includes(p)) return; S.planes[p] = !S.planes[p]; renderTools(); }
         function toggleLight() { if (S.step !== 10 && !(S.step === 11 && solLampable(SOL.focus))) return; S.light = !S.light; if (TOOL.light) TOOL.light.setAttribute('aria-pressed', S.light ? 'true' : 'false'); }
@@ -9201,7 +9459,7 @@ three/build/three.module.js:
             const el = document.getElementById('credits');
             el.textContent = `Ground: ${S.imagery ? 'Sentinel-2 cloudless 2016 by EOX (CC BY 4.0, modified Copernicus data)' + '' : MAP.src === 'relief' ? 'a shaded relief tinted with NASA Blue Marble' : 'NASA Blue Marble'} on Mapzen terrain (SRTM and others). `
                 + `Earth: ${GIBS.ok ? `NASA GIBS, ${GIBS.name} of ${GIBS.date}, on ` : ''}NASA Blue Marble and Black Marble. Moon: NASA SVS CGI Moon Kit (LRO). Orbits: ${S.sats.iss === 'CelesTrak' ? 'CelesTrak TLEs' : 'built-in TLE'}`
-                + `${GNSS.some(c => c.src === 'nominal') ? ', nominal ' + GNSS.filter(c => c.src === 'nominal').map(c => c.name).join(', ') : ''}, SGP4. Planets: JPL approximate elements; moons and small bodies: JPL Horizons. Sun and planet maps: Solar System Scope (CC BY 4.0); Phobos, Vesta and Ceres: relief from their shape models; the other moons and small bodies drawn here. Milky Way from its known plan${S.step >= 12 ? '; deep-sky pictures by ESO, ESA/Hubble, ESA/Webb, NASA, the EHT Collaboration, ESA/Euclid, the Digitized Sky Survey 2 and Adam Evans (CC BY 2.0, his Andromeda modified), named on each card; the stars drawn from their measured sizes and temperatures' : ''}; Laniakea and the universe artistic, after Tully et al. 2014. Plaza: a placeholder until the scan.`
+                + `${GNSS.some(c => c.src === 'nominal') ? ', nominal ' + GNSS.filter(c => c.src === 'nominal').map(c => c.name).join(', ') : ''}, SGP4. Planets: JPL approximate elements; moons and small bodies: JPL Horizons. Sun and planet maps: Solar System Scope (CC BY 4.0); Phobos, Vesta and Ceres: relief from their shape models; the other moons and small bodies drawn here. Milky Way from its known plan${S.step >= 12 ? '; deep-sky pictures by ESO, ESA/Hubble, ESA/Webb, NASA, the EHT Collaboration, ESA/Euclid, the Digitized Sky Survey 2 and Adam Evans (CC BY 2.0, his Andromeda modified), named on each card; the stars drawn from their measured sizes and temperatures' : ''}; Laniakea and the universe artistic, after Tully et al. 2014. Forces on the geostationary ring: EGM96 to degree 4. Plaza: a placeholder until the scan.`
                 + (S.step >= 11 ? ' Music: J. S. Bach, Fugue in G minor BWV 578, played by James Kibbie (organ), CC BY-NC-ND 3.0, via the Free Music Archive.' : '');
         }
 
@@ -9251,6 +9509,7 @@ three/build/three.module.js:
             fade(ORB.iss, [5, 6, 7].includes(k), 0.85, dt); fade(ORB.issDot, k >= 5 && k <= 8, 1, dt);
             GNSS.forEach(c => { const on = (k === 7 || (k === 8 && (!S.haifa || S.hsat.gnss))) && c.on; fade(c.dots, on, 1, dt); fade(c.lines, on, k === 7 ? 0.2 : 0.1, dt); });
             fade(ORB.geoRing, k === 8 || k === 9, 0.6, dt); fade(ORB.geoDots, k === 8 || k === 9, 1, dt); fade(ORB.isrDots, k === 8, 1, dt);
+            frcFrame(ms, dt, k);
             fade(ORB.moonOrbit, k === 9 || k === 10, 0.35, dt);
             cosmosFrame(ms, k, dt); solFade(); dsFade();
             fade(ORB.karmanRing, k === 4 && karmanRing(), 0.9, dt);
@@ -9425,7 +9684,11 @@ three/build/three.module.js:
             else if (k === 'o' || k === 'O') togglePlane('moon');
             else if (k === 'h' || k === 'H') toggleHaifa();
             else if (k === 'l' || k === 'L') toggleLight();
-            else if (k === 'g' || k === 'G') { if (S.step === 7) { S.gnssOpen = !S.gnssOpen; renderTools(); } }
+            else if (k === 'g' || k === 'G') { if (S.step === 7) { S.gnssOpen = !S.gnssOpen; renderTools(); } else frcToggle('grav'); }
+            else if ((k === 's' || k === 'S') && S.step === 8) frcToggle('light');
+            else if ((k === 'v' || k === 'V') && S.step === 8) frcToggle('sizes');
+            else if ((k === 'd' || k === 'D') && S.step === 8) frcMode();
+            else if ((k === 'x' || k === 'X') && S.step === 8) frcCard();
             else if ((k === 'u' || k === 'U') && S.step === 12) toggleNearSun();
             else if ((k === 'p' || k === 'P') && S.step >= 11) toggleMusic();
             else if ((k === 'w' || k === 'W') && IW.open) setWhere(!WH.open);
