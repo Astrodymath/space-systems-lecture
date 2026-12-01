@@ -19,7 +19,7 @@ The site holds the interactive pages shown in class. In class each page is open 
 | Page | File | Version |
 |---|---|---|
 | The window of the ISS | `pages/iss-window.html` | 01.04 |
-| From the plaza to space | `pages/plaza-zoom.html` | 01.11 |
+| From the plaza to space | `pages/plaza-zoom.html` | 01.12 |
 | Space systems schematics | `pages/space-schematics.html` | 01.09 |
 | Cutting the cone | `pages/cutting-the-cone.html` | 01.04 |
 | Newton's cannon: the game | `pages/cannon-game.html` | 01.02 |

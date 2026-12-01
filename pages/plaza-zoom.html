@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.11
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.12
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -111,6 +111,10 @@
       The legend at the bottom left names the colours (a click on a row hides that force); Sizes (V) adds each force's
       size, its share of the Earth's pull and how much its arrows are magnified. "What each force does" (X) opens a card:
       the tilt, the drift in longitude, the daily bob, and how the operators keep each satellite in its box.
+    01.12 (1 Dec 2026) at the geostationary step, the navigation satellites left on from the step below have their
+      own switch (N). Gravity has a switch for each body (Earth, Moon, Sun; the word Gravity switches all three),
+      and the key G shows them one at a time, then all three together, then none; the legend lists all three, each
+      with its switch.
 ================================================================================================================
 -->
 <head>
@@ -785,6 +789,20 @@
         .frc-note { margin: 4px 10px 2px; max-width: 64ch; font-size: var(--card-fs-key); line-height: 1.4; color: var(--text-3); }
         .card.forces { border-left: 3px solid var(--accent); }
         .tool kbd:empty { display: none; }
+        .tool.tool-grp { gap: 6px; padding: 4px 10px 4px 14px; cursor: default; }
+        .tool.tool-grp:hover { color: var(--text-2); background: var(--glass); }
+        .tool.tool-grp.on { color: var(--text); border-color: var(--c); }
+        .tool-grp button { font: inherit; color: inherit; background: transparent; cursor: pointer; }
+        .tool-grp .grp-all { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 6px 0 0; border: 0; }
+        .tool-grp .grp-all:hover { color: var(--text); }
+        .tool-grp .gseg { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 12px; border-radius: var(--r-pill); border: 1px solid var(--glass-border);
+                         color: var(--text-2); transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast); }
+        .tool-grp .gseg:hover { color: var(--text); background: var(--surface-2); }
+        .tool-grp .gseg[aria-pressed="true"] { color: var(--text); border-color: var(--c); }
+        .tool-grp .gseg i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--c); flex: none; transition: background var(--t-fast); }
+        .tool-grp .gseg[aria-pressed="true"] i { background: var(--c); }
+        .tool-grp button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .tool-grp kbd { margin-left: 4px; }
         @media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {   /* a phone: under the caption (placed by the page), smaller, without the shares */
             .frc { bottom: auto; overflow-y: auto; overscroll-behavior: contain; padding: 6px; font-size: 13px; }
             .frc-mode button { min-height: 36px; padding: 4px 10px; font-size: 12px; }
@@ -794,7 +812,8 @@
             .frc-note { margin: 4px 6px 2px; font-size: 12px; }
         }
         @media (orientation: portrait) { .frc { left: 8px; right: 8px; max-width: none; } }
-        @media (orientation: landscape) and (max-height: 500px) { .frc { left: 8px; max-width: min(52vw, 460px); } }
+        @media (orientation: landscape) and (max-height: 500px) { .frc { left: 8px; max-width: min(52vw, 460px); }
+            .tools { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 2px; } }   /* a phone lying down: the switches scroll when they do not fit */
         .card.forces .card-read .u { color: var(--text-2); }
         /* phones: upright, the card is a sheet at the bottom; lying, it runs the full height on the right; either way it covers the switches while open */
         #card { z-index: 6; }
@@ -5202,7 +5221,7 @@ three/build/three.module.js:
         };
         const S = { step: 0, anim: null, gmst: 0, ready: false, imagery: false, iss: null, geo: [], isr: [], amos: null, sats: { iss: '', geo: '' },
                     dragging: false, moonPrev: null, lastT: 0, planes: { eq: false, ecl: false, moon: false }, haifa: false, light: false, gnssOpen: false, findOpen: false,
-                    frc: { grav: false, light: false, sizes: false, dist: false, off: {} } };
+                    frc: { on: { earth: false, moon: false, sun: false, light: false }, sizes: false, dist: false }, gnssGeo: true };
         controls.addEventListener('start', () => { S.dragging = true; });
         controls.addEventListener('end', () => { S.dragging = false; });
 
@@ -6206,7 +6225,7 @@ three/build/three.module.js:
             S.gsel = null;
         }
         function gnssHit(e) {   // the navigation satellite nearest the pointer, among those switched on
-            if (!(S.step === 7 || (S.step === 8 && (!S.haifa || S.hsat.gnss))) || S.anim || IW.open) return null;
+            if (!(S.step === 7 || (S.step === 8 && S.gnssGeo && (!S.haifa || S.hsat.gnss))) || S.anim || IW.open) return null;
             const b = canvas.getBoundingClientRect(), w = new T.Vector3(); let best = null, bd = 14;
             for (const c of GNSS) {
                 if (!c.on || !c.dots.visible) continue;
@@ -6302,7 +6321,7 @@ three/build/three.module.js:
             if (!FRC.built) return;
             let any = false;
             for (const key in FRC_DEF) {
-                const f = FRC.fam[key], on = k === 8 && (key === 'light' ? S.frc.light : S.frc.grav) && !S.frc.off[key];
+                const f = FRC.fam[key], on = k === 8 && S.frc.on[key];
                 fadeG(f.g, on, dt);
                 if (f.g.visible) any = true; else { f.cur.fill(0); f.drawn = false; }
             }
@@ -6327,7 +6346,7 @@ three/build/three.module.js:
         }
         function frcLegend() {
             const box = document.getElementById('frc'); if (!box) return;
-            const show = S.step === 8 && (S.frc.grav || S.frc.light);
+            const O = S.frc.on, grav = O.earth || O.moon || O.sun, show = S.step === 8 && (grav || O.light) && !(PHONE.matches && S.frcOpen);   // on a phone the open list of switches would cover it
             box.hidden = !show; if (!show) return;
             box.classList.toggle('sizes', S.frc.sizes);
             document.getElementById('frcPull').setAttribute('aria-pressed', S.frc.dist ? 'false' : 'true');
@@ -6337,22 +6356,22 @@ three/build/three.module.js:
             const cell = (r, cl, tx) => { const e = document.createElement('span'); e.className = cl; e.textContent = tx; r.appendChild(e); return e; };
             if (S.frc.sizes) { const h = document.createElement('div'); h.className = 'frc-head'; ['', '', S.frc.dist ? 'at most' : 'now', 'of the Earth’s pull', 'arrows drawn'].forEach(t => cell(h, '', t)); rows.appendChild(h); }
             for (const key of ['earth', 'moon', 'sun', 'light']) {
-                if (key === 'light' ? !S.frc.light : !S.frc.grav) continue;
-                const d = FRC_DEF[key], r = document.createElement('button'); r.type = 'button'; r.className = 'frc-row' + (S.frc.off[key] ? '' : ' on');
-                r.style.setProperty('--c', d.col); r.setAttribute('aria-pressed', S.frc.off[key] ? 'false' : 'true'); r.title = S.frc.off[key] ? 'Show these arrows' : 'Hide these arrows';
+                if (key === 'light' ? !O.light : !grav) continue;
+                const d = FRC_DEF[key], r = document.createElement('button'); r.type = 'button'; r.className = 'frc-row' + (O[key] ? ' on' : '');
+                r.style.setProperty('--c', d.col); r.setAttribute('aria-pressed', O[key] ? 'true' : 'false'); r.title = O[key] ? 'Hide these arrows' : 'Show these arrows';
                 r.innerHTML = '<svg class="ar" viewBox="0 0 36 12" aria-hidden="true"><path d="M1 6h26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M25 1l10 5-10 5z" fill="currentColor"/></svg>';
                 cell(r, 'nm', d.name[ix]);
                 const a = V ? V[mode][key] : 0, dark = key === 'light' && V && !V.lit;
                 cell(r, 'v', !V ? '…' : dark ? 'none: all in the shadow' : fmtAcc(a));
                 cell(r, 'p', !V || dark ? '' : fmtShare(a / G_GEO));
                 cell(r, 'x', '×' + d.mag[ix].toLocaleString('en-US'));
-                r.addEventListener('click', ev => { ev.stopPropagation(); S.frc.off[key] = !S.frc.off[key]; frcLegend(); });
+                r.addEventListener('click', ev => { ev.stopPropagation(); frcBody(key); });
                 rows.appendChild(r);
             }
             const ns = x => `${Math.abs(x).toFixed(0)}° ${x < 0 ? 'south' : 'north'}`;
             let note = S.frc.dist ? 'A tide is a pull less the Earth’s own fall toward that body: only that part changes the orbit. Of the Earth, only its slightly oval equator is left, pulling along the ring. ' : 'Each colour is drawn to its own scale. ';
             if (V) note += `Now: the Moon ${(Math.round(V.moonKm / 1000) * 1000).toLocaleString('en-US')} km away and ${ns(V.moonDec)} of the equator, the Sun ${ns(V.sunDec)}.`;
-            if (V && S.frc.light && V.lit && V.lit < FRC_N) note += ` ${FRC_N - V.lit} of the points are in the Earth’s shadow: no push there.`;
+            if (V && O.light && V.lit && V.lit < FRC_N) note += ` ${FRC_N - V.lit} of the points are in the Earth’s shadow: no push there.`;
             document.getElementById('frcNote').textContent = note;
             frcPlace();
         }
@@ -6362,20 +6381,31 @@ three/build/three.module.js:
             const t = Math.round(cap.box.getBoundingClientRect().bottom + 8);
             if (box.style.top !== t + 'px') { box.style.top = t + 'px'; box.style.maxHeight = Math.max(120, (matchMedia('(orientation: portrait)').matches ? 0.5 : 1) * (window.innerHeight - t) - 56) + 'px'; }
         }
-        function frcToggle(w) {   // G, S, V: gravity, sunlight, the sizes
-            if (S.step !== 8) return;
-            if (!FRC.built) frcBuild();
-            S.frc[w] = !S.frc[w];
-            if (w === 'grav' && S.frc.grav) ['earth', 'moon', 'sun'].forEach(q => { S.frc.off[q] = false; });
-            if (w === 'light' && S.frc.light) S.frc.off.light = false;
-            if (w === 'sizes' && S.frc.sizes && !S.frc.grav && !S.frc.light) S.frc.grav = true;
+        // the switches: each body's gravity on its own (and the word Gravity for all three), sunlight, the sizes, the two views
+        const GRAV = ['earth', 'moon', 'sun'];
+        function frcReady() { if (S.step !== 8) return false; if (!FRC.built) frcBuild(); return true; }
+        const frcAny = () => Object.values(S.frc.on).some(Boolean);
+        function frcBody(key) { if (!frcReady()) return; S.frc.on[key] = !S.frc.on[key]; renderTools(); }
+        function frcGravAll() {   // the word Gravity: all three on, or (when all three are on) all three off
+            if (!frcReady()) return;
+            const all = GRAV.every(q => S.frc.on[q]); GRAV.forEach(q => { S.frc.on[q] = !all; }); renderTools();
+        }
+        function frcGravStep() {   // G: the Earth, the Moon, the Sun one at a time, then all three together, then none
+            if (!frcReady()) return;
+            const cur = GRAV.filter(q => S.frc.on[q]);
+            const next = !cur.length ? ['earth'] : cur.length === 1 ? (cur[0] === 'sun' ? GRAV : [GRAV[GRAV.indexOf(cur[0]) + 1]]) : cur.length === 3 ? [] : GRAV;
+            GRAV.forEach(q => { S.frc.on[q] = next.includes(q); }); renderTools();
+        }
+        function frcToggle(w) {   // S, V: sunlight, the sizes
+            if (!frcReady()) return;
+            if (w === 'light') S.frc.on.light = !S.frc.on.light;
+            if (w === 'sizes') { S.frc.sizes = !S.frc.sizes; if (S.frc.sizes && !frcAny()) GRAV.forEach(q => { S.frc.on[q] = true; }); }
             renderTools();
         }
         function frcMode(dist) {   // D: the pulls, or what changes the orbit
-            if (S.step !== 8) return;
-            if (!FRC.built) frcBuild();
+            if (!frcReady()) return;
             S.frc.dist = dist === undefined ? !S.frc.dist : dist;
-            if (!S.frc.grav && !S.frc.light) S.frc.grav = true;
+            if (!frcAny()) GRAV.forEach(q => { S.frc.on[q] = true; });
             frcTargets(); renderTools();
         }
         document.getElementById('frcPull').addEventListener('click', ev => { ev.stopPropagation(); frcMode(false); });
@@ -6410,6 +6440,7 @@ three/build/three.module.js:
         }
         function renderTools() {
             const k = S.step;
+            const keepTop = toolsBox.scrollTop;   // on a phone lying down the switches scroll: a tap keeps them where they were
             toolsBox.innerHTML = ''; TOOL.light = null;
             findTool();
             (PLANE_ON[k] || []).forEach(p => toolButton(PLANE_DEF[p].short, PLANE_DEF[p].key, PLANE_DEF[p].col, S.planes[p], () => togglePlane(p)));
@@ -6432,24 +6463,41 @@ three/build/three.module.js:
                     toolsBox.appendChild(d);
                 }
             }
-            if (k === 8) {   // the forces on the ring: four switches; on a phone, folded into one list
-                const pie = `conic-gradient(${FRC_DEF.earth.col} 0 120deg, ${FRC_DEF.moon.col} 0 240deg, ${FRC_DEF.sun.col} 0)`;
-                const items = [['Gravity', 'G', '#cfd8e6', S.frc.grav, () => frcToggle('grav'), pie], ['Sunlight pressure', 'S', FRC_DEF.light.col, S.frc.light, () => frcToggle('light')],
-                               ['Sizes', 'V', 'var(--accent)', S.frc.sizes, () => frcToggle('sizes')], ['What each force does', 'X', 'var(--accent)', null, () => { S.frcOpen = false; renderTools(); frcCard(); }]];
-                if (!PHONE.matches) items.forEach(([l, key, col, on, fn, bg]) => {
-                    const b = toolButton(l, key, col, !!on, fn); if (on === null) b.setAttribute('aria-pressed', 'false');
-                    if (bg && on) b.querySelector('.sw').style.background = bg;
-                });
-                else {
-                    const b = toolButton('Forces', '', 'var(--accent)', S.frcOpen, () => { S.frcOpen = !S.frcOpen; renderTools(); });
+            if (k === 8 && GNSS.some(c => c.on)) toolButton('Navigation satellites', 'N', 'var(--accent)', S.gnssGeo, toggleGnssGeo);   // left on from the step below
+            if (k === 8) {   // the forces on the ring: gravity body by body, sunlight, the sizes, the card; on a phone, folded into one list
+                const O = S.frc.on, cardFn = () => { S.frcOpen = false; renderTools(); frcCard(); };
+                if (!PHONE.matches) {
+                    const g = document.createElement('div'); g.className = 'tool tool-grp' + (GRAV.some(q => O[q]) ? ' on' : ''); g.style.setProperty('--c', '#cfd8e6');
+                    g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Gravity'); g.title = 'G: the Earth, the Moon and the Sun one at a time, then all three, then none';
+                    const all = document.createElement('button'); all.type = 'button'; all.className = 'grp-all'; all.innerHTML = '<span class="sw"></span><span></span>';
+                    all.lastChild.textContent = 'Gravity'; all.setAttribute('aria-pressed', GRAV.every(q => O[q]) ? 'true' : 'false'); all.title = 'All three on, or off';
+                    all.firstChild.style.background = `conic-gradient(${GRAV.map((q, i) => `${O[q] ? FRC_DEF[q].col : 'transparent'} ${i * 120}deg ${(i + 1) * 120}deg`).join(', ')})`;
+                    all.addEventListener('click', ev => { ev.stopPropagation(); frcGravAll(); });
+                    g.appendChild(all);
+                    GRAV.forEach(q => {
+                        const s = document.createElement('button'); s.type = 'button'; s.className = 'gseg'; s.style.setProperty('--c', FRC_DEF[q].col);
+                        s.setAttribute('aria-pressed', O[q] ? 'true' : 'false'); s.innerHTML = '<i></i><span></span>'; s.lastChild.textContent = FRC_DEF[q].name[0];
+                        s.title = (O[q] ? 'Hide' : 'Show') + ' the pull of the ' + FRC_DEF[q].name[0];
+                        s.addEventListener('click', ev => { ev.stopPropagation(); frcBody(q); });
+                        g.appendChild(s);
+                    });
+                    const kb = document.createElement('kbd'); kb.textContent = 'G'; g.appendChild(kb);
+                    toolsBox.appendChild(g);
+                    toolButton('Sunlight pressure', 'S', FRC_DEF.light.col, O.light, () => frcToggle('light'));
+                    toolButton('Sizes', 'V', 'var(--accent)', S.frc.sizes, () => frcToggle('sizes'));
+                    toolButton('What each force does', 'X', 'var(--accent)', false, cardFn);
+                } else {
+                    const b = toolButton('Forces', '', 'var(--accent)', S.frcOpen, () => { S.frcOpen = !S.frcOpen; renderTools(); if (S.frcOpen) toolsBox.lastElementChild.scrollIntoView({ block: 'nearest' }); });
                     b.classList.add('drop-btn'); b.setAttribute('aria-expanded', S.frcOpen ? 'true' : 'false');
                     if (S.frcOpen) {
+                        const items = [['Earth’s pull', FRC_DEF.earth.col, O.earth, () => frcBody('earth')], ['Moon’s pull', FRC_DEF.moon.col, O.moon, () => frcBody('moon')],
+                                       ['Sun’s pull', FRC_DEF.sun.col, O.sun, () => frcBody('sun')], ['Sunlight pressure', FRC_DEF.light.col, O.light, () => frcToggle('light')],
+                                       ['Sizes', 'var(--accent)', S.frc.sizes, () => frcToggle('sizes')], ['What each force does', 'var(--accent)', null, cardFn]];
                         const d = document.createElement('div'); d.className = 'drop';
-                        items.forEach(([l, key, col, on, fn, bg]) => {
+                        items.forEach(([l, col, on, fn]) => {
                             const r = document.createElement('button'); r.type = 'button'; r.className = 'drop-row' + (on ? ' on' : ''); r.style.setProperty('--c', col);
                             if (on !== null) r.setAttribute('aria-pressed', on ? 'true' : 'false');
                             r.innerHTML = '<span class="sw"></span><span class="nm"></span><span class="who"></span><b></b>'; r.querySelector('.nm').textContent = l;
-                            if (bg && on) r.querySelector('.sw').style.background = bg;
                             if (on === null) r.querySelector('.sw').style.borderRadius = '3px';
                             r.addEventListener('click', ev => { ev.stopPropagation(); fn(); });
                             d.appendChild(r);
@@ -6465,8 +6513,14 @@ three/build/three.module.js:
                 toolButton('Back to the Solar System', 'R', '#ffd54f', false, solBack).setAttribute('aria-pressed', 'false');
             }
             if ((k === 12 || k === 13) && (DS.focus || DS.anim)) toolButton(k === 12 ? 'Back to the Milky Way' : 'Back to Laniakea', 'R', '#cfe0ff', false, dsBack).setAttribute('aria-pressed', 'false');
-
+            toolsBox.scrollTop = keepTop;
             frcLegend();
+        }
+        function toggleGnssGeo() {   // N at the geostationary step: the navigation satellites left on from the step below
+            if (S.step !== 8) return;
+            S.gnssGeo = !S.gnssGeo;
+            if (!S.gnssGeo && S.haifa && S.hsat && S.hsat.gnss) haifaClose();
+            renderTools();
         }
         function togglePlane(p) { if (!(PLANE_ON[S.step] || []).includes(p)) return; S.planes[p] = !S.planes[p]; renderTools(); }
         function toggleLight() { if (S.step !== 10 && !(S.step === 11 && solLampable(SOL.focus))) return; S.light = !S.light; if (TOOL.light) TOOL.light.setAttribute('aria-pressed', S.light ? 'true' : 'false'); }
@@ -9507,7 +9561,7 @@ three/build/three.module.js:
             U.uCamAlt.value = Math.max(hg, 0);
             const k = S.step;
             fade(ORB.iss, [5, 6, 7].includes(k), 0.85, dt); fade(ORB.issDot, k >= 5 && k <= 8, 1, dt);
-            GNSS.forEach(c => { const on = (k === 7 || (k === 8 && (!S.haifa || S.hsat.gnss))) && c.on; fade(c.dots, on, 1, dt); fade(c.lines, on, k === 7 ? 0.2 : 0.1, dt); });
+            GNSS.forEach(c => { const on = (k === 7 || (k === 8 && S.gnssGeo && (!S.haifa || S.hsat.gnss))) && c.on; fade(c.dots, on, 1, dt); fade(c.lines, on, k === 7 ? 0.2 : 0.1, dt); });
             fade(ORB.geoRing, k === 8 || k === 9, 0.6, dt); fade(ORB.geoDots, k === 8 || k === 9, 1, dt); fade(ORB.isrDots, k === 8, 1, dt);
             frcFrame(ms, dt, k);
             fade(ORB.moonOrbit, k === 9 || k === 10, 0.35, dt);
@@ -9684,7 +9738,7 @@ three/build/three.module.js:
             else if (k === 'o' || k === 'O') togglePlane('moon');
             else if (k === 'h' || k === 'H') toggleHaifa();
             else if (k === 'l' || k === 'L') toggleLight();
-            else if (k === 'g' || k === 'G') { if (S.step === 7) { S.gnssOpen = !S.gnssOpen; renderTools(); } else frcToggle('grav'); }
+            else if (k === 'g' || k === 'G') { if (S.step === 7) { S.gnssOpen = !S.gnssOpen; renderTools(); } else frcGravStep(); }
             else if ((k === 's' || k === 'S') && S.step === 8) frcToggle('light');
             else if ((k === 'v' || k === 'V') && S.step === 8) frcToggle('sizes');
             else if ((k === 'd' || k === 'D') && S.step === 8) frcMode();
@@ -9695,7 +9749,7 @@ three/build/three.module.js:
             else if (k === 'i' || k === 'I') { if (IW.open) closeIss(); else if (S.step >= 5 && S.step <= 8) openIss(); }
             else if (k === 't' || k === 'T') foldCaption(!cap.box.classList.contains('folded'));
             else if (k === 'r' || k === 'R') { if (S.step === 11 && (SOL.focus || SOL.anim)) solBack(); else if (dsOn() && (DS.focus || DS.anim)) dsBack(); else goStep(S.step); }   // back to the step's own view after looking around
-            else if (k === 'n' || k === 'N') { if (S.step >= 11 && S.step <= 13) { S.findOpen = !S.findOpen; renderTools(); } }   // the list of everything on the floor
+            else if (k === 'n' || k === 'N') { if (S.step >= 11 && S.step <= 13) { S.findOpen = !S.findOpen; renderTools(); } else if (S.step === 8) toggleGnssGeo(); }   // the list of everything on the floor
             else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
             else return;
             e.preventDefault();
