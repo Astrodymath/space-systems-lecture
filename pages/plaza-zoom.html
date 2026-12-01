@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.09
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.10
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -98,6 +98,11 @@
       the length of the pass; when it is up, its azimuth, elevation and distance live, and the same for the pass under
       way; a sky plot of the pass and whether it can be seen with the naked eye. By night the window's live line says
       that the 3D station is at noon. On a phone the cards of the window are a sheet at the bottom.
+    01.10 (1 Dec 2026) every card can be folded to its name (the small arrow beside the close button, or a click on its
+      name to open it again), so the view behind it can be turned and looked at freely; a live card (a navigation
+      satellite seen from Haifa) stays folded while its numbers run on. The card of a satellite seen from Haifa has a
+      small sky plot beside its text: the path of its pass across the sky (dashed while it is still to come), the 10°
+      mask of the receivers for a navigation satellite, where it is now, and when it is in view.
 ================================================================================================================
 -->
 <head>
@@ -594,14 +599,28 @@
         }
         .card.show { opacity: 1; transform: translate(0, -50%); visibility: visible; transition: opacity 240ms ease, transform 240ms ease; }
         .card.israel { border-left: 3px solid #4fa3ff; } .card.landing { border-left: 3px solid var(--sci-node); } .card.plan { border-left: 3px solid var(--sci-sun); }
-        .card-title { margin: 0 2.2em 0 0; font-size: var(--card-fs-title); font-weight: 600; line-height: 1.15; }
+        .card-title { margin: 0 84px 0 0; font-size: var(--card-fs-title); font-weight: 600; line-height: 1.15; }
+        /* a card folded to its name: the arrow beside the close button, or a click on the name, opens it again */
+        .card-min { position: absolute; top: 10px; right: 52px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: transparent; color: var(--text-3); cursor: pointer; }
+        .card-min:hover { color: var(--text); background: var(--surface-2); }
+        .card-min:focus-visible, .card-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .card-min svg { transition: transform 200ms ease; }
+        .card.min .card-min svg { transform: rotate(180deg); }
+        .card.min > :not(.card-title):not(.card-close):not(.card-min) { display: none !important; }
+        .card.min { width: auto; max-width: min(34vw, 620px); padding-top: 13px; padding-bottom: 13px; overflow: hidden; }
+        .card.min .card-title { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* a satellite seen from Haifa: its path across the sky, beside the text */
+        .card-sky { float: right; width: clamp(118px, 8.6vw, 168px); margin: 0.8em 0 0.4em 1em; text-align: center; }
+        .card-sky[hidden] { display: none; }
+        .card-sky canvas { display: block; width: 100%; aspect-ratio: 1; }
+        .card-sky figcaption { margin-top: 0.2em; font-size: var(--card-fs-key); line-height: 1.3; color: var(--text-3); }
         .card-meta { margin-top: 0.35em; font-size: var(--card-fs-meta); color: var(--link); }
         .card-text { margin-top: 0.7em; font-size: var(--card-fs-text); line-height: 1.42; color: var(--text-2); }
         .card-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: transparent; color: var(--text-3); cursor: pointer; }
         .card-close:hover { color: var(--text); background: var(--surface-2); }
 
         .card.part { border-left: 3px solid var(--accent); } .card.gnss { border-left: 3px solid #ffab40; }
-        .card-read { margin-top: 0.7em; display: grid; grid-template-columns: auto auto 1fr; column-gap: 0.7em; row-gap: 0.3em; align-items: baseline; }
+        .card-read { clear: both; margin-top: 0.7em; display: grid; grid-template-columns: auto auto 1fr; column-gap: 0.7em; row-gap: 0.3em; align-items: baseline; }
         .card-read:empty { display: none; }
         .card-read .k { font-size: var(--card-fs-key); color: var(--text-3); }
         .card-read .v { font-family: var(--font-mono); font-size: var(--card-fs-value); font-weight: 500; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
@@ -711,6 +730,7 @@
         .iss-where-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .iss-where-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
         .iss-win .card.where { width: min(36vw, 620px); }
+        .iss-win .card.min { width: auto; max-width: min(32vw, 560px); top: 74px; transform: none; }   /* folded: under the window's close button */
         #whereMap { display: block; width: 100%; aspect-ratio: 2 / 1; margin-top: 0.7em; border: 1px solid var(--glass-border); border-radius: var(--r-s); background: var(--sci-earth); }
         .where-legend { display: flex; flex-wrap: wrap; gap: 0.25em 1.1em; margin-top: 0.5em; font-size: var(--card-fs-key); color: var(--text-2); }
         .where-legend .sw.ring { width: 11px; height: 11px; margin: 0 3px; border: 1.5px solid var(--c); border-radius: 50%; background: rgba(0, 170, 255, 0.16); }
@@ -737,24 +757,28 @@
             .tools { top: auto; bottom: calc(clamp(16px, 3vh, 40px) + 5.6em); right: 16px; }
             #card { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 58vh; transform: translate(0, 12px); }
             #card.show { transform: none; }
+            #card.min { max-width: none; }
         }
         @media (orientation: landscape) and (max-height: 500px) {
             #card { top: 8px; bottom: 8px; right: 8px; width: min(46vw, 440px); max-height: none; transform: translate(12px, 0); }
             #card.show { transform: none; }
+            #card.min { bottom: auto; width: auto; max-width: min(46vw, 440px); }
         }
         @media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
-            body:has(#card.show) .tools, body:has(#card.show) .credits { opacity: 0; pointer-events: none; }
+            body:has(#card.show:not(.min)) .tools, body:has(#card.show:not(.min)) .credits { opacity: 0; pointer-events: none; }
             .card-read.tiles { column-gap: 0.7em; }
         }
         /* the cards of the ISS window on a phone: upright a sheet at the bottom, lying the full height on the right */
         @media (orientation: portrait) {
             .iss-win .card, .iss-win .card.where { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 64%; transform: translate(0, 12px); }
             .iss-win .card.show { transform: none; }
+            .iss-win .card.min { top: auto; max-width: none; }
             .iss-head { max-width: calc(100% - 70px); }
         }
         @media (orientation: landscape) and (max-height: 500px) {
             .iss-win .card, .iss-win .card.where { top: 8px; bottom: 8px; right: 8px; width: min(52vw, 460px); max-height: none; transform: translate(12px, 0); }
             .iss-win .card.show { transform: none; }
+            .iss-win .card.min { top: 8px; bottom: auto; width: auto; max-width: min(52vw, 460px); }
         }
         @media (max-width: 760px), (max-height: 520px) {
             .where-row { grid-template-columns: 1fr; }
@@ -805,12 +829,16 @@
     <button type="button" class="mapsw" id="mapSw" title="Switch the ground between the Sentinel-2 imagery and a relief map made from the terrain" hidden>Map</button>
     <div class="dots" id="dots" aria-label="Steps"><button type="button" class="music" id="music" hidden>Bach, Little Fugue</button></div>
     <div class="card" id="card" role="dialog" aria-labelledby="cardTitle">
+        <button type="button" class="card-min" id="cardMin" aria-expanded="true" aria-label="Fold the card to its name" title="Fold the card to its name">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5L6 4l3.5 3.5"/></svg>
+        </button>
         <button type="button" class="card-close" id="cardClose" aria-label="Close">
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
         </button>
         <h2 class="card-title" id="cardTitle">&nbsp;</h2>
         <div class="card-meta" id="cardMeta">&nbsp;</div>
         <figure class="card-fig" id="cardFig" hidden><img id="cardImg" alt="" title="Click to see it large"><figcaption id="cardCredit"></figcaption></figure>
+        <figure class="card-sky" id="cardSkyBox" hidden><canvas id="cardSky" aria-label="Where it is in the sky of Haifa"></canvas><figcaption id="cardSkyCap"></figcaption></figure>
         <p class="card-text" id="cardText">&nbsp;</p>
         <div class="card-read" id="cardRead"></div>
         <p class="card-live" id="cardLive" hidden></p>
@@ -834,6 +862,9 @@
             <svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
         </button>
         <div class="card" id="issCard" role="dialog" aria-labelledby="issCardTitle">
+        <button type="button" class="card-min" id="issCardMin" aria-expanded="true" aria-label="Fold the card to its name" title="Fold the card to its name">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5L6 4l3.5 3.5"/></svg>
+        </button>
         <button type="button" class="card-close" id="issCardClose" aria-label="Close">
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
         </button>
@@ -6045,7 +6076,7 @@ three/build/three.module.js:
                 read: [['Longitude', lonText(HF.lon), 'over the equator, 35,786 km up'], ['Azimuth', (HF.az * R2D).toFixed(1) + '°', 'from north, turning east'],
                        ['Elevation', (HF.el * R2D).toFixed(1) + '°', 'above the horizon of Haifa'],
                        ['Range', Math.round(HF.rho / 1000).toLocaleString('en-US') + ' km', `light needs ${(HF.rho / 299792458).toFixed(3)} s`]],
-                url: info.url, linkText: info.linkText };
+                url: info.url, linkText: info.linkText, sky: { s: a, col: ISR_COL, ms: nowMs() } };
         }
         function gnssHaifaCard() {   // the card of a navigation satellite, seen from the Technion
             const c = gnssInfo(), e = HF.el * R2D;
@@ -6053,6 +6084,7 @@ three/build/three.module.js:
             c.text = (e >= 10 ? 'Above the horizon of Haifa, higher than the 10° mask: a phone here at the Technion can use its signal right now. '
                     : e > 0 ? 'Just above the horizon of Haifa, under the 10° mask: its signal crosses a lot of air and is blocked by hills and buildings, so receivers usually leave it out. '
                     : 'Below the horizon of Haifa now: the Earth is in the way, so no phone here can hear it. ') + c.text;
+            c.sky = { s: S.gsel.s, col: S.gsel.c.col, mask: 10, ms: nowMs() };
             return c;
         }
         function haifaOpen(sat) {   // a click on an Israeli satellite, or a navigation one: the view from the Technion to it, and its card
@@ -6184,8 +6216,9 @@ three/build/three.module.js:
         /* ---------- the cards: the Moon's places, the view from Haifa, the parts of the ISS ---------- */
         function makeCard(id) {
             const $ = s => document.getElementById(id + s), box = $('');
-            const c = { box, info: null, scope: null };
+            const c = { box, info: null, scope: null, min: false };
             c.show = (info, scope) => {
+                if (!(c.info && info && c.info.name === info.name && c.scope === scope)) c.min = false;   // a new card opens whole; a live card refreshed keeps its fold
                 c.info = info; c.scope = scope;
                 $('Title').textContent = info.name; $('Meta').textContent = info.meta || ''; $('Text').textContent = info.text || '';
                 const rd = $('Read'); rd.innerHTML = ''; rd.classList.toggle('tiles', !!info.tiles);
@@ -6196,20 +6229,34 @@ three/build/three.module.js:
                     el('k', k, t); const vu = document.createElement('div'); vu.className = 'vu'; t.appendChild(vu); el('v', v, vu); if (u) el('u', u, vu);
                 });
                 const lv = $('Live'); if (lv) { lv.textContent = info.live || ''; lv.hidden = !info.live; }
+                if (id === 'card') cardSky(info.sky);
                 const fg = $('Fig'); if (fg) { if (info.img) { $('Img').src = info.img; $('Img').alt = info.name; $('Credit').textContent = info.credit ? 'Picture: ' + info.credit : ''; fg.hidden = false; } else { fg.hidden = true; $('Img').removeAttribute('src'); } }
                 if (info.col) box.style.setProperty('--c', info.col); else box.style.removeProperty('--c');
                 const a = $('Link');
                 if (info.url) { a.href = info.url; a.textContent = (info.linkText || 'Read more on Wikipedia') + ' ↗'; a.hidden = false; } else a.hidden = true;
-                box.className = 'card show ' + (info.kind || '');
-                if (id === 'card' && PHONE.matches) box.style.removeProperty('top');   // a phone: the sheet at the bottom, or the full height on the right
-                else if (id === 'card') {   // below the switches at the top right, when there are any
-                    const tb = toolsBox.getBoundingClientRect(), h = box.offsetHeight, H = window.innerHeight;
-                    const lo = (toolsBox.childElementCount ? tb.bottom + 14 : 0) + h / 2;
-                    box.style.top = Math.max(h / 2 + 8, Math.min(Math.max(H / 2, lo), H - h / 2 - 12)).toFixed(0) + 'px';
-                }
+                box.className = 'card show ' + (info.kind || '') + (c.min ? ' min' : '');
+                foldMark(); place();
                 if (c.onShow) c.onShow(info);
             };
-            c.hide = () => { const was = c.scope; c.info = null; c.scope = null; box.classList.remove('show'); if (c.onShow) c.onShow(null); if (was === 'gnss') gnssClear(); };
+            function place() {
+                if (id !== 'card') return;
+                if (PHONE.matches) { box.style.removeProperty('top'); return; }   // a phone: the sheet at the bottom, or the full height on the right
+                const tb = toolsBox.getBoundingClientRect(), h = box.offsetHeight, H = window.innerHeight, top = toolsBox.childElementCount ? tb.bottom + 14 : 16;
+                if (c.min) { box.style.top = (top + h / 2).toFixed(0) + 'px'; return; }   // folded: just below the switches
+                const lo = top + h / 2;   // below the switches at the top right, when there are any
+                box.style.top = Math.max(h / 2 + 8, Math.min(Math.max(H / 2, lo), H - h / 2 - 12)).toFixed(0) + 'px';
+            }
+            const mn = $('Min');
+            function foldMark() {
+                if (!mn) return;
+                mn.setAttribute('aria-expanded', c.min ? 'false' : 'true');
+                const t = c.min ? 'Open the card again' : 'Fold the card to its name';
+                mn.setAttribute('aria-label', t); mn.title = t; $('Title').title = c.min ? t : '';
+            }
+            c.fold = on => { if (!c.info) return; c.min = on; box.classList.toggle('min', on); foldMark(); place(); };
+            if (mn) mn.addEventListener('click', ev => { ev.stopPropagation(); c.fold(!c.min); });
+            $('Title').addEventListener('click', ev => { if (c.min) { ev.stopPropagation(); c.fold(false); } });
+            c.hide = () => { const was = c.scope; c.info = null; c.scope = null; c.min = false; box.classList.remove('show', 'min'); foldMark(); if (c.onShow) c.onShow(null); if (was === 'gnss') gnssClear(); };
             c.setLive = t => { const lv = $('Live'); if (lv && lv.textContent !== t) { lv.textContent = t; lv.hidden = !t; } };
             $('Close').addEventListener('click', ev => { ev.stopPropagation(); if (c.scope === 'haifa') haifaClose(); else if (c.scope === 'solspot' || (c.scope === 'moon' && S.step === 11)) solCardBack(); else c.hide(); });
             return c;
@@ -6518,21 +6565,22 @@ three/build/three.module.js:
             for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if ((elAt(s, m) > 0) === ea) a = m; else b = m; }
             return (a + b) / 2;
         }
-        function findPass(s, t0) {   // the pass under way at t0, or else the next one within three days; null if none
-            const STEP = 20e3;
+        function findPass(s, t0) {   // the pass under way at t0, or else the next one within three days; null if none, {always} if it never sets
+            const per = 2 * Math.PI / s.el.n * 1000, STEP = clamp(per / 300, 20e3, 300e3), LONG = Math.min(per, 86400e3);   // 20 s for the ISS, 2.4 min for GPS
             let rise;
             if (elAt(s, t0) > 0) {
                 let a = t0;
-                while (elAt(s, a - STEP) > 0 && t0 - a < 3600e3) a -= STEP;
+                while (elAt(s, a - STEP) > 0 && t0 - a < LONG) a -= STEP;
+                if (t0 - a >= LONG) return { always: true };   // a geostationary satellite seen from here
                 rise = crossing(s, a - STEP, a);
             } else {
                 for (let t = t0 + STEP; t < t0 + 3 * 86400e3; t += STEP) if (elAt(s, t) > 0) { rise = crossing(s, t - STEP, t); break; }
                 if (rise === undefined) return null;
             }
             let b = rise + STEP;
-            while (elAt(s, b) > 0 && b - rise < 3600e3) b += STEP;
+            while (elAt(s, b) > 0 && b - rise < LONG) b += STEP;
             const set = crossing(s, b - STEP, b);
-            const n = Math.max(2, Math.ceil((set - rise) / 5000)), pts = [];   // every 5 s or so: where in the sky, sunlit or not, the sky dark or not
+            const n = clamp(Math.ceil((set - rise) / 5000), 2, 240), pts = [];   // every 5 s or so: where in the sky, sunlit or not, the sky dark or not
             for (let k = 0; k <= n; k++) {
                 const t = rise + (set - rise) * k / n, r = satPos(s, t), lk = lookFromPlaza(r, t);
                 pts.push({ t, az: lk.az, el: Math.max(0, lk.el), lit: !inShadow(r, t), dark: sunElev(t) < -6, g: subPoint(r, t) });
@@ -6702,11 +6750,14 @@ three/build/three.module.js:
                 x.shadowBlur = 0; x.textAlign = 'left'; x.textBaseline = 'middle';
             }
         }
-        function whereSky(P, live) {   // the plaza's sky seen as a map from above: the zenith in the middle, the horizon on the rim
-            const cv = document.getElementById('whereSky'), dpr = WH.dpr, N = Math.round(cv.clientWidth * dpr);
+        const whereSky = (P, live) => skyPlot(document.getElementById('whereSky'), P, live, { vis: true });
+        let SKYCOL = null;
+        function skyPlot(cv, P, live, o) {   // the plaza's sky seen as a map from above: the zenith in the middle, the horizon on the rim
+            const dpr = Math.min(2, window.devicePixelRatio || 1), N = Math.round(cv.clientWidth * dpr);
             if (!N) return;
             if (cv.width !== N) { cv.width = N; cv.height = N; }
-            const x = cv.getContext('2d'), C = WH.col, fs = Math.max(11, Math.min(13, cv.clientWidth / 13)) * dpr, m = fs * 1.4, c = N / 2, R = c - m;
+            if (!SKYCOL) { const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim(); SKYCOL = { sat: v('--sci-satellite'), sun: v('--sci-sun'), text: v('--text'), text2: v('--text-2'), text3: v('--text-3'), mono: v('--font-mono') || 'monospace' }; }
+            const x = cv.getContext('2d'), C = SKYCOL, arc = o.col || '#ffffff', fs = Math.max(11, Math.min(13, cv.clientWidth / 13)) * dpr, m = fs * 1.4, c = N / 2, R = c - m;
             x.clearRect(0, 0, N, N); x.setLineDash([]); x.globalAlpha = 1;
             x.fillStyle = 'rgba(4, 10, 24, 0.6)'; x.beginPath(); x.arc(c, c, R, 0, 2 * Math.PI); x.fill();
             x.strokeStyle = C.text3; x.lineWidth = dpr; x.stroke();
@@ -6715,29 +6766,53 @@ three/build/three.module.js:
             x.setLineDash([]); x.globalAlpha = 0.35; x.beginPath(); x.moveTo(c - R, c); x.lineTo(c + R, c); x.moveTo(c, c - R); x.lineTo(c, c + R); x.stroke(); x.globalAlpha = 1;
             x.font = `600 ${fs.toFixed(1)}px ${C.mono}`; x.fillStyle = C.text2; x.textAlign = 'center'; x.textBaseline = 'middle';
             x.fillText('N', c, m / 2); x.fillText('S', c, N - m / 2); x.fillText('E', N - m / 2, c); x.fillText('W', m / 2, c);
+            if (o.mask) {   // the receivers' mask, 10° above the horizon
+                x.strokeStyle = arc; x.globalAlpha = 0.55; x.lineWidth = 1.2 * dpr; x.setLineDash([2 * dpr, 3 * dpr]);
+                x.beginPath(); x.arc(c, c, R * (90 - o.mask) / 90, 0, 2 * Math.PI); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+            }
             const xy = (az, el) => { const r = R * (90 - clamp(el, 0, 90)) / 90; return [c + r * Math.sin(az * D2R), c - r * Math.cos(az * D2R)]; };
             const path = pts => { x.beginPath(); pts.forEach((p, i) => { const [u, v] = xy(p.az, p.el); if (i) x.lineTo(u, v); else x.moveTo(u, v); }); x.stroke(); };
             if (P) {
                 x.lineJoin = 'round'; x.lineCap = 'round';
+                if (o.dashNext && !live) x.setLineDash([5 * dpr, 4 * dpr]);   // a pass still to come
                 x.strokeStyle = 'rgba(0, 0, 0, 0.6)'; x.lineWidth = 4.5 * dpr; path(P.pts);
-                x.strokeStyle = '#ffffff'; x.lineWidth = 2 * dpr; path(P.pts);
-                if (P.vis) { x.strokeStyle = C.sun; x.lineWidth = 3.2 * dpr; path(P.pts.filter(p => p.t >= P.vis[0] - 1 && p.t <= P.vis[1] + 1)); }
+                x.strokeStyle = arc; x.lineWidth = 2 * dpr; path(P.pts);
+                x.setLineDash([]);
+                if (o.vis && P.vis) { x.strokeStyle = C.sun; x.lineWidth = 3.2 * dpr; path(P.pts.filter(p => p.t >= P.vis[0] - 1 && p.t <= P.vis[1] + 1)); }
                 const a = P.pts[P.pts.length - 3] || P.pts[0], b = P.pts[P.pts.length - 1], [x1, y1] = xy(a.az, a.el), [x2, y2] = xy(b.az, b.el);
                 const an = Math.atan2(y2 - y1, x2 - x1), L = 8 * dpr;   // an arrow at the set: the way it goes
-                x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(x2, y2);
+                x.fillStyle = arc; x.beginPath(); x.moveTo(x2, y2);
                 x.lineTo(x2 - L * Math.cos(an - 0.42), y2 - L * Math.sin(an - 0.42)); x.lineTo(x2 - L * Math.cos(an + 0.42), y2 - L * Math.sin(an + 0.42)); x.closePath(); x.fill();
-                const [tx, ty] = xy(P.top.az, P.top.el);
+                const [tx, ty] = xy(P.top.az, P.top.el), lxy = live && xy(live.az, live.el);
+                if (lxy && Math.hypot(lxy[0] - tx, lxy[1] - ty) < 16 * dpr) { /* at its highest now: the live dot says it */ } else {
                 x.beginPath(); x.arc(tx, ty, 2.8 * dpr, 0, 2 * Math.PI); x.fill();
                 const s = `${Math.round(P.top.el)}°`, tw = x.measureText(s).width, dx = tx - c, dy = ty - c, d = Math.hypot(dx, dy);
                 let lx = d > 4 * dpr ? tx + dx / d * (tw * 0.5 + 8 * dpr) : tx + tw * 0.5 + 8 * dpr, ly = d > 4 * dpr ? ty + dy / d * (fs * 0.6 + 6 * dpr) : ty;
                 if (Math.hypot(lx - c, ly - c) > R - fs * 0.4) { lx = tx - (d > 4 * dpr ? dx / d : -1) * (tw * 0.5 + 8 * dpr); ly = ty - (d > 4 * dpr ? dy / d : 0) * (fs * 0.6 + 6 * dpr); }
                 x.shadowColor = 'rgba(0, 0, 0, 0.9)'; x.shadowBlur = 3 * dpr; x.fillStyle = C.text; x.fillText(s, lx, ly); x.shadowBlur = 0;
+                }
             }
             if (live) {
                 const [u, v] = xy(live.az, live.el), ri = 4 * dpr;
                 x.fillStyle = '#ffffff'; x.beginPath(); x.arc(u, v, ri + 1.6 * dpr, 0, 2 * Math.PI); x.fill();
-                x.fillStyle = C.sat; x.beginPath(); x.arc(u, v, ri, 0, 2 * Math.PI); x.fill();
+                x.fillStyle = o.col || C.sat; x.beginPath(); x.arc(u, v, ri, 0, 2 * Math.PI); x.fill();
             }
+        }
+        // the same sky on the card of a satellite seen from Haifa (a navigation one, or an Israeli one in the ring), on the page's clock
+        const SKY = { s: null, P: null };
+        function cardSky(sky) {
+            const box = document.getElementById('cardSkyBox');
+            if (!box) return;
+            if (!sky || !F.O) { box.hidden = true; return; }
+            box.hidden = false;
+            const { s: sat, ms } = sky;
+            if (SKY.s !== sat || (SKY.P && !SKY.P.always && ms > SKY.P.set)) { SKY.s = sat; SKY.P = findPass(sat, ms); }
+            const P = SKY.P, lk = lookFromPlaza(satPos(sat, ms), ms), live = lk.el > 0 ? lk : null;
+            skyPlot(document.getElementById('cardSky'), P && !P.always ? P : null, live, { col: sky.col, mask: sky.mask, dashNext: true });
+            const hm = t => WH_FMT.t.format(new Date(t)).slice(0, 5);
+            const day = t => WH_FMT.dm.format(new Date(t)) === WH_FMT.dm.format(new Date(ms)) ? '' : WH_FMT.dm.format(new Date(t)) === WH_FMT.dm.format(new Date(ms + 86400e3)) ? 'tomorrow ' : whD(t) + ', ';
+            document.getElementById('cardSkyCap').textContent = !P ? 'Not above Haifa in the next three days' : P.always ? 'It stays at this point of the sky'
+                : live ? `In view ${hm(P.rise)} to ${hm(P.set)}` : `Next in view ${day(P.rise)}${hm(P.rise)} to ${hm(P.set)}`;
         }
         function whereRead(ms, P, live) {   // the words and the numbers, rebuilt only when they change
             const off = haifaOffset(ms), mine = -new Date(ms).getTimezoneOffset();
