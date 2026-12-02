@@ -44,7 +44,7 @@
     T: fold the caption   F: full screen   R: the 3D view back   Esc: close a card   A click opens a card
     Frames: E the elements' sliders   Pointing: P new target, C control on or off, K push it, D empty the wheel, S time, L the attitude control course
     Torques: S quiet or active Sun, [ and ] lower, higher (or drag the height)   Heat: 1 to 6 the coatings, K the mass
-    Delta-v: click a station for its share of propellant   3D: drag to turn, wheel to zoom
+    Delta-v: click a station for its share of propellant   Formation: 1, 2 theoretical or practical ring, L where to learn it   3D: drag to turn, wheel to zoom
   Files
     Everything is built into this file. Sources: pages/src_schem/ (assemble.py joins core.js and steps/*.js).
   Versions
@@ -52,6 +52,7 @@
     01.09 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
     01.10 (1 Dec 2026) the pointing loop's controller redone: the computer plans each turn (smooth ramps, at most 2°/s, room left in the wheel) and follows the plan with feedforward plus a PID with anti-windup, planning again when pushed off; control off now lets the wheel coast instead of braking the satellite; the caption plots the planned rate; the 'Plan, then correct' card replaces 'The magnet'; a card on the faculty's attitude control course (0860926).
     01.11 (2 Dec 2026) the pointing loop checked button by button: rate damping first when the satellite spins faster than any plan or holds more spin than the wheel can store; time slows itself when the satellite would turn more than once a second on the screen (control off in the last stage no longer lets it spin up to a blur), and emptying brings ×1000 back once the spin allows; the magnetorquers belong to the computer (emptying switches control on, control off stops emptying); labels say when the disturbance is unresisted and when only the magnetorquers can help.
+    01.12 (2 Dec 2026) formation flying: a card 'Where to learn it' (L) with the five courses of the faculty where relative motion is taught.
 ================================================================================================================
 -->
 <head>
@@ -6413,8 +6414,13 @@ three/build/three.module.js:
                 pair: lbl('form', 'two satellites, 1 km apart, at 7.6 km/s', 'body', COL.yellow), r: lbl('form', 'radial: up, away from the Earth', 'body small', C.r), s: lbl('form', 'along-track: the direction of flight', 'body small', C.s), w: lbl('form', 'cross-track: across the orbit plane', 'body small', C.w),
                 down: lbl('form', 'to the Earth', 'body small', '#8a9bb5'), dims: lbl('form', '1 km radially, 2 km along-track', 'body small', COL.cyan), src: lbl('form', 'a transmitter on the ground (much farther below)', 'body small', COL.pink), you: lbl('form', 'the first satellite', 'body small', COL.yellow)
             };
+            const CARDS = {
+                learn: { name: 'Where to learn it', meta: 'relative motion at the Faculty of Aerospace Engineering', col: COL.yellow, url: 'https://en.wikipedia.org/wiki/Clohessy%E2%80%93Wiltshire_equations',
+                    read: [['Fundamentals of Space Engineering', '0840913', ''], ['Space Mechanics', '0850915', ''], ['Astrodynamics', '0860923', ''], ['Satellite Orbit Control', '0860290', ''], ['Distributed Spacecraft Systems', '0880900', '']],
+                    text: 'The motion of one satellite seen from another is taught in five courses of the faculty. It starts in Fundamentals of Space Engineering, and Space Mechanics and Astrodynamics come back to the equations of this step: Hill’s, of 1878, for the Moon, and Clohessy and Wiltshire’s, of 1960, for rendezvous. Satellite Orbit Control steers formations and rendezvous, and Distributed Spacecraft Systems is a whole course on spacecraft that fly together.' }
+            };
             STEPS.push({
-                key: 'form', title: 'Formation flying', kind: '3d', stages: 3, group, minD: 0.6, maxD: 60, near: () => [0.005, 300],
+                key: 'form', title: 'Formation flying', kind: '3d', stages: 3, group, minD: 0.6, maxD: 60, near: () => [0.005, 300], cards: CARDS,
                 caption(k) {
                     return [
                         { big: 'Two orbits, almost the same', line: 'Two satellites on orbits that differ by a hair: from the Earth they look like one.', chips: chip(COL.yellow, 'first') + chip(COL.cyan, 'second') },
@@ -6429,9 +6435,10 @@ three/build/three.module.js:
                     return { cam: v3(0.62, -0.5, 0.66).normalize().multiplyScalar(fitDist(2.3)), tgt: v3(0, 0, -0.9) };
                 },
                 tools(k) {
-                    if (k !== 2) return [];
+                    const learn = { label: 'Where to learn it', key: 'L', click: () => openCard('learn'), col: COL.yellow, title: 'relative motion: five courses of the faculty' };
+                    if (k !== 2) return [learn];
                     const mode = on => () => { if (F.prac !== on) { F.prac = on; this.onStage(2); caption(); layout(); } };
-                    return [{ label: 'Theoretical', key: '1', on: !F.prac, click: mode(false), col: COL.cyan, title: 'a ring kept by the laws of relative motion' }, { label: 'Practical', key: '2', on: F.prac, click: mode(true), col: COL.white, title: 'three slightly tilted circular orbits, as Adelis-SAMSON flew' }];
+                    return [{ label: 'Theoretical', key: '1', on: !F.prac, click: mode(false), col: COL.cyan, title: 'a ring kept by the laws of relative motion' }, { label: 'Practical', key: '2', on: F.prac, click: mode(true), col: COL.white, title: 'three slightly tilted circular orbits, as Adelis-SAMSON flew' }, learn];
                 },
                 enter(k) { this.onStage(k); },
                 onStage(k) {
