@@ -51,6 +51,7 @@
     01.00 (25 Nov 2026) the first look. 01.01 (25 Nov 2026) the bullets in the caption go to their stage. 01.02 (25 Nov 2026) the space era, after the giants. 01.03 (25 Nov 2026) the inclination arc, the sliders in step with the chips, one title size, 'Within reach, and ours', labels kept on screen and apart on every size. 01.04 (25 Nov 2026) i drawn between Z and the angular momentum h, telemetry and command cards, the push and the wheel emptying made visible, a paint change fast-forwards the heat trace to its new average, the rocket equation card with its own trip picker, radial, along-track and cross-track axes, a read-more link on every card that has a serious source. 01.05 (29 Nov 2026) the pointing loop simulated: a sampled computer, a 'magnet' rate law (the turn rate set by the angle left), a wheel with a torque limit and a top speed, six fixed targets in a cycle, control off brakes the wheel and hands its spin to the body, a time warp, live numbers and cards; the Sun's activity on a slider in the torques ladder (F10.7 65 to 300); a change of paint no longer speeds up the orbit; Adelis-SAMSON in theory and in practice (three slightly tilted circular orbits). 01.06 (29 Nov 2026) the pointing loop: a push comes from the side that does not fill the wheel further, so pushes alone no longer fill it (four the same way held more spin than the wheel stores, and the camera drifted for good); back from 'Too much spin', a wheel still full starts empty. 01.07 (30 Nov 2026) the torques ladder: the Sun's slider moves the air's curve smoothly (only what depends on the Sun is drawn again, and the curve glides to the slider in about a tenth of a second), in steps of 1. 01.08 (30 Nov 2026) a slider's name and number keep the width of their longest form ('Very active Sun', 'F10.7 300'), so the slider no longer shifts under the hand when the words change.
     01.09 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
     01.10 (1 Dec 2026) the pointing loop's controller redone: the computer plans each turn (smooth ramps, at most 2°/s, room left in the wheel) and follows the plan with feedforward plus a PID with anti-windup, planning again when pushed off; control off now lets the wheel coast instead of braking the satellite; the caption plots the planned rate; the 'Plan, then correct' card replaces 'The magnet'; a card on the faculty's attitude control course (0860926).
+    01.11 (2 Dec 2026) the pointing loop checked button by button: rate damping first when the satellite spins faster than any plan or holds more spin than the wheel can store; time slows itself when the satellite would turn more than once a second on the screen (control off in the last stage no longer lets it spin up to a blur), and emptying brings ×1000 back once the spin allows; the magnetorquers belong to the computer (emptying switches control on, control off stops emptying); labels say when the disturbance is unresisted and when only the magnetorquers can help.
 ================================================================================================================
 -->
 <head>
@@ -5661,8 +5662,11 @@ three/build/three.module.js:
                    magnetorquer torque) plus a PID correction on the gap between the plan and the measurement, tuned for the closed-loop
                    poles (s + 0.3)(s² + 1.28 s + 0.64); the integral cancels a steady disturbance and pauses while the motor is at its
                    limit (anti-windup); knocked far off its plan (a push), the computer plans again from where the body is;
-                 - control off: the computer and the motor are off and the wheel coasts; the body keeps the rate it has, so after a push
-                   nothing stops the turn;
+                 - rate damping first: when the body turns faster than any plan (more than 3.5°/s), or holds more spin than the wheel can
+                   store (over 90% of it), or is far off with a wheel too full to plan the way back (over 60%), the computer only brakes
+                   the rate; it plans again once the spin and the wheel allow (more spin than the wheel holds: only the magnetorquers help);
+                 - control off: the computer, the motor and the magnetorquers are off and the wheel coasts; the body keeps the rate it
+                   has, so after a push nothing stops the turn, and in the last stage the disturbance spins the body up without end;
                  - the numbers are plausible for a microsatellite of about 50 kg: invented, not a real product.
                CHOSEN FOR THE STORY:
                  - a push comes from the side that does not fill the wheel further (a spin it already holds is pushed back), so
@@ -5675,7 +5679,8 @@ three/build/three.module.js:
                  - the disturbance of the last stage is steady; a real one also swings with the orbit;
                  - the magnetorquers here can always push; real coils push only across the Earth's field lines;
                  - time runs faster (Time: ×10 by default, ×1000 in the last stage) and the wheel turns much slower on the screen
-                   than its real rpm, which is the number written next to it. */
+                   than its real rpm, which is the number written next to it; time slows itself whenever the body would turn more than
+                   once a second on the screen, and the emptying brings ×1000 back once the spin allows. */
             const group = new T.Group();
             const IB = 2.0;                  // kg m², the body about the turning axis
             const IW = 1.6e-4;               // kg m², the wheel's rotor: about 0.2 kg at 2.8 cm
@@ -5697,7 +5702,7 @@ three/build/three.module.js:
             const WARPS = [1, 10, 100, 1000];
             // the targets: six fixed directions, visited in this order; the turns between them are 40°, 100°, 160°, 120°, 60° and 160°
             const TARGETS = [40, -60, 100, -140, 160, 0].map(a => a * D2R);
-            const D = { th: 0, thu: 0, wb: 0, W: 0, tm: 0, t: 0, tc: 0, ti: 0, ctrl: true, dump: false, dist: false, warp: 10, sat: false, kickT: -99, kickCtrl: true, tmq: 0, err: 0, z: 0, P: null };
+            const D = { th: 0, thu: 0, wb: 0, W: 0, tm: 0, t: 0, tc: 0, ti: 0, ctrl: true, dump: false, dist: false, warp: 10, sat: false, kickT: -99, kickCtrl: true, tmq: 0, err: 0, z: 0, P: null, damp: false };
             const tgt = () => TARGETS[D.ti];
             const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
             const rpm = w => Math.round(w * 60 / TAU) || 0;   // (|| 0: no '−0')
@@ -5778,16 +5783,27 @@ three/build/three.module.js:
             function computer() {
                 if (!D.ctrl) return;
                 if (!D.P) replan();
+                const Hh = Math.abs(Htot());
                 let [thr, wr, ar] = ref(D.P, D.t), eth = wrap(thr - D.th), ew = wr - D.wb;   // the gaps between the plan and the body
-                // knocked far off the plan (a push): plan again from where the body is, if the wheel has room for it
-                if ((Math.abs(eth) > D2R || Math.abs(ew) > 0.15 * D2R) && Math.abs(Htot()) < 0.6 * HW) { replan(); [thr, wr, ar] = ref(D.P, D.t); eth = wrap(thr - D.th); ew = wr - D.wb; }
                 // the magnetorquers, when on: an outside torque against the stored spin H; the loop then lets the wheel slow down
                 D.tmq = D.dump ? -TMTQ * clamp(Htot() / HDB, -1, 1) : 0;
-                // the torque wanted on the body: what the plan needs (feedforward), the PID correction, less the magnetorquers' known torque
-                const want = IB * (ar + KP * eth + KD * ew + KI * D.z) - D.tmq, tBody = clamp(want, -TMAX, TMAX);
+                const off = Math.abs(eth) > D2R || Math.abs(ew) > 0.15 * D2R;
+                // rate damping first: turning faster than any plan, more spin than the wheel can store, or far off with a wheel
+                // too full to plan the way back: only brake the rate (the angle waits)
+                const fast = Math.abs(D.wb) > OMAX + 1.5 * D2R, over = Hh > 0.9 * HW;
+                D.damp = fast || over || (off && Hh >= 0.6 * HW && Math.abs(eth) > 5 * D2R); D.stuck = D.damp && !fast && !over;   // stuck: still, but too full to turn back
+                let want;
+                if (D.damp) want = -IB * KD * D.wb - D.tmq;
+                else {
+                    // knocked far off the plan (a push, the end of a damping): plan again from where the body is
+                    if (off && Hh < 0.6 * HW) { replan(); [thr, wr, ar] = ref(D.P, D.t); eth = wrap(thr - D.th); ew = wr - D.wb; }
+                    // the torque wanted on the body: what the plan needs (feedforward), the PID correction, less the magnetorquers' known torque
+                    want = IB * (ar + KP * eth + KD * ew + KI * D.z) - D.tmq;
+                }
+                const tBody = clamp(want, -TMAX, TMAX);
                 // anti-windup: the integral pauses while the motor is at its limit, or the wheel too fast to take more
                 const full = Math.abs(D.W) > 0.9 * WMAX && -tBody * D.W > 0;
-                if (Math.abs(want) < TMAX && !full) D.z = clamp(D.z + eth * TS, -ZMAX, ZMAX);
+                if (!D.damp && Math.abs(want) < TMAX && !full) D.z = clamp(D.z + eth * TS, -ZMAX, ZMAX);
                 D.tm = -tBody;                                                 // so the motor must push the wheel the other way
             }
             /* ---- the physics, every HSTEP of the satellite's time ---- */
@@ -5814,7 +5830,7 @@ three/build/three.module.js:
                 D.wb += s * PUSH / IB; D.kickT = S.t; D.kickCtrl = D.ctrl; D.kickS = s; D.kickStop = !D.ctrl && Math.abs(D.wb) < 0.05 * D2R;
             }
             function newTarget() { D.ti = (D.ti + 1) % TARGETS.length; if (D.ctrl) replan(); }
-            function setCtrl(on) { D.ctrl = on; if (on) { D.tc = D.t; D.z = 0; replan(); } }
+            function setCtrl(on) { D.ctrl = on; if (on) { D.tc = D.t; D.z = 0; replan(); } else { D.dump = false; D.damp = false; } }   // the computer drives the magnetorquers too
 
             /* ---- the caption: the magnet curve, the loop, and live numbers ---- */
             const tm = (key, w) => `<b data-tm="${key}" style="display:inline-block;min-width:${w}ch;text-align:right"></b>`;
@@ -5851,7 +5867,7 @@ three/build/three.module.js:
                     text: 'A rotor of 1.6×10⁻⁴ kg m², about 0.2 kg at 2.8 cm, spun by a motor. The motor pushes the wheel one way and the body the other, so the total spin <span class="fx"><i>H</i> = <i>I</i><sub>b</sub><i>ω</i> + <i>I</i><sub>w</sub>(<i>ω</i> + <i>Ω</i>)</span> does not change: only an outside torque changes it. Turning at 2°/s, the body (2 kg m²) carries 0.07 N m s, so the wheel spins at about 4,200 rpm the other way; at the target both stop. With the control off the motor is off: the wheel coasts and the body keeps the rate it has. The numbers are plausible for a satellite of about 50 kg, not those of a real product.' },
                 law: { name: 'Plan, then correct', meta: 'a planned turn, and corrections for what the plan did not foresee', col: COL.cyan, url: 'https://en.wikipedia.org/wiki/PID_controller',
                     read: [['fastest turn', '2', '°/s'], ['peak acceleration', '0.34', '°/s²'], ['computer', '10', 'times a second']],
-                    text: 'The computer plans each turn before it starts: the rate rises smoothly, holds at 2°/s at most and falls smoothly to zero on the target, so the torque never jumps and the solar panels are not shaken; a wheel already spinning one way is given slower turns that way. Ten times a second it asks the motor for the torque the plan needs, <span class="fx"><i>I</i><sub>b</sub><i>α</i><sub>plan</sub></span> (feedforward), plus a correction for the gap between the plan and the measurement: in proportion to the angle gap, to the rate gap and to the angle gap summed over time (PID), at most 20 mN m in all. The sum cancels a steady disturbance and pauses while the motor is at its limit (anti-windup). Pushed far off its plan, the computer plans again from where it is.' },
+                    text: 'The computer plans each turn before it starts: the rate rises smoothly, holds at 2°/s at most and falls smoothly to zero on the target, so the torque never jumps and the solar panels are not shaken; a wheel already spinning one way is given slower turns that way. Ten times a second it asks the motor for the torque the plan needs, <span class="fx"><i>I</i><sub>b</sub><i>α</i><sub>plan</sub></span> (feedforward), plus a correction for the gap between the plan and the measurement: in proportion to the angle gap, to the rate gap and to the angle gap summed over time (PID), at most 20 mN m in all. The sum cancels a steady disturbance and pauses while the motor is at its limit (anti-windup). Pushed far off its plan, it plans again from where it is; spinning faster than any plan, or holding more spin than the wheel can store, it first only brakes the spin.' },
                 course: { name: 'A course of its own', meta: 'Spacecraft Attitude Control, course 0860926', col: COL.yellow, url: 'https://link.springer.com/book/10.1007/978-1-4939-0802-8',
                     read: [['course', '0860926', ''], ['credit points', '3', '']],
                     text: 'Spacecraft attitude control is a course of its own at the Faculty of Aerospace Engineering, where all of this is learned from scratch, professionally: a body turning in three axes and quaternions, sensors and the filters that clean their readings, wheels, magnetorquers and thrusters, and the design of controllers that are precise and stay stable. It comes after Control Theory and Fundamentals of Space Engineering. This page is a sketch for the eye. The standard textbook: F. L. Markley and J. L. Crassidis, <i>Fundamentals of Spacecraft Attitude Determination and Control</i> (Springer, 2014).' },
@@ -5885,15 +5901,15 @@ three/build/three.module.js:
                     return [
                         { big: 'Point there', line: 'The camera must look at its target. The computer plans the turn: it speeds up smoothly, turns at 2°/s at most and slows down smoothly to stop on it. The wheel spins the other way.' + planSvg(), chips: live, tight: true },
                         { big: 'The loop', line: 'Measure, compare with the plan, act, ten times a second:' + loopSvg(), chips: live, tight: true },
-                        { big: 'Too much spin', line: 'A small steady torque, the air, the Sun’s light, gravity, fills the wheel until it reaches its top speed. Magnetorquers push on the Earth’s field and empty it.', chips: tchip('#c8d4e6', 'wheel', 'fill', 4, 'full') + tchip(COL.violet, 'spin', 'H', 5, 'mN m s') }
+                        { big: 'Too much spin', line: 'A small steady torque, the air, the Sun’s light, gravity, fills the wheel until it reaches its top speed. Magnetorquers push on the Earth’s field and empty it.', chips: tchip('#c8d4e6', 'wheel', 'fill', 4, 'full') + tchip(COL.violet, 'total spin', 'H', 5, 'mN m s') }
                     ][k];
                 },
                 tools(k) {
                     const t = [{ label: 'New target', key: 'P', click: newTarget, col: COL.cyan, title: 'the next of six fixed targets' }, { label: 'Control', key: 'C', on: D.ctrl, click: () => setCtrl(!D.ctrl), col: COL.yellow, title: 'the loop on or off' }, { label: 'Push it', key: 'K', click: push, col: COL.orange, title: 'a sudden push from outside: a thruster firing, a part that moves' }];
                     // emptying runs at ×1000 (it takes about half an hour), so the time warp goes there with it
-                    if (k === 2) t.push({ label: 'Empty the wheel', key: 'D', on: D.dump, click: () => { D.dump = !D.dump; if (D.dump) D.warp = 1000; }, col: COL.violet, title: 'the magnetorquers push on the Earth’s field and take the spin out of the wheel' });
+                    if (k === 2) t.push({ label: 'Empty the wheel', key: 'D', on: D.dump, click: () => { D.dump = !D.dump; if (D.dump) { if (!D.ctrl) setCtrl(true); D.warp = 1000; D.slowT = -99; } }, col: COL.violet, title: 'the magnetorquers push on the Earth’s field and take the spin out of the wheel' });
                     t.push({ label: 'A course of its own', key: 'L', click: () => openCard('course'), col: COL.yellow, title: 'spacecraft attitude control: a course of the faculty' });
-                    t.push({ label: `Time ×${D.warp}`, key: 'S', col: COL.white, title: 'how much faster than real time: a real turn takes a minute or more', click: () => { D.warp = WARPS[(WARPS.indexOf(D.warp) + 1) % WARPS.length]; } });
+                    t.push({ label: `Time ×${D.warp}`, key: 'S', col: COL.white, title: 'how much faster than real time: a real turn takes a minute or more', click: () => { D.warp = WARPS[(WARPS.indexOf(D.warp) + 1) % WARPS.length]; D.slowT = -99; } });
                     return t;
                 },
                 pose() { return { cam: v3(1.2, -3.6, 3.3).normalize().multiplyScalar(fitDist(2.3)), tgt: v3(0, 0, -0.1) }; },
@@ -5902,10 +5918,14 @@ three/build/three.module.js:
                     D.dist = k === 2; if (k !== 2) D.dump = false;
                     // back from the last stage, the wheel may still be full of the disturbance's spin: the first two stages start it empty
                     if (k < 2 && Math.abs(Htot()) > PUSH + 0.002) { D.wb = 0; D.W = 0; D.z = 0; if (D.ctrl) replan(); }
-                    if (k === 2) { setCtrl(true); D.warp = 1000; } else if (D.warp === 1000) D.warp = 10;
+                    if (k === 2) { setCtrl(true); D.warp = 1000; D.slowT = -99; } else if (D.warp === 1000) D.warp = 10;
                 },
                 tick(t, dt) {
                     run(dt * D.warp);
+                    // time slows itself when the body would turn more than once a second on the screen; while emptying, ×1000 comes back once the spin allows
+                    const fits = w => Math.abs(D.wb) * R2D * w <= 360;
+                    if (D.warp > 1 && !fits(D.warp)) { while (D.warp > 1 && !fits(D.warp)) D.warp = WARPS[WARPS.indexOf(D.warp) - 1]; D.slowT = t; renderTools(); }
+                    else if (D.dump && D.ctrl && D.warp < 1000 && fits(1.3 * WARPS[WARPS.indexOf(D.warp) + 1])) { D.warp = WARPS[WARPS.indexOf(D.warp) + 1]; D.slowT = -99; renderTools(); }
                     // once the wheel is full the camera starts to drift: at ×1000 it would spin away at once, so time goes back to ×10 to watch it
                     if (S.stage === 2 && D.sat && D.warp > 10 && !D.dump) { D.warp = 10; D.slowT = t; renderTools(); }
                     body.rotation.z = D.th;
@@ -5927,10 +5947,12 @@ three/build/three.module.js:
                     const r = rpm(D.W), fill = Math.min(1, Math.abs(D.W) / WMAX), bc = D.sat ? '#ff6b6b' : fill > 0.8 ? '#ffab40' : '#c8d4e6';
                     // what the wheel is doing, in words, under its speed and how full it is
                     const held = Math.abs(Htot()) > 0.002 && D.ctrl && D.err < 1 && !D.dump;
-                    const why = D.sat ? '<span style="color:#ff6b6b">full!</span>' + (S.t - (D.slowT || -99) < 5 ? ' time back to ×10' : '') : !D.ctrl ? (r !== 0 ? 'motor off: it coasts' : 'off') : held ? 'holding the push’s spin' : '';
+                    const over = D.ctrl && Math.abs(Htot()) > 0.9 * HW && !D.dump, slow = S.t - (D.slowT || -99) < 5 ? `time slowed to ×${D.warp}` : '';
+                    const why = [D.sat ? '<span style="color:#ff6b6b">full!</span>' : !D.ctrl ? (r !== 0 ? 'motor off: it coasts' : 'off') : D.damp ? (D.stuck && Math.abs(D.wb) < 0.05 * D2R ? 'too full to turn back: empty it' : 'braking the spin first') : held ? (D.dist ? 'storing the disturbance’s spin' : 'holding the push’s spin') : '',
+                        over && Math.abs(D.wb) > 0.05 * D2R ? 'only the magnetorquers can help' : '', slow].filter(Boolean).join(' · ');
                     L.wheel.t.innerHTML = `wheel <b style="font-family:var(--font-mono);font-weight:500">${r.toLocaleString('en-US')}</b> rpm${why ? ' · ' + why : ''}<span style="display:block;width:7.5em;height:0.5em;margin-top:0.3em;border:1px solid #8a9bb5;border-radius:3px;overflow:hidden"><span style="display:block;height:100%;width:${(100 * fill).toFixed(1)}%;background:${bc}"></span></span>`;
                     put(L.wheel, v3(0, 0, 0.9).applyAxisAngle(v3(0, 0, 1), D.th).add(v3(0.35, 0, 0)));
-                    if (D.dist) put(L.dist, v3(1.35 * Math.cos(-1.7), 1.35 * Math.sin(-1.7), -0.75));
+                    if (D.dist) { L.dist.t.textContent = D.ctrl ? 'disturbance' : 'disturbance: nothing resists it'; put(L.dist, v3(1.35 * Math.cos(-1.7), 1.35 * Math.sin(-1.7), -0.75)); }
                     if (D.dump && D.ctrl) put(L.dump, v3(1.35 * Math.cos(-0.9), 1.35 * Math.sin(-0.9), -0.95));
                     const ka = S.t - D.kickT; if (ka < 4) { L.kick.t.textContent = D.kickCtrl ? 'a push: the loop brings it back' : D.kickStop ? 'a push the other way: the turn stops' : 'a push: nothing stops the turn'; const ak = D.th + 1.4 * (D.kickS || 1); put(L.kick, v3(1.3 * Math.cos(ak), 1.3 * Math.sin(ak), 0.95)); }
                 }
