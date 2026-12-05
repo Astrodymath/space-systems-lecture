@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.03
+  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.04
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -19,8 +19,9 @@
     Seven steps. Who is up there: every active satellite of CelesTrak's catalogue as a dot, coloured by its band, with
     a chart of how high they fly (LEO below 2,000 km, MEO, the geostationary ring, the long ellipses of HEO). Low
     Earth orbit: the ISS, Hubble, Starlink and Israel's EROS C3, the top of LEO at 2,000 km, the ISS's next three
-    orbits on the map and its next pass over Haifa. Sun-synchronous orbit: half a year in 30 seconds, sampled at the
-    same hour each day, the plane of Sentinel-2 keeping its angle to the Sun while the ISS's turns the other way,
+    orbits on the map and its next pass over Haifa. Sun-synchronous orbit: half a year in 30 seconds, the light and
+    the plane of Sentinel-2 standing still while the Earth turns under them (its spin slowed down to be seen) and the
+    ISS's plane turns the other way,
     with the local time of the southbound equator crossing. Medium Earth orbit: GPS, Galileo and BeiDou with the
     poll "How many satellites does your phone need?", then the answer (four), the satellites in Haifa's sky now and
     four that would do. Geostationary orbit: the ring and the arc it makes in Haifa's southern sky, with AMOS-3,
@@ -49,6 +50,7 @@
     01.01 (29 Nov 2026) the last step's headline names the two orbits: GPS = Molniya (both 12 hours).
     01.02 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
     01.03 (5 Dec 2026) the first step draws one orbit of each band in the colour of its switch: the ISS (LEO), a GPS satellite (MEO), the geostationary ring (GEO) and a Molniya orbit (HEO), each with its name on it; a switch now shows or hides the band's orbit and name together with its satellites. On a phone held upright the time line runs the full width and the switches stay above it (on the first step the second row of switches sat on it).
+    01.04 (5 Dec 2026) on the sun-synchronous step the Earth now turns under the light and the orbit, which stand still on the screen (before, the year was shown at the same hour every day, so the Earth stood still too); its spin is slowed down to once every 5 seconds to be seen, and the time line says so.
 ================================================================================================================
 -->
 <head>
@@ -4833,7 +4835,7 @@ three/build/three.module.js:
         controls.minDistance = RE * 1.15; controls.maxDistance = RE * 260;
         const S = { step: 0, speed: 1, simBase: Date.now(), realBase: performance.now(), cardOpen: false, ready: false, revealed: false, bandOn: [1, 1, 1, 1, 1, 1],
                     yr: { t0: Date.now(), base: performance.now(), paused: false, dayP: 0 }, g: 0, vis: [], four: [], pass: null };
-        const YEAR_RATE = 6, YEAR_LEN = 180;   // days a second, days in the loop
+        const YEAR_RATE = 6, YEAR_LEN = 180, YEAR_SPIN = 1 / 30;   // days a second, days in the loop, turns of the Earth shown per day (once every 5 s: its real spin, 6 turns a second, slowed down to be seen)
         function yearDay() { return S.yr.paused ? S.yr.dayP : ((performance.now() - S.yr.base) / 1000 * YEAR_RATE) % YEAR_LEN; }
         function simNow() { if (STEPS[S.step].time === 'year') return S.yr.t0 + yearDay() * 86400e3; return S.simBase + (performance.now() - S.realBase) * S.speed; }
         function setSpeed(v) { const t = simNow(); S.simBase = t; S.realBase = performance.now(); S.speed = v; }
@@ -5553,7 +5555,7 @@ three/build/three.module.js:
             if (!S.ready) return;
             const st = STEPS[S.step]; EK = clamp((now - lastT) / 1000, 1 / 120, 0.5); lastT = now;
             const ms = simNow(), year = st.time === 'year', sun = sunDir(ms); S.sun = sun;
-            S.g = year ? gmstOf(S.yr.t0) + 0.98564736629 * yearDay() * D2R : gmstOf(ms);
+            S.g = year ? gmstOf(S.yr.t0) + (0.98564736629 * D2R + TAU * YEAR_SPIN) * yearDay() : gmstOf(ms);   // in the year the Earth turns under the Sun, which stands still with the sun-synchronous plane
             earthFixed.matrix.makeRotationZ(S.g); earthFixed.matrixWorldNeedsUpdate = true; earthFixed.updateMatrixWorld(true);
             SU.uSun.value.set(...sun); sunPt.geometry.attributes.position.array.set(sun); sunPt.geometry.attributes.position.needsUpdate = true;
             // the dots: their look eases towards the step's
@@ -5584,7 +5586,7 @@ three/build/three.module.js:
             } else if (st.los === 'isr') { setLos(LOS.four, marks.map(key => MKP[key]).filter(Boolean).map(p => ({ p, col: lin('#ffd54f') })), hE); setLos(LOS.all, [], hE); }
             LOS.all.mat.opacity = ease(LOS.all.mat.opacity, st.los === 'gnss' ? (S.revealed ? 0.2 : 0.55) : 0, 0.1); LOS.all.line.visible = LOS.all.mat.opacity > 0.01;
             LOS.four.mat.opacity = ease(LOS.four.mat.opacity, (st.los === 'gnss' && S.revealed) ? 0.95 : st.los === 'isr' ? 0.7 : 0, 0.1); LOS.four.line.visible = LOS.four.mat.opacity > 0.01;
-            // the camera (in the year, it turns with the Sun: the Sun, the Earth and the sun-synchronous plane stand still and the stars wheel past)
+            // the camera (in the year, it turns with the Sun: the light and the sun-synchronous plane stand still, the Earth turns under them and the stars wheel past)
             { const ra = Math.atan2(sun[1], sun[0]); if (year && S.lastRA != null && !FLY.on) { let d = ra - S.lastRA; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; camera.position.applyAxisAngle(new T.Vector3(0, 0, 1), d); } S.lastRA = year ? ra : null; }
             layout();
             const W = canvas.clientWidth, H = canvas.clientHeight; camera.setViewOffset(W, H, W / 2 - LAY.cx, H / 2 - LAY.cy, W, H);
@@ -5602,7 +5604,7 @@ three/build/three.module.js:
             else if (!year && now - lastChart > (S.speed > 1 ? 1000 : 5000) && st.panel !== 'bands' && st.panel !== 'ladder') { lastChart = now; drawChart(); }
             if (now - lastLine > 500) {
                 lastLine = now;
-                if (year) sunline.innerHTML = `The same hour every day: <b>${dateT(ms)}</b>, day <b>${Math.floor(yearDay())}</b> of ${YEAR_LEN}${S.yr.paused ? ' · paused' : ` · <span class="fast">${YEAR_RATE} days a second</span>`}`;
+                if (year) sunline.innerHTML = `<b>${dateT(ms)}</b>, day <b>${Math.floor(yearDay())}</b> of ${YEAR_LEN}${S.yr.paused ? ' · paused' : ` · <span class="fast">${YEAR_RATE} days a second</span>`} · the Earth’s spin slowed down to be seen`;
                 else sunline.innerHTML = `The sky of <b>${dayT(ms)}</b>, <b>${clockT(ms)}</b> in Haifa${S.speed !== 1 ? ` <span class="fast">×${fmt(S.speed)}</span>` : ''} · orbits from CelesTrak, ${dateT(T_SNAP)}`;
                 if (st.ask && S.revealed && now - (S.capAt || 0) > 4000) { S.capAt = now; caption(); }
             }
