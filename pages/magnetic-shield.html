@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE MAGNETIC SHIELD: the Earth's field, the wind from the Sun and the Van Allen belts               version 01.02
+  THE MAGNETIC SHIELD: the Earth's field, the wind from the Sun and the Van Allen belts               version 01.03
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -19,13 +19,14 @@
   without any warranty.
 
   What the page shows
-    Seven steps. The Earth is a magnet: the IGRF-14 field lines and a compass at Haifa. The poles wander: the dip
-    poles every year since 1900, the field at the ground and the magnet's strength, with a year slider. The wind from
-    the Sun: the T96 field lines, the Shue magnetopause and the bow shock for the solar wind set on three sliders
-    (speed, density, Bz), the wind's particles flowing round the shield, and the travel times from the Sun. Storms:
-    three presets, the geostationary ring turning red where it is left outside, the aurora at the last closed lines.
-    The Van Allen belts drawn from AE8/AP8, with an electron and a proton gyrating, bouncing and drifting. The South
-    Atlantic Anomaly with the live ISS and its passes. Who flies through the belts: the orbit averages of seven orbits.
+    Seven steps. The Earth is a magnet: the IGRF-14 field lines and a compass at Haifa. The poles wander: the dip poles
+    every year since 1900, the geographic poles marked as two points, the field at the ground and the magnet's
+    strength, with a year slider. The wind from the Sun: the T96 field lines, the Shue magnetopause and the bow shock
+    for the solar wind set on three sliders (speed, density, Bz), the wind's particles flowing round the shield, and
+    the travel times from the Sun. Storms: three presets, the geostationary ring turning red where it is left outside,
+    the aurora at the last closed lines. The Van Allen belts drawn from AE8/AP8, with an electron and a proton
+    gyrating, bouncing and drifting. The South Atlantic Anomaly with the live ISS and its passes. Who flies through the
+    belts: the orbit averages of seven orbits.
   The models
     IGRF-14 for every year since 1900 (dip poles, dipole moment, the field at the ground every ten years and on
     7 Dec 2026, field lines traced from 84 footpoints). The magnetosphere for 7 Dec 2026 12:00 UTC, GSM frame:
@@ -51,6 +52,8 @@
     01.01 (29 Nov 2026) zoomed in on the wandering pole, the decades between 1900, 2000 and today are named too, where
           a name fits.
     01.02 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
+    01.03 (5 Dec 2026) the poles wander: the geographic north and south poles, where the spin axis meets the ground,
+          are marked as two points (no axis drawn), with a card that gives their distance to the magnetic poles.
 ================================================================================================================
 -->
 <head>
@@ -4935,6 +4938,8 @@ three/build/three.module.js:
         function dots(n, parent) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setAttribute('aCol', new T.BufferAttribute(new Float32Array(3 * n), 3)); g.setAttribute('aSize', new T.BufferAttribute(new Float32Array(n), 1)); const p = new T.Points(g, dotMat); p.frustumCulled = false; p.renderOrder = 6; (parent || scene).add(p); return p; }
         function setDot(D, k, p, c, s) { const a = D.geometry.attributes; a.position.array.set(p, 3 * k); a.aCol.array.set(c, 3 * k); a.aSize.array[k] = s; a.position.needsUpdate = a.aCol.needsUpdate = a.aSize.needsUpdate = true; }
         const poleDots = dots(16, earthFixed);   // the decades on the tracks, the pole of the year, Haifa, the poles of today
+        const GEOP_COL = '#8fe3ff', geoPoleDots = dots(4, earthFixed);   // the geographic poles, where the spin axis meets the ground (the poles wander): a dark rim, then the point
+        [90, -90].forEach((la, i) => { const p = geoToEcef(la, 0, 25); setDot(geoPoleDots, i, p, [0.02, 0.05, 0.09], 16); setDot(geoPoleDots, 2 + i, p, [0.56, 0.89, 1], 10); }); geoPoleDots.visible = false;
         const HAIFA_P = geoToEcef(32.8, 35.0, 30);
 
         /* ---------- the magnetosphere (T96 lines, Shue magnetopause, bow shock, the wind) ---------- */
@@ -5445,6 +5450,7 @@ three/build/three.module.js:
             dynamo: { name: 'The dynamo in the core', meta: 'liquid iron, 2,900 to 5,100 km down', col: '#4dd6c8', text: 'Molten iron and nickel flow in the outer core, stirred by the heat leaking out of the Earth and twisted by its rotation. A conductor moving in a magnetic field drives electric currents, and the currents keep the field going: a self-sustaining dynamo. Over the ages it has reversed its polarity many times, the last time about 780,000 years ago.', url: W_('Dynamo_theory') },
             haifa: { name: 'A compass in Haifa', meta: `IGRF-14 for 7 Dec 2026`, col: '#ffd54f', text: `The field here is ${f1(HAIFA.F_nT / 1000)} µT. Its horizontal part, ${f1(HAIFA.H_nT / 1000)} µT, turns the needle ${f1(HAIFA.D_deg)}° east of geographic north (the declination); the whole field points ${f1(HAIFA.I_deg)}° below the horizon (the inclination), so a free needle would dip its north end towards the ground.`, url: W_('Magnetic_declination') },
             dipN: { name: 'The north magnetic pole', meta: 'where the field points straight down', col: '#ffd54f', text: `James Clark Ross reached it in 1831 on the Boothia Peninsula in northern Canada. Since then it has crossed the Arctic Ocean towards Siberia; its speed rose to about ${fmt(Math.max(...HIST.slice(80, 126).map((r, i) => poleSpeed(1980 + i))) / 5) * 5} km a year in the early 2000s and has eased since. The axis of the best-fitting magnet, the geomagnetic pole, moves far less.`, url: W_('North_magnetic_pole') },
+            geoP: { name: 'The geographic poles', meta: 'where the spin axis meets the ground', col: GEOP_COL, text: `The Earth turns about an axis that meets the ground at two points: the geographic north pole, 90° N, on the sea ice of the Arctic Ocean, and the geographic south pole, 90° S, on the Antarctic ice sheet, 2,835 m up. Latitude and longitude, and so every map, start from them. Today the north magnetic pole is about ${fmt(Math.round(RM * (90 - NOW.dipN[0]) * D2R / 10) * 10)} km from the geographic one, the south magnetic pole about ${fmt(Math.round(RM * (90 + NOW.dipS[0]) * D2R / 10) * 10)} km.`, url: W_('Geographical_pole') },
             saa: { name: 'The South Atlantic Anomaly', meta: `the weakest field at the ground: ${f1(NOW.saa0[0] / 1000)} µT`, col: '#ff7a45', text: `The Earth’s magnet is not at its centre: the best-fitting one sits about ${fmt(Math.round(NOW.ecc_km / 10) * 10)} km away, towards the western Pacific, and it is tilted. Over South America and the South Atlantic the field is therefore weak, and the trapped protons of the inner belt reach down to a few hundred kilometres. The weak spot drifts west by about 0.2° a year and is slowly deepening.`, url: W_('South_Atlantic_Anomaly') },
             solarwind: { name: 'The solar wind', meta: 'about 400 km/s and a few particles per cm³', col: '#ffcf6a', text: 'The Sun’s outer atmosphere, the corona, is over a million degrees hot and the Sun’s gravity cannot hold it: it streams out in all directions as a wind of protons and electrons. Slow wind, 300 to 500 km/s, comes from above the Sun’s active belts; fast wind, up to 800 km/s, from the dark coronal holes. It carries the Sun’s magnetic field along, a few nanotesla by the time it reaches us.', url: W_('Solar_wind') },
             magnetopause: { name: 'The magnetopause', meta: 'where the wind’s push equals the field’s', col: '#8fd8ff', text: 'Sydney Chapman and Vincent Ferraro worked it out in the 1930s. The field’s pressure falls as the sixth power of the distance, so the boundary moves only as the sixth root of the wind’s pressure: doubling the pressure brings it in by about a tenth. The shape drawn is the fit of Shue and colleagues (1998) to thousands of spacecraft crossings.', url: W_('Magnetopause') },
@@ -5534,6 +5540,7 @@ three/build/three.module.js:
         const LB = {
             sun: addLabel('the Sun', 'body', '#ffd54f'), sunNear: addLabel('the Sun · really 23,500 Earth radii away', 'body', '#ffd54f', cardOf('solarwind')),
             haifa: addLabel('Haifa', 'ring', '#ffd54f', cardOf('haifa')), dipN: addLabel('north magnetic pole', 'body', '#ffd54f', cardOf('dipN')), dipS: addLabel('south magnetic pole', 'body', '#ffd54f', cardOf('dipN')),
+            geoN: addLabel('geographic north pole', 'body lft', GEOP_COL, cardOf('geoP')), geoS: addLabel('geographic south pole', 'body lft', GEOP_COL, cardOf('geoP')),
             dynamo: addLabel('lines of the field', 'body lft', '#4dd6c8', cardOf('dynamo')),
             y1900: addLabel('1900', 'body small', '#ffd54f'), y2000: addLabel('2000', 'body small', '#ffd54f'), yNow: addLabel('', 'body', '#ffd54f', cardOf('dipN')),
             wind: addLabel('the solar wind from the Sun →', 'body', '#ffcf6a', cardOf('solarwind')), bow: addLabel('bow shock', 'body', '#ffb070', cardOf('bowshock')), mp: addLabel('magnetopause', 'body', '#8fd8ff', cardOf('magnetopause')),
@@ -5569,6 +5576,8 @@ three/build/three.module.js:
             place(LB.haifa, ph, k === 'magnet' && visible(ph));
             place(LB.dipN, pN, k === 'magnet' && visible(pN)); place(LB.dipS, pS, k === 'magnet' && visible(pS));
             if (k === 'magnet' && !(innerHeight > innerWidth * 1.05)) { const z = POLE.clone().applyMatrix4(earthFixed.matrix).normalize(); place(LB.dynamo, dipEq(1.35, -1).addScaledVector(z, 1.13 * RM), true); } else LB.dynamo.el.hidden = true;
+            const gN = efix(geoToEcef(90, 0, 25)), gS = efix(geoToEcef(-90, 0, 25));
+            place(LB.geoN, gN, k === 'wander' && visible(gN)); place(LB.geoS, gS, k === 'wander' && visible(gS));
             if (k === 'wander') {
                 const p0 = efix(geoToEcef(HIST[0][4], HIST[0][5], 40)), p1 = efix(geoToEcef(HIST[100][4], HIST[100][5], 40)), h = histAt(S.year), pn = efix(geoToEcef(h[4], h[5], 40));
                 place(LB.y1900, p0, visible(p0)); place(LB.y2000, p1, visible(p1) && Math.abs(S.year - 2000) > 6); LB.yNow.set(`north magnetic pole, ${Math.floor(S.year)}`); place(LB.yNow, pn, visible(pn));
@@ -5576,7 +5585,7 @@ three/build/three.module.js:
                 const zin = (camera.position.distanceTo(controls.target) - RE) / Math.max(1, fitDist(STEPS[S.step].view.fit * RE) - RE), W = canvas.clientWidth, H = canvas.clientHeight, boxes = [];
                 const scr = p => { const v = p.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
                 const box = (L, p) => { if (L.el.hidden) return; const [x, y] = scr(p), w = (L.w || 40) + 16; boxes.push(L.el.classList.contains('lft') ? [x - w, y - 12, x + 6, y + 12] : [x - 6, y - 12, x + w, y + 12]); };
-                box(LB.yNow, pn); box(LB.y1900, p0); box(LB.y2000, p1);
+                box(LB.yNow, pn); box(LB.y1900, p0); box(LB.y2000, p1); box(LB.geoN, gN); box(LB.geoS, gS);
                 for (const L of LB.dec) {
                     const p = efix(geoToEcef(HIST[L.i][4], HIST[L.i][5], 40));
                     let show = zin < 0.65 && Math.abs(S.year - (1900 + L.i)) > 4 && visible(p);
@@ -5691,7 +5700,7 @@ three/build/three.module.js:
             // what each step shows
             geoLineMat.opacity = ease(geoLineMat.opacity, st.lines || 0); geoLineGroup.visible = geoLineMat.opacity > 0.01;
             mapMat.uniforms.uOp.value = ease(mapMat.uniforms.uOp.value, S.map && MAPOK(st) ? 1 : 0); fieldMap.visible = mapMat.uniforms.uOp.value > 0.01;
-            track.visible = st.key === 'wander';
+            track.visible = geoPoleDots.visible = st.key === 'wander';
             const ms_ = st.msph ? 1 : 0; mpMat.uniforms.uOp.value = ease(mpMat.uniforms.uOp.value, ms_); bsMat.uniforms.uOp.value = ease(bsMat.uniforms.uOp.value, ms_);
             mpMesh.visible = bsMesh.visible = mpMat.uniforms.uOp.value > 0.01; mLines.material.opacity = 0.85 * mpMat.uniforms.uOp.value; mLines.visible = mpMesh.visible;
             wind.visible = mpMesh.visible; if (wind.visible) moveWind(dt);
