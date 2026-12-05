@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.02
+  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.03
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -48,6 +48,7 @@
     01.00 (24 Nov 2026) the first look.
     01.01 (29 Nov 2026) the last step's headline names the two orbits: GPS = Molniya (both 12 hours).
     01.02 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
+    01.03 (5 Dec 2026) the first step draws one orbit of each band in the colour of its switch: the ISS (LEO), a GPS satellite (MEO), the geostationary ring (GEO) and a Molniya orbit (HEO), each with its name on it; a switch now shows or hides the band's orbit and name together with its satellites. On a phone held upright the time line runs the full width and the switches stay above it (on the first step the second row of switches sat on it).
 ================================================================================================================
 -->
 <head>
@@ -634,7 +635,7 @@
             .caption { max-width: calc(100vw - 32px); }
             .tools { top: auto; bottom: calc(var(--knobs-h, 170px) + 44px); right: 16px; left: 16px; max-width: none; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
             .tool { min-height: 38px; padding: 5px 11px; font-size: 14px; gap: 8px; }
-            .knobs { left: 8px; right: 8px; width: auto; bottom: 34px; padding: 10px 14px; }
+            .knobs { left: 8px; right: 8px; width: auto; max-width: none; bottom: 34px; padding: 10px 14px; }
             .knob-track { height: 44px; }
             .dots { right: 50%; translate: 50% 0; bottom: 6px; }
             .panel { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(var(--knobs-h, 170px) + var(--tools-h, 40px) + 52px); height: max(170px, calc(100vh - var(--knobs-h, 170px) - var(--tools-h, 40px) - 52px - 84px)); }
@@ -4963,7 +4964,8 @@ three/build/three.module.js:
         function mkRing(col, n, sat) { const mat = new T.LineBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false }), line = new T.Line(ringGeo(n || 360), mat); line.renderOrder = 5; line.visible = false; scene.add(line); return { line, mat, sat }; }
         const RG = {
             geo: mkRing(0xffd54f, 360), iss: mkRing(0xffffff, 256, ISS), hubble: mkRing(0xb99bff, 256, HST), eros: mkRing(0xffd54f, 256, EROS), sent: mkRing(0xffd54f, 256, S2A),
-            mol: mkRing(0xb99bff, 512, MOL), tun: mkRing(0xffb070, 512, TUN), chandra: mkRing(0xb99bff, 512, CXO), gps1: mkRing(0x6fe0a0, 256, GPS1)
+            mol: mkRing(0xb99bff, 512, MOL), tun: mkRing(0xffb070, 512, TUN), chandra: mkRing(0xb99bff, 512, CXO), gps1: mkRing(0x6fe0a0, 256, GPS1),
+            bLeo: mkRing(0x4dd6c8, 256, ISS), bMeo: mkRing(0xff8a65, 256, GPS1)   // the first step: one orbit of each band, in the colour of its switch
         };
         setOrbit(RG.geo.line, 42164, 0, 0, 0, 0);
         // the navigation satellites' rings, one per satellite: the planes show up where they overlap
@@ -4984,6 +4986,7 @@ three/build/three.module.js:
                 fragmentShader: `uniform float uOp; varying vec3 vN, vV; void main() { float rim = 1.0 - abs(dot(vN, vV)); gl_FragColor = vec4(0.30, 0.84, 0.78, uOp * (0.025 + 0.42 * pow(rim, 5.0))); }` });
             const line = new T.Mesh(new T.SphereGeometry(RE + 2000, 128, 64), mat); line.renderOrder = 2; line.visible = false; scene.add(line); return { line, mat, shell: true };
         })();
+        RG.bLeo.band = RG.ceil.band = 0; RG.bMeo.band = 1; RG.geo.band = 2; RG.mol.band = 4;   // on the first step each band's switch shows or hides its orbit too
         // the direction of the Sun (the sun-synchronous step)
         RG.sunl = (() => { const mat = new T.LineBasicMaterial({ color: 0xffd54f, transparent: true, opacity: 0, depthWrite: false }), line = new T.Line(ringGeo(1), mat); line.renderOrder = 5; line.visible = false; scene.add(line); return { line, mat }; })();
         // lines of sight from Haifa
@@ -4997,7 +5000,7 @@ three/build/three.module.js:
 
         /* ---------- the steps ---------- */
         const STEPS = [
-            { key: 'who', title: 'Who is up there', panel: 'bands', view: { sun: [14.5, 24], fit: 7.3 }, look: 'all', rings: { geo: 0.3, ceil: 0.6 }, bands: true },
+            { key: 'who', title: 'Who is up there', panel: 'bands', view: { sun: [14.5, 24], fit: 7.3 }, look: 'all', rings: { bLeo: 1, ceil: 0.6, bMeo: 0.8, geo: 0.55, mol: 1 }, bands: true },
             { key: 'leo', title: 'Low Earth orbit', panel: 'track', view: { sun: [15.5, 26], fit: 1.5 }, look: 'leo', rings: { iss: 0.7, hubble: 0.55, eros: 0.7, ceil: 1 }, marks: ['iss', 'hubble', 'eros', 'tevel'] },
             { key: 'sso', title: 'Sun-synchronous orbit', panel: 'sso', view: { sun: [15.5, 28], fit: 2.05 }, look: 'none', time: 'year', rings: { sent: 0.95, iss: 0.8, sunl: 0.85 }, marks: ['node'] },
             { key: 'meo', title: 'Medium Earth orbit: navigation', panel: 'gnss', view: { geo: [18, 92], fit: 4.9 }, look: 'gnss', rings: { gnss: 0.2 }, los: 'gnss', haifa: true, ask: true },
@@ -5301,7 +5304,7 @@ three/build/three.module.js:
         /* ---------- the cards ---------- */
         const W_ = s => 'https://en.wikipedia.org/wiki/' + s;
         const CARDS = {
-            bands: { name: 'The bands', meta: 'LEO, MEO, GEO, HEO', col: '#4dd6c8', text: 'Orbits are sorted by height. Low Earth orbit (LEO) is everything below 2,000 km: close, fast and cheap to reach. Medium Earth orbit (MEO) lies between 2,000 km and the geostationary height, home of the navigation systems. Geostationary orbit (GEO) is a single circle 35,786 km above the equator, where a satellite turns with the Earth. Highly elliptical orbits (HEO) swing from a few hundred kilometres out to tens of thousands. The satellites of the anatomy page live here too: the CubeSat and Hubble in LEO, the navigation satellite in MEO, the communication satellite in GEO; Webb is far beyond, 1.5 million km away.' },
+            bands: { name: 'The bands', meta: 'LEO, MEO, GEO, HEO', col: '#4dd6c8', text: 'Orbits are sorted by height. Low Earth orbit (LEO) is everything below 2,000 km: close, fast and cheap to reach. Medium Earth orbit (MEO) lies between 2,000 km and the geostationary height, home of the navigation systems. Geostationary orbit (GEO) is a single circle 35,786 km above the equator, where a satellite turns with the Earth. Highly elliptical orbits (HEO) swing from a few hundred kilometres out to tens of thousands. The four orbits drawn are one example of each: the ISS, a GPS satellite, the geostationary ring and a Molniya orbit. The satellites of the anatomy page live here too: the CubeSat and Hubble in LEO, the navigation satellite in MEO, the communication satellite in GEO; Webb is far beyond, 1.5 million km away.' },
             catalogue: { name: 'The catalogue', meta: `CelesTrak, ${dateT(T_SNAP)}`, col: '#00b0f0', text: `CelesTrak, run by T. S. Kelso, publishes the orbits of every tracked active satellite, from the US Space Force’s catalogue: ${fmt(CNT.all)} on ${dateT(T_SNAP)}. Here each one is moved on from the moment of its own measurement with a Kepler orbit plus the steady turning caused by the Earth’s bulge; in low orbit that stays within a few tens of kilometres of the full model for a couple of weeks.`, url: 'https://celestrak.org' },
             leo: { name: 'Low Earth orbit', meta: 'up to 2,000 km, 90 to 130 minutes round', col: BAND.leo, text: 'From the top of the air to 2,000 km. Below about 300 km the air brings a satellite down within weeks or months; above about 1,000 km the inner Van Allen belt starts to wear out the electronics. Down here a satellite circles at 7 to 8 km/s. Close means sharp pictures, short signal delays and cheap launches, but each satellite sees only a small patch of the Earth at a time, so a service for the whole world needs many of them.', url: W_('Low_Earth_orbit') },
             meo: { name: 'Medium Earth orbit', meta: 'between 2,000 km and the geostationary height', col: BAND.meo, text: 'A wide and mostly empty band. The navigation systems fly here, around 20,000 km up, where each satellite sees a large part of the Earth and a few dozen cover it all; so does the O3b internet constellation at about 8,000 km. The outer Van Allen belt sits in this band, so the satellites are built to take its radiation.', url: W_('Medium_Earth_orbit') },
@@ -5440,9 +5443,15 @@ three/build/three.module.js:
             const at = (name, p) => { show[name] = p; };
             if (st.haifa) { const p = efix(geoToEcef(HAIFA.lat, HAIFA.lon, 30)); if (visible(p)) at('haifa', p); }
             if (k === 'who') {
-                at('leo', screenDir(28, 1.36)); at('meo', screenDir(38, 4.25)); { const p = pickRing(RG.geo.line, 'right'); if (p) at('geo', p); }
-                if (performance.now() - PICK.at > 1500 || !PICK.heo) { PICK.heo = pickSat(s => s.cls === 4 && !(s.f & 1), [0.7, -0.7]); PICK.at = performance.now(); }
-                if (PICK.heo) at('heo', posK(PICK.heo.k));
+                // each band's name sits on its orbit, and goes with its switch
+                if (S.bandOn[0]) at('leo', screenDir(28, 1.36));
+                if (S.bandOn[1]) { const p = pickRing(RG.bMeo.line, 'left'); if (p) at('meo', p); }
+                if (S.bandOn[2]) { const p = pickRing(RG.geo.line, 'right'); if (p) at('geo', p); }
+                if (S.bandOn[4]) {   // HEO goes near the Molniya orbit's high point, where no other name sits
+                    const taken = ['leo', 'meo', 'geo'].filter(n => show[n]).map(n => boxOf(LB[n], show[n])); let hp = null;
+                    for (const f of [180, 165, 195, 150, 210, 135, 225, 120, 240]) { const q = v3(ringPoint(MOL, ms, f)), b = boxOf(LB.heo, q); if (visible(q) && !taken.some(t => t[0] < b[1] && t[1] > b[0] && t[2] < b[3] && t[3] > b[2])) { hp = q; break; } }
+                    at('heo', hp || v3(ringPoint(MOL, ms, 180)));
+                }
             }
             if (k === 'leo') {
                 at('ceil', screenDir(-52, (RE + 2000) / RE * 1.03));
@@ -5494,6 +5503,8 @@ three/build/three.module.js:
             root.setProperty('--knobs-h', knobs.offsetHeight + 'px'); root.setProperty('--tools-b', (tb.height ? tb.bottom : 30) + 'px'); root.setProperty('--tools-h', tb.height + 'px');
             const pr = panel.getBoundingClientRect(); if (CH.w && (Math.abs(pr.height - CH.h) > 1 || Math.abs(pr.width - CH.w) > 1)) { sizeChart(); drawChart(); }
         }
+        // the time line can grow by a line or two after the switches are laid out: keep the switches above it
+        if (window.ResizeObserver) new ResizeObserver(() => { document.documentElement.style.setProperty('--knobs-h', knobs.offsetHeight + 'px'); }).observe(knobs);
         function toggleChart() { panel.classList.toggle('phone-hide'); if (innerHeight > innerWidth * 1.05) foldCaption(!panel.classList.contains('phone-hide')); sizeChart(); drawChart(); renderTools(); }
         function cycleSpeed() { const L = [1, 60, 300, 900, 3600]; setSpeed(L[(L.indexOf(S.speed) + 1) % L.length]); S.pass = null; renderTools(); }
         const PHONE = () => innerHeight > innerWidth * 1.05 || innerHeight < 500;
@@ -5553,7 +5564,7 @@ three/build/three.module.js:
             // the rings
             const rings = st.rings || {};
             for (const name in RG) {
-                const R = RG[name], target = rings[name] || 0, op = ease(R.shell ? R.mat.uniforms.uOp.value : R.mat.opacity, target, 0.08);
+                const R = RG[name], target = (rings[name] || 0) * (st.bands && R.band != null ? S.bandOn[R.band] : 1), op = ease(R.shell ? R.mat.uniforms.uOp.value : R.mat.opacity, target, 0.08);
                 if (R.shell) R.mat.uniforms.uOp.value = op; else R.mat.opacity = op;
                 R.line.visible = op > 0.01;
                 if (R.line.visible && R.sat) orbitOf(R.line, R.sat, ms);
