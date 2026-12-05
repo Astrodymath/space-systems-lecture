@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE BREATHING ATMOSPHERE: how the Sun swells the air that satellites fly through                 version 01.02
+  THE BREATHING ATMOSPHERE: how the Sun swells the air that satellites fly through                 version 01.03
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -40,6 +40,7 @@
     01.00 (24 Nov 2026) the first look, before the space-weather file.
     01.01 (24 Nov 2026) the space weather built in (CelesTrak SW-All of 24 Nov): the cycle since 1957, the storms, today's values, the real indices of February 2022.
     01.02 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
+    01.03 (5 Dec 2026) the chart on the right now starts below the switches, however many there are (with two, the second one sat on the chart's title on a 1280 × 720 or 1280 × 800 screen), and the step dots sit above the credits instead of on them, with the chart ending above the dots; the credits run wider, in fewer lines. On a phone held upright the switches no longer touch the knobs, and the chart opens above the switches, with the caption folded while it is open.
 ================================================================================================================
 -->
 <head>
@@ -570,13 +571,13 @@
         .drop-row i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
         .drop-row b { font-family: var(--font-mono); font-weight: 500; font-size: 0.85em; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
-        .credits { position: fixed; right: 12px; bottom: 8px; max-width: 27vw; font-size: 11px; line-height: 1.35; color: var(--text-3); text-align: right; pointer-events: none; opacity: 0.75; }
+        .credits { position: fixed; right: 12px; bottom: 8px; max-width: 46vw; font-size: 11px; line-height: 1.35; color: var(--text-3); text-align: right; pointer-events: none; opacity: 0.75; }
         .loading { position: fixed; left: 50%; top: 50%; translate: -50% -50%; color: var(--text-2); font-size: var(--fs-4); }
         .loading[hidden] { display: none; }
 
 
         /* the chart on the right: the air against height, the cycle, the storms, the lifetimes */
-        .panel { position: fixed; right: clamp(16px, 3vw, 64px); top: clamp(84px, 13vh, 150px); width: min(23vw, 480px); height: calc(100vh - clamp(84px, 13vh, 150px) - clamp(80px, 12vh, 130px));
+        .panel { position: fixed; right: clamp(16px, 3vw, 64px); top: calc(var(--tools-b, 100px) + 12px); width: min(23vw, 480px); height: calc(100vh - var(--tools-b, 100px) - 12px - max(clamp(80px, 12vh, 130px), calc(var(--cred-h, 46px) + 56px)));
                  background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--r-m); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); z-index: 2;
                  transition: opacity 300ms ease; }
         .panel[hidden] { display: none; }
@@ -612,17 +613,17 @@
         .sunline { font-size: clamp(12px, 0.9vw, 17px); color: var(--text-3); }
         .sunline b { font-family: var(--font-mono); font-weight: 500; color: var(--text-2); }
         .sunline .fast { color: var(--state-caution); font-family: var(--font-mono); }
-        .dots { left: auto; right: clamp(16px, 3vw, 64px); translate: none; bottom: clamp(36px, 5vh, 60px); }
+        .dots { left: auto; right: clamp(16px, 3vw, 64px); translate: none; bottom: max(clamp(36px, 5vh, 60px), calc(var(--cred-h, 46px) + 16px)); }   /* above the credits, however many lines they take */
         .clock { display: none; }
 
         @media (orientation: portrait) {
             .caption { max-width: calc(100vw - 32px); }
-            .tools { top: auto; bottom: calc(var(--knobs-h, 170px) + 22px); right: 16px; left: 16px; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+            .tools { top: auto; bottom: calc(var(--knobs-h, 170px) + 44px); right: 16px; left: 16px; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
             .tool { min-height: 38px; padding: 5px 11px; font-size: 14px; gap: 8px; }
             .knobs { left: 8px; right: 8px; width: auto; bottom: 34px; padding: 10px 14px; }
             .knob-track { height: 44px; }
             .dots { right: 50%; translate: 50% 0; bottom: 6px; }
-            .panel { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(var(--knobs-h, 170px) + 74px); height: 34vh; }
+            .panel { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(var(--knobs-h, 170px) + var(--tools-h, 40px) + 52px); height: 34vh; }
             .card { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 56vh; transform: translate(0, 12px); }
             .card.show { transform: none; }
             .credits { display: none; }
@@ -5441,8 +5442,13 @@ three/build/three.module.js:
             if (st.shell) toolButton('True heights', 'X', S.X === 1, toggleX);
             if (st.key === 'feb') toolButton(S.replay && S.replay.play ? 'Pause' : 'Play', 'P', null, () => { const R0 = S.replay; if (!R0) return; if (R0.t >= R0.t1) R0.t = R0.t0; R0.play = !R0.play; R0.last = performance.now(); renderTools(); });
             else toolButton(S.speed === 1 ? 'Time ×1' : `Time ×${fmt(S.speed)}`, 'S', null, cycleSpeed);
-            if (PHONE()) toolButton('Chart', 'C', !panel.classList.contains('phone-hide'), () => { panel.classList.toggle('phone-hide'); sizeChart(); drawChart(); renderTools(); });
+            if (PHONE()) toolButton('Chart', 'C', !panel.classList.contains('phone-hide'), toggleChart);
+            // the chart starts below the switches, however many there are, and the step dots sit above the credits
+            const root = document.documentElement.style, tb = toolsBox.getBoundingClientRect(), cr = document.getElementById('credits');
+            root.setProperty('--tools-b', (tb.height ? tb.bottom : 30) + 'px'); root.setProperty('--tools-h', tb.height + 'px'); root.setProperty('--cred-h', (cr ? cr.offsetHeight : 0) + 'px');
+            const pr = panel.getBoundingClientRect(); if (CH.w && (Math.abs(pr.height - CH.h) > 1 || Math.abs(pr.width - CH.w) > 1)) { sizeChart(); drawChart(); }
         }
+        function toggleChart() { panel.classList.toggle('phone-hide'); if (innerHeight > innerWidth * 1.05) foldCaption(!panel.classList.contains('phone-hide')); sizeChart(); drawChart(); renderTools(); }   // upright, the caption folds while the chart is open
         function toggleX() { S.X = S.X === 1 ? 5 : 1; renderTools(); caption(); }
         function cycleSpeed() { const L = [1, 1200, 7200]; setSpeed(L[(L.indexOf(S.speed) + 1) % L.length]); renderTools(); }
 
@@ -5475,7 +5481,7 @@ three/build/three.module.js:
             else if (k === 'l' || k === 'L') { goLive(); renderTools(); }
             else if (k === 'p' || k === 'P') { if (S.replay && STEPS[S.step].key === 'feb') { if (S.replay.t >= S.replay.t1) S.replay.t = S.replay.t0; S.replay.play = !S.replay.play; S.replay.last = performance.now(); renderTools(); } }
             else if (k === 't' || k === 'T') foldCaption();
-            else if ((k === 'c' || k === 'C') && PHONE()) { panel.classList.toggle('phone-hide'); sizeChart(); drawChart(); renderTools(); }
+            else if ((k === 'c' || k === 'C') && PHONE()) toggleChart();
             else if (k === 'r' || k === 'R') flyTo(poseOf(S.step), 1200);
             else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
         });

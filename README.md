@@ -19,7 +19,7 @@ The site holds the interactive pages shown in class. In class each page is open 
 | Page | File | Version |
 |---|---|---|
 | The window of the ISS | `pages/iss-window.html` | 01.04 |
-| From the plaza to space | `pages/plaza-zoom.html` | 01.14 |
+| From the plaza to space | `pages/plaza-zoom.html` | 01.15 |
 | Space systems schematics | `pages/space-schematics.html` | 01.12 |
 | Cutting the cone | `pages/cutting-the-cone.html` | 01.04 |
 | Newton's cannon: the game | `pages/cannon-game.html` | 01.02 |
@@ -28,7 +28,7 @@ The site holds the interactive pages shown in class. In class each page is open 
 | The magnetic shield | `pages/magnetic-shield.html` | 01.02 |
 | Israel in space | `pages/israel-in-space.html` | 01.05 |
 | Inside a satellite | `pages/satellite-anatomy.html` | 01.04 |
-| The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.02 |
+| The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.03 |
 | Arnold | `pages/arnold.html` | 01.00 |
 | Flybys | `pages/flybys.html` | 01.05 |
 

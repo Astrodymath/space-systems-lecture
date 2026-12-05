@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.14
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.15
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -129,6 +129,9 @@
       the buildings and the trees (tools/prep_plaza.py and tools/plaza_layout.py make its map and data from the drone
       view), a campus cat on a bollard with its own card, and a pin on our ground station at 1 km. The plaza stays in
       view up to 2.6 km.
+    01.15 (5 Dec 2026) the pointers at the window's edge toward the Sun and the Moon no longer sit on each other
+      when the two are close in the sky (near new moon, as on 7 December): one moves a line down, as Andromeda and
+      Triangulum already did. The Spot the Station link follows NASA's new address.
 ================================================================================================================
 -->
 <head>
@@ -985,7 +988,7 @@
             </div>
             <p class="where-eye" id="whereEye"></p>
             <p class="card-text" id="whereNote"></p>
-            <a class="card-link" href="https://spotthestation.nasa.gov/" target="_blank" rel="noopener">Spot the Station, NASA ↗</a>
+            <a class="card-link" href="https://www.nasa.gov/spot-the-station/" target="_blank" rel="noopener">Spot the Station, NASA ↗</a>
         </section>
     </div>
     <div class="credits" id="credits">&nbsp;</div>
@@ -6002,21 +6005,24 @@ three/build/three.module.js:
                 }
                 L.el.classList.toggle('show', show);
             }
-            if (S.step >= 11) declutter();
+            if (S.step >= 11) declutter(); else stackEdges(canvas.getBoundingClientRect());
+        }
+        function stackEdges(cv, taken) {   // pointers at the edge toward things in nearly the same direction (Andromeda and Triangulum; the Sun and the Moon near new moon) stack, a line apart
+            const edges = [];
+            for (const L of LBL) if (L.edge && L.el.classList.contains('show') && L.el.classList.contains('edge')) {
+                const b = L.el.getBoundingClientRect(), r = [b.left - cv.left, b.top - cv.top, b.right - cv.left, b.bottom - cv.top], h = b.height + 2;
+                for (const dy of [0, h, -h, 2 * h, -2 * h]) {
+                    const rr = [r[0], r[1] + dy, r[2], r[3] + dy];
+                    if (!edges.some(t => rr[0] < t[2] && rr[2] > t[0] && rr[1] < t[3] && rr[3] > t[1])) { if (dy) L.el.style.transform += ` translate(0, ${dy.toFixed(1)}px)`; edges.push(rr); if (taken) taken.push(rr); break; }
+                }
+            }
         }
         function declutter() {   // far out, names are many: one that would sit on an earlier one, or under the caption, moves a line or waits
             const cv = canvas.getBoundingClientRect(), taken = [];
             for (const el of [cap.box, document.getElementById('dots'), document.getElementById('credits'), document.getElementById('tools'), document.getElementById('music'), document.querySelector('.alt'), mainCard.scope ? mainCard.box : null]) {   // the caption, the steps, the credits, the switches, the music, the card
                 if (!el) continue; const b = el.getBoundingClientRect(); if (b.width) taken.push([b.left - cv.left, b.top - cv.top, b.right - cv.left, b.bottom - cv.top]);
             }
-            const edges = [];   // pointers at the edge toward things in nearly the same direction (Andromeda and Triangulum) stack, a line apart
-            for (const L of LBL) if (L.edge && L.el.classList.contains('show') && L.el.classList.contains('edge')) {
-                const b = L.el.getBoundingClientRect(), r = [b.left - cv.left, b.top - cv.top, b.right - cv.left, b.bottom - cv.top], h = b.height + 2;
-                for (const dy of [0, h, -h, 2 * h, -2 * h]) {
-                    const rr = [r[0], r[1] + dy, r[2], r[3] + dy];
-                    if (!edges.some(t => rr[0] < t[2] && rr[2] > t[0] && rr[1] < t[3] && rr[3] > t[1])) { if (dy) L.el.style.transform += ` translate(0, ${dy.toFixed(1)}px)`; edges.push(rr); taken.push(rr); break; }
-                }
-            }
+            stackEdges(cv, taken);
             const hit = (r) => taken.some(t => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1]);
             for (const L of LBL) {
                 if (!L.cos || !L.el.classList.contains('show') || L.el.classList.contains('edge')) continue;
