@@ -24,7 +24,7 @@ The site holds the interactive pages shown in class. In class each page is open 
 | Cutting the cone | `pages/cutting-the-cone.html` | 01.04 |
 | Newton's cannon: the game | `pages/cannon-game.html` | 01.02 |
 | The orbit zoo | `pages/orbit-zoo.html` | 01.06 |
-| The sky right now | `pages/live-sky.html` | 01.04 |
+| The sky right now | `pages/live-sky.html` | 01.05 |
 | The magnetic shield | `pages/magnetic-shield.html` | 01.04 |
 | Israel in space | `pages/israel-in-space.html` | 01.06 |
 | Inside a satellite | `pages/satellite-anatomy.html` | 01.04 |

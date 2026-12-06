@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE SKY RIGHT NOW: every working satellite above the Technion, where it is at this second       version 01.04
+  THE SKY RIGHT NOW: every working satellite above the Technion, where it is at this second       version 01.05
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -61,6 +61,8 @@
     01.04 (6 Dec 2026) no twins in the lecture: 'Navigation' counts the same four systems as the orbit zoo, GPS, GLONASS,
           Galileo and BeiDou, so both pages give the same number for Haifa's sky; GLONASS satellites are named and orange (the other
           Russian satellites stay plain grey dots); QZSS and NavIC leave the count and keep their cards.
+    01.05 (6 Dec 2026) 'Seen from space': the big number is live, like the count in the clock line, so the swarm above us
+          can be seen changing second by second (the count of the question stays frozen on the step before).
 ================================================================================================================
 -->
 <head>
@@ -5823,6 +5825,7 @@ three/build/three.module.js:
             const srcText = src.kind === 'live' ? `CelesTrak, fetched ${clockT(src.t, false)}` : src.kind === 'copy' ? `CelesTrak, the browser’s copy of ${new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(src.t))}`
                 : `the built-in copy of ${new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(src.t || 0))}`;
             const live = S.revealed ? ` · <b>${fmt(S.count)}</b> above us now` : '';
+            if (S.step === 2 && S.revealed) { const t = fmt(S.count); if (capEl.big.textContent !== t) capEl.big.textContent = t; }   // 'Seen from space': the big number follows the swarm, like the clock line
             clockEl.innerHTML = `${day} · <b>${clockT(ms)}</b> in Haifa${S.speed !== 1 ? ` <span class="fast">×${S.speed}</span>` : ''}${live}<span class="src${age > 36 * 3600e3 ? ' old' : ''}">${fmt(SAT.n)} working satellites · ${srcText}${age > 36 * 3600e3 ? ` (${h > 48 ? Math.round(h / 24) + ' days' : h + ' h'} old)` : ''}</span>`;
         }
 
