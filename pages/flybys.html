@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FLYBYS: how we travel between the planets, from two burns around the Earth to Voyager's Grand Tour   version 01.05
+  FLYBYS: how we travel between the planets, from two burns around the Earth to Voyager's Grand Tour   version 01.06
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -50,6 +50,7 @@
     01.02 (29 Nov 2026) 'today' is the day the page is opened (?today=YYYY-MM-DD to set another): the door to Mars (open or closed, its speed, the next door), ESCAPADE, BepiColombo, the Voyagers' distances, the porkchop.
     01.04 (29 Nov 2026) Other journeys: Next and Previous take the last journey's path, dots and names away (they stayed on the screen); each journey runs at its own uniform pace, the whole path in 16 s unless its fastest turn around the Sun would then take under 3 s (never over 60 s; Parker, MESSENGER and Webb were far too fast); the date shows month and year while it runs and the whole date, at a fixed width, once it stops.
     01.05 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
+    01.06 (6 Dec 2026) Farther can be cheaper: the chart rings the point where the chosen turn-around's curve meets Hohmann's and gives its ratio ("equal at 13.26" for a turn-around 3 times the target; 11.94 holds only for a turn-around infinitely far, as the caption now says); a difference under half a hundredth reads "0.00 km/s, the same", never "−0.00"; the slider card makes room for long values ("3.03 × target" was cut off, with a scrollbar).
 ================================================================================================================
 -->
 <head>
@@ -623,7 +624,7 @@
         /* sliders in the card */
         .knobs { margin-top: 0.8em; display: grid; row-gap: 0.45em; }
         .knobs:empty { display: none; }
-        .knob { display: grid; grid-template-columns: minmax(3.4em, auto) minmax(0, 1fr) 5.6em; align-items: center; column-gap: 0.7em; font-size: clamp(14px, 1.05vw, 21px); color: var(--text-2); }
+        .knob { display: grid; grid-template-columns: minmax(3.4em, auto) minmax(0, 1fr) minmax(5.6em, auto); align-items: center; column-gap: 0.7em; font-size: clamp(14px, 1.05vw, 21px); color: var(--text-2); }
         .knob .kl { white-space: nowrap; }
         .knob .kl b { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--c, var(--text)); }
         .knob output { font-family: var(--font-mono); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -5772,6 +5773,11 @@ three/build/three.module.js:
             const bie = (R, B) => [Math.sqrt(2 * B / (1 + B)) - 1, Math.sqrt(2 / B) * (Math.sqrt(R / (R + B)) - Math.sqrt(1 / (1 + B))), Math.sqrt(2 / R) * Math.sqrt(B / (R + B)) - Math.sqrt(1 / R)];
             const bipar = R => (Math.SQRT2 - 1) * (1 + 1 / Math.sqrt(R));
             const tHalf = a => Math.PI * Math.sqrt(a * a * a);   // half a period, in units of the start orbit's period / 2π
+            // the target ratio at which the two cost the same, for a turn-around k times the target's radius: 11.94 when
+            // the turn-around is infinitely far, and up to 15.58 as it comes down to the target (k = 1 is Hohmann itself)
+            const tie = k => { if (k < 1.005) return null; let lo = 11.5, hi = 15.7; const f = R => { const d = bie(R, k * R); return d[0] + d[1] + d[2] - hoh(R); };
+                for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+            const SAME = 0.005;   // km/s: closer than this, the two cost the same to the shown digits
             const P = { R: 6.41, k: 3 };   // the target ratio, and the turn-around radius as a multiple of the target's
             const PRESET = [{ R: 6.41, k: 3 }, { R: 20, k: 3 }];
             const C = { h: COL.cyan, b: COL.orange, t: COL.yellow, s: COL.sky };
@@ -5781,10 +5787,10 @@ three/build/three.module.js:
             STEPS.push({
                 key: K, title: 'Farther can be cheaper', kind: '2d', stages: 2,
                 caption(k) {
-                    const n = num(), win = n.b < n.h;
+                    const n = num(), dv = (n.b - n.h) * VC1, win = dv < -SAME, same = Math.abs(dv) <= SAME, rt = tie(P.k);
                     return [
                         { big: 'Three burns instead of two', line: 'The bi-elliptic transfer climbs beyond the target, turns around far out, and drops back to it. To the geostationary ring it costs more than Hohmann’s two burns.', chips: chip(C.h, 'Hohmann', f2(n.h * VC1) + ' km/s') + chip(C.b, 'bi-elliptic', f2(n.b * VC1) + ' km/s') },
-                        { big: win ? 'Going farther saves fuel' : 'Going farther costs more', line: 'When the target is more than 11.94 times farther than the start, a high enough turn-around beats Hohmann; above 15.58 times, any turn-around does. The price is time: here ' + f1(n.tb / n.th) + ' times longer.', chips: chip(C.h, 'Hohmann', f2(n.h * VC1) + ' km/s') + chip(C.b, 'bi-elliptic', f2(n.b * VC1) + ' km/s') + chip(COL.white, 'time', '× ' + f1(n.tb / n.th)) }
+                        { big: same ? 'Going farther costs the same' : win ? 'Going farther saves fuel' : 'Going farther costs more', line: 'Turning around infinitely far, the bi-elliptic transfer beats Hohmann once the target is more than 11.94 times farther than the start' + (rt ? '; turning around at ' + f2(P.k) + ' × the target, only beyond ' + f2(rt) : '') + '. Above 15.58 times, any turn-around does. The price is time: here ' + f1(n.tb / n.th) + ' times longer.', chips: chip(C.h, 'Hohmann', f2(n.h * VC1) + ' km/s') + chip(C.b, 'bi-elliptic', f2(n.b * VC1) + ' km/s') + chip(COL.white, 'time', '× ' + f1(n.tb / n.th)) }
                     ][k];
                 },
                 enter(k) { Object.assign(P, PRESET[k]); },
@@ -5839,9 +5845,11 @@ three/build/three.module.js:
                     curve(bipar, COL.grey, '6 5', U * 0.1);
                     curve(R => { const d = bie(R, P.k * R); return d[0] + d[1] + d[2]; }, C.b);
                     curve(hoh, C.h);
+                    const rt = tie(P.k);   // where this turn-around's curve meets Hohmann's: an open ring, and its ratio
+                    if (rt) { const xq = lx(rt), yq = ly(hoh(rt)); circ(cg, xq, yq, U * 0.42, 'none', C.b, 1.6); tx(cg, xq, yq + U * 1.9, 'equal at ' + f2(rt), { size: U * 0.62, anchor: 'middle', fill: C.b, halo: true, mono: true }); }
                     ln(cg, lx(n.R), y0, lx(n.R), y1, C.t, 1.5, { op: 0.9 });
                     circ(cg, lx(n.R), ly(n.h), U * 0.3, C.h, '#000', 1.5); circ(cg, lx(n.R), ly(n.b), U * 0.3, C.b, '#000', 1.5);
-                    const LG = [[C.h, 'Hohmann'], [C.b, 'bi-elliptic, turn-around ' + f1(P.k) + ' × target'], [COL.grey, 'turn-around at infinity']], lw = Math.max(...LG.map(q => textW(q[1], U * 0.66))) + U * 1.6;
+                    const LG = [[C.h, 'Hohmann'], [C.b, 'bi-elliptic, turn-around ' + f2(P.k) + ' × target'], [COL.grey, 'turn-around at infinity']], lw = Math.max(...LG.map(q => textW(q[1], U * 0.66))) + U * 1.6;
                     LG.forEach(([col, t], i) => { const y = y1 - U * (2.2 - 0.9 * i) - U * 0.6, xl = x1 - lw - U * 0.4; ln(cg, xl, y, xl + U * 1.1, y, col, U * 0.14); tx(cg, xl + U * 1.4, y, t, { size: U * 0.66, fill: col, halo: true }); });
                     // the readouts
                     const cw = (x1 - x0) / 3, vs = fitSize('−0.00 km/s', U * 1.2, cw - U * 0.6, 500), rd = (x, y, col, t, v, sub) => { tx(svg, x, y, t, { size: U * 0.7, fill: col, weight: 600 }); tx(svg, x, y + U * 1.15, v, { size: vs, mono: true }); tx(svg, x, y + U * 2.1, sub, { size: U * 0.62, cls: 't3' }); };
@@ -5849,7 +5857,8 @@ three/build/three.module.js:
                     if (ry + U * 2.4 < h) {
                         rd(x0, ry, C.h, 'Hohmann', f2(n.h * VC1) + ' km/s', tStr(n.th));
                         rd(x0 + cw, ry, C.b, 'Bi-elliptic', f2(n.b * VC1) + ' km/s', tStr(n.tb));
-                        rd(x0 + 2 * cw, ry, COL.white, 'Difference', (n.b < n.h ? '−' : '+') + f2(Math.abs(n.b - n.h) * VC1) + ' km/s', n.b < n.h ? 'bi-elliptic cheaper' : 'Hohmann cheaper');
+                        const dv = (n.b - n.h) * VC1;   // within half a unit of the last digit the two are equal: '0.00', never '−0.00'
+                        rd(x0 + 2 * cw, ry, COL.white, 'Difference', Math.abs(dv) <= SAME ? '0.00 km/s' : (dv < 0 ? '−' : '+') + f2(Math.abs(dv)) + ' km/s', Math.abs(dv) <= SAME ? 'the same' : dv < 0 ? 'bi-elliptic cheaper' : 'Hohmann cheaper');
                     }
                     // the two cards
                     const hit = (x, y, wd, ht, key) => { const q = E('g', { class: 'hit', 'data-card': key, tabindex: 0, role: 'button', 'aria-label': key }, svg); rect(q, x, y, wd, ht, 6, 'rgba(0,0,0,0.001)', 'none', 0, { cls: 'nd' }); };

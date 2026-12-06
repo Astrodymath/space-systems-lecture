@@ -18,8 +18,8 @@ The site holds the interactive pages shown in class. In class each page is open 
 
 | Page | File | Version |
 |---|---|---|
-| The window of the ISS | `pages/iss-window.html` | 01.04 |
-| From the plaza to space | `pages/plaza-zoom.html` | 01.16 |
+| The window of the ISS | `pages/iss-window.html` | 01.05 |
+| From the plaza to space | `pages/plaza-zoom.html` | 01.17 |
 | Space systems schematics | `pages/space-schematics.html` | 01.14 |
 | Cutting the cone | `pages/cutting-the-cone.html` | 01.04 |
 | Newton's cannon: the game | `pages/cannon-game.html` | 01.02 |
@@ -27,11 +27,11 @@ The site holds the interactive pages shown in class. In class each page is open 
 | The sky right now | `pages/live-sky.html` | 01.05 |
 | The magnetic shield | `pages/magnetic-shield.html` | 01.06 |
 | Bz and magnetic reconnection | `pages/bz-reconnection.html` | 01.02 |
-| Israel in space | `pages/israel-in-space.html` | 01.06 |
+| Israel in space | `pages/israel-in-space.html` | 01.07 |
 | Inside a satellite | `pages/satellite-anatomy.html` | 01.04 |
 | The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.04 |
 | Arnold | `pages/arnold.html` | 01.00 |
-| Flybys | `pages/flybys.html` | 01.05 |
+| Flybys | `pages/flybys.html` | 01.06 |
 
 The pages are built elsewhere and copied here by `build.py`. The copies carry small hooks that tell the site when a page has passed its first or last step. A page opened on its own behaves as before.
 

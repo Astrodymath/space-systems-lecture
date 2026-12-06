@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.16
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.17
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -76,7 +76,8 @@
       for good (the 2016 imagery never changes); the switch shows Sentinel-2 or the relief map.
     01.04 (23 Nov 2026) music: Bach's Little Fugue in G minor, BWV 578, played by James Kibbie (CC BY-NC-ND 3.0), starts
       when the zoom leaves the Moon for the Solar System and plays on through the floors above; a button beside the steps
-      (key P) pauses and resumes it; it stops softly below the Solar System.
+      (key P) pauses and resumes it; it stops softly below the Solar System. The speaker next to it, or the keys , and .,
+      set the music's volume.
     01.05 (24 Nov 2026) the caption folds to one small line by a click or the key T, and opens again (kept for the next
       visit). The Solar System up close: the Sun, the planets, Pluto, the large moons and some of the small bodies open a
       card at a click (with its rotation in hours, against the stars), and the camera flies to them; Sun and planet maps by
@@ -135,6 +136,10 @@
     01.16 (6 Dec 2026) no twins in the lecture: the ISS, the navigation satellites and the geostationary ring are
       named with their heights only (the ISS keeps 'Haifa to Tel Aviv in 12 seconds'); their periods and what they do are
       told in the orbit zoo.
+    01.17 (6 Dec 2026) the music, as on every page of the lecture with music: it still starts by itself at the Solar
+      System, and if the browser first wants a click, it starts at the first click or key after that; it fades out
+      when the lecture moves on. A quiet speaker beside the music button sets the music's own volume (point at it or
+      click it for the slider; keys , and .), the same on every page and remembered from page to page.
 ================================================================================================================
 -->
 <head>
@@ -590,11 +595,32 @@
         .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--state-off); cursor: pointer; transition: background var(--t-fast), transform var(--t-fast); }
         .dots span:hover { background: var(--text-3); }
         .dots span.on { background: var(--accent); transform: scale(1.25); }
-        .music { position: absolute; left: 0; bottom: calc(100% + 8px); white-space: nowrap; padding: 3px 10px; border-radius: var(--r-pill);
+        .music-row { position: absolute; left: 0; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 4px; }
+        .music-row[hidden] { display: none; }
+        .music { white-space: nowrap; padding: 3px 10px; border-radius: var(--r-pill);
                  border: 1px solid var(--glass-border); background: var(--glass); color: var(--text-3); font-family: var(--font-mono); font-size: clamp(11px, 0.75vw, 14px);
                  cursor: pointer; opacity: 0.7; transition: opacity var(--t-fast), color var(--t-fast); }
         .music:hover, .music:focus-visible { opacity: 1; color: var(--text-2); }
         .music.on { color: var(--accent); opacity: 0.9; }
+        /* === MUSIC VOLUME CSS BEGIN (pages/shared_music/music_volume.css, the same on every page with music) === */
+        .mvol { position: relative; display: inline-grid; place-items: center; flex: none; }
+        .mvol-b { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 999px;
+                  background: transparent; color: var(--text-3, #8b97a8); opacity: 0.45; cursor: pointer; transition: opacity 150ms, background 150ms, color 150ms; }
+        .mvol:hover .mvol-b, .mvol.open .mvol-b, .mvol.show .mvol-b, .mvol-b:focus-visible { opacity: 1; color: var(--text-2, #c9d2de); background: var(--glass, rgba(8, 14, 26, 0.72)); border-color: var(--glass-border, rgba(255, 255, 255, 0.14)); }
+        .mvol-b:focus-visible { outline: 2px solid var(--accent, #00b0f0); outline-offset: 2px; }
+        .mvol-b .x { display: none; }
+        .mvol[data-level="0"] .x { display: inline; }
+        .mvol[data-level="0"] .w1, .mvol[data-level="0"] .w2, .mvol[data-level="1"] .w2 { display: none; }
+        .mvol-pop { position: absolute; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; z-index: 30;
+                    background: var(--glass, rgba(8, 14, 26, 0.86)); border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+                    opacity: 0; visibility: hidden; transition: opacity 150ms, visibility 150ms; }
+        .mvol:hover .mvol-pop, .mvol:focus-within .mvol-pop, .mvol.open .mvol-pop, .mvol.show .mvol-pop { opacity: 1; visibility: visible; }
+        .mvol[data-pop="left"] .mvol-pop { right: 100%; top: 50%; translate: 0 -50%; }
+        .mvol[data-pop="up"] .mvol-pop { bottom: 100%; left: 50%; translate: -50% 0; }
+        .mvol[data-pop="down"] .mvol-pop { top: 100%; right: 0; }
+        .mvol input { width: 112px; margin: 0; accent-color: var(--accent, #00b0f0); cursor: pointer; }
+        .mvol output { min-width: 3.4em; text-align: right; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; color: var(--text-2, #c9d2de); }
+        /* === MUSIC VOLUME CSS END === */
 
         /* the names in the scene */
         #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
@@ -915,7 +941,7 @@
     </div>
     <div class="alt"><span id="altLbl">Camera height</span> <b id="altValue">-</b></div>
     <button type="button" class="mapsw" id="mapSw" title="Switch the ground between the Sentinel-2 imagery and a relief map made from the terrain" hidden>Map</button>
-    <div class="dots" id="dots" aria-label="Steps"><button type="button" class="music" id="music" hidden>Bach, Little Fugue</button></div>
+    <div class="dots" id="dots" aria-label="Steps"><div class="music-row" id="musicRow" hidden><button type="button" class="music" id="music">Bach, Little Fugue</button></div></div>
     <div class="card" id="card" role="dialog" aria-labelledby="cardTitle">
         <button type="button" class="card-min" id="cardMin" aria-expanded="true" aria-label="Fold the card to its name" title="Fold the card to its name">
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5L6 4l3.5 3.5"/></svg>
@@ -6022,7 +6048,7 @@ three/build/three.module.js:
         }
         function declutter() {   // far out, names are many: one that would sit on an earlier one, or under the caption, moves a line or waits
             const cv = canvas.getBoundingClientRect(), taken = [];
-            for (const el of [cap.box, document.getElementById('dots'), document.getElementById('credits'), document.getElementById('tools'), document.getElementById('music'), document.querySelector('.alt'), mainCard.scope ? mainCard.box : null]) {   // the caption, the steps, the credits, the switches, the music, the card
+            for (const el of [cap.box, document.getElementById('dots'), document.getElementById('credits'), document.getElementById('tools'), document.getElementById('musicRow'), document.querySelector('.alt'), mainCard.scope ? mainCard.box : null]) {   // the caption, the steps, the credits, the switches, the music, the card
                 if (!el) continue; const b = el.getBoundingClientRect(); if (b.width) taken.push([b.left - cv.left, b.top - cv.top, b.right - cv.left, b.bottom - cv.top]);
             }
             stackEdges(cv, taken);
@@ -9856,10 +9882,65 @@ three/build/three.module.js:
         }
         window.addEventListener('resize', () => { resize(); if (IW.open) issResize(); if (WH.open) { WH.bgT = 0; whereTick(true); } });
 
+        /* === MUSIC VOLUME BEGIN (pages/shared_music/music_volume.js, the same on every page with music; music_volume_sync.py) ===
+           The music's own volume, the same on every page of the lecture and remembered from page to page: a quiet
+           speaker beside the music button (point at it or click it for the slider), and the keys , (quieter) and .
+           (louder), 10 % a press. Only the music changes; the computer's own volume stays as it is. iPhones and iPads
+           leave the volume of a page to the device: there the speaker does not show. */
+        const MVOL = (() => {
+            const KEY = 'space-systems-lecture/music-volume', subs = [];
+            let v = 1, box = null, rng = null, out = null, btn = null, hideT = 0;
+            try { const s = parseFloat(localStorage.getItem(KEY)); if (s >= 0 && s <= 1) v = s; } catch (e) { /* a private window: 100 % */ }
+            const can = (() => { try { const a = new Audio(); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; } catch (e) { return false; } })();
+            const SVG = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+                + '<path d="M3 7.6h3l4.2-3.4v11.6L6 12.4H3z" fill="currentColor" stroke="none"/><path class="w1" d="M13 7.4a3.6 3.6 0 0 1 0 5.2"/>'
+                + '<path class="w2" d="M15.4 5a7 7 0 0 1 0 10"/><path class="x" d="M13.4 8l4 4M17.4 8l-4 4"/></svg>';
+            const pct = () => Math.round(v * 100) + '%';
+            function paint() {
+                if (!box) return;
+                rng.value = String(Math.round(v * 100)); out.textContent = pct();
+                box.dataset.level = v === 0 ? '0' : v < 0.5 ? '1' : '2';
+                btn.setAttribute('aria-label', 'Music volume, ' + pct());
+            }
+            function set(x, show) {
+                v = Math.round(Math.min(1, Math.max(0, x)) * 20) / 20;
+                try { localStorage.setItem(KEY, String(v)); } catch (e) { /* not kept */ }
+                paint(); subs.forEach(f => f(v)); if (show) flash();
+            }
+            function flash() { if (!box) return; box.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(() => box.classList.remove('show'), 1800); }
+            function mount(parent, before, pop, cls) {   // pop: where the slider opens (left, up or down)
+                if (!can || !parent) return null;
+                if (!box) {
+                    box = document.createElement('div'); box.className = 'mvol' + (cls ? ' ' + cls : ''); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Music volume');
+                    box.innerHTML = '<button type="button" class="mvol-b" title="Music volume (keys , and .)">' + SVG + '</button>'
+                        + '<div class="mvol-pop"><input type="range" min="0" max="100" step="5" tabindex="-1" aria-label="Music volume"><output></output></div>';
+                    btn = box.querySelector('.mvol-b'); rng = box.querySelector('input'); out = box.querySelector('output');
+                    rng.addEventListener('input', () => set(+rng.value / 100));
+                    rng.addEventListener('change', () => rng.blur());          // the clicker's keys go back to the page at once
+                    rng.addEventListener('keydown', e => { if (!/^(Arrow|Page|Home|End| )/.test(e.key)) return; e.preventDefault(); rng.blur(); });
+                    btn.addEventListener('click', e => { e.stopPropagation(); box.classList.toggle('open'); btn.blur(); });
+                    for (const ev of ['pointerdown', 'click', 'wheel']) box.addEventListener(ev, e => e.stopPropagation());   // not a drag or a click on the scene below
+                    box.addEventListener('wheel', e => { e.preventDefault(); set(v + (e.deltaY < 0 ? 0.05 : -0.05), true); }, { passive: false });
+                    paint();
+                }
+                box.dataset.pop = pop || 'left';
+                if (box.parentNode !== parent || box.nextSibling !== (before || null)) parent.insertBefore(box, before || null);
+                return box;
+            }
+            function key(e) {
+                if (!can || e.ctrlKey || e.metaKey || e.altKey) return false;
+                if (e.key === ',' || e.key === '<') set(v - 0.1, true); else if (e.key === '.' || e.key === '>') set(v + 0.1, true); else return false;
+                e.preventDefault(); return true;
+            }
+            return { get: () => v, can, set, mount, key, on: f => subs.push(f) };
+        })();
+        /* === MUSIC VOLUME END === */
+
         /* ---------- the music: Bach's Little Fugue (BWV 578), from the Solar System up ----------
-           It starts when the zoom leaves the Moon for the Solar System, plays whole and unedited, and stops softly when
-           the zoom comes back below. The button beside the steps pauses and resumes it (key P). */
-        const MUS = { el: null, fade: null };
+           It starts by itself when the zoom leaves the Moon for the Solar System (or, if the browser wants a click first,
+           at the first click or key after that), plays whole and unedited, and stops softly when the zoom comes back
+           below. The button beside the steps pauses and resumes it (key P); the speaker next to it sets the volume. */
+        const MUS = { el: null, fade: null, ramp: null, back: 0, chosen: false, armed: false };
         function musicEl() {
             if (MUS.el) return MUS.el;
             const bin = atob(MUSIC_B64), u8 = new Uint8Array(bin.length);
@@ -9869,30 +9950,51 @@ three/build/three.module.js:
             for (const ev of ['play', 'pause', 'ended']) a.addEventListener(ev, renderMusic);
             return a;
         }
-        function musicPlay() {
-            const a = musicEl(); clearInterval(MUS.fade); MUS.fade = null; a.volume = 1;
+        function musicPlay(auto) {
+            const a = musicEl(); clearInterval(MUS.fade); MUS.fade = null; clearInterval(MUS.ramp); MUS.ramp = null; a.volume = MVOL.get();
             if (a.ended) a.currentTime = 0;
-            const p = a.play(); if (p) p.catch(() => renderMusic());   // a browser may wait for a click: the button then shows play
+            const p = a.play(); if (p) p.catch(() => { renderMusic(); if (auto) armMusic(); });   // a browser may wait for a click: then the first click or key starts it
             renderMusic();
         }
         function musicStop(reset) {   // a short fade, so the organ does not stop with a click
-            const a = musicEl(); clearInterval(MUS.fade);
-            const done = () => { MUS.fade = null; a.pause(); a.volume = 1; if (reset) a.currentTime = 0; renderMusic(); };
+            const a = musicEl(); clearInterval(MUS.fade); clearInterval(MUS.ramp); MUS.ramp = null;
+            const done = () => { MUS.fade = null; a.pause(); a.volume = MVOL.get(); if (reset) a.currentTime = 0; renderMusic(); };
             if (a.paused) { done(); return; }
             const v0 = a.volume, t0 = performance.now();
             MUS.fade = setInterval(() => { const f = Math.min((performance.now() - t0) / 900, 1); a.volume = v0 * (1 - f); if (f >= 1) { clearInterval(MUS.fade); done(); } }, 30);
             renderMusic();
         }
-        function toggleMusic() { const a = musicEl(); if (a.paused || MUS.fade) musicPlay(); else musicStop(false); }
+        function toggleMusic() { MUS.chosen = true; const a = musicEl(); if (a.paused || MUS.fade) musicPlay(); else musicStop(false); }
+        function armMusic() {   // the browser said no: the music waits for the reader's first click or key here
+            if (MUS.armed) return; MUS.armed = true;
+            const go = e => {
+                if (e.type === 'keydown' && (e.key === 'p' || e.key === 'P')) return;                          // P decides by itself
+                if (e.type === 'pointerdown' && document.getElementById('music').contains(e.target)) return;   // and so does the button
+                window.removeEventListener('pointerdown', go, true); window.removeEventListener('keydown', go, true); MUS.armed = false;
+                setTimeout(() => { if (!MUS.chosen && S.step >= 11 && MUS.el && MUS.el.paused) musicPlay(true); }, 0);   // after the key has moved the zoom
+            };
+            window.addEventListener('pointerdown', go, true); window.addEventListener('keydown', go, true);
+        }
+        function rampTo(to, ms) {   // the volume glides, the music goes on
+            const a = MUS.el; if (!a) return; clearInterval(MUS.ramp);
+            const v0 = a.volume, t0 = performance.now();
+            MUS.ramp = setInterval(() => { const f = Math.min((performance.now() - t0) / ms, 1); a.volume = v0 + (to - v0) * f; if (f >= 1) { clearInterval(MUS.ramp); MUS.ramp = null; } }, 30);
+        }
+        function leaveFade() {   // the lecture moves on: the music fades with the page (and comes back if the page stays)
+            const a = MUS.el; if (!a || a.paused || MUS.fade) return;
+            rampTo(0, 380);
+            clearTimeout(MUS.back); MUS.back = setTimeout(() => { if (!a.paused && !MUS.fade) rampTo(MVOL.get(), 600); }, 1200);
+        }
+        MVOL.on(v => { const a = MUS.el; if (a && !a.paused && !MUS.fade) { clearInterval(MUS.ramp); MUS.ramp = null; a.volume = v; } });
         function musicStep(k, prev) {
-            if (k >= 11 && prev < 11) musicPlay();
+            if (k >= 11 && prev < 11) musicPlay(true);
             else if (k < 11 && prev >= 11) musicStop(true);
             if ((k >= 11) !== (prev >= 11)) updateCredits();
             renderMusic();
         }
         function renderMusic() {
             const b = document.getElementById('music'); if (!b) return;
-            b.hidden = S.step < 11;
+            document.getElementById('musicRow').hidden = S.step < 11;
             const on = !!MUS.el && !MUS.el.paused && !MUS.fade;
             b.classList.toggle('on', on);
             b.textContent = (on ? '\u275A\u275A ' : '\u25B6 ') + 'Bach, Little Fugue';
@@ -9901,6 +10003,7 @@ three/build/three.module.js:
 
         /* ---------- the hub and the keys ---------- */
         function tellHub(event, extra) {
+            if (event === 'end') leaveFade();
             if (window.parent && window.parent !== window) window.parent.postMessage(Object.assign({ type: 'page', page: 'plaza-zoom', event }, extra || {}), '*');
         }
         function next(dir) {
@@ -9925,6 +10028,7 @@ three/build/three.module.js:
             else if (k === 'PageUp' || k === 'ArrowLeft' || k === 'Backspace') next(-1);
             else if (k === 'Home') goStep(0);
             else if (k === 'End') goStep(STEPS.length - 1);
+            else if (MVOL.key(e)) return;   // the music's volume (it calls preventDefault)
             else if (IW.open && k !== 'f' && k !== 'F' && k !== 'w' && k !== 'W' && k !== 'Escape') return;
             else if (k >= '0' && k <= '9') goStep(+k);
             else if (k === 'm' || k === 'M') goStep(10);
@@ -9960,6 +10064,7 @@ three/build/three.module.js:
         canvas.addEventListener('pointermove', e => { if (!e.buttons) canvas.style.cursor = issHit(e) || isrHit(e) || gnssHit(e) || solHit(e) || dsHit(e) ? 'pointer' : ''; });
         const dotsBox = document.getElementById('dots');
         document.getElementById('music').addEventListener('click', e => { toggleMusic(); e.currentTarget.blur(); });
+        MVOL.mount(document.getElementById('musicRow'), null, 'up');
         STEPS.forEach((st, i) => { const d = document.createElement('span'); d.title = st.big; d.addEventListener('click', () => goStep(i)); dotsBox.appendChild(d); });
 
         resize();
