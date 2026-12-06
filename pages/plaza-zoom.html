@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.15
+  FROM THE PLAZA TO SPACE: the opening zoom of "Introduction to Space Systems"                  version 01.16
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -132,6 +132,9 @@
     01.15 (5 Dec 2026) the pointers at the window's edge toward the Sun and the Moon no longer sit on each other
       when the two are close in the sky (near new moon, as on 7 December): one moves a line down, as Andromeda and
       Triangulum already did. The Spot the Station link follows NASA's new address.
+    01.16 (6 Dec 2026) no twins in the lecture: the ISS, the navigation satellites and the geostationary ring are
+      named with their heights only (the ISS keeps 'Haifa to Tel Aviv in 12 seconds'); their periods and what they do are
+      told in the orbit zoo.
 ================================================================================================================
 -->
 <head>
@@ -5851,10 +5854,10 @@ three/build/three.module.js:
             { kick: 'Powers of ten', big: '1 km', line: 'The Technion on the Carmel', look: [-50, 0, 110], az: 205, el: 50, dist: 1400 },
             { kick: 'Powers of ten', big: '10 km', line: 'Haifa, its bay and the Carmel ridge', look: [0, 0, -1500], az: 200, el: 48, dist: 14000 },
             { kick: 'Where space begins', big: '100 km', line: 'The Kármán line. Space is not far: from Haifa to Tel Aviv, straight up', karman: true },
-            { kick: 'The International Space Station', big: '420 km', line: '7.66 km/s: Haifa to Tel Aviv in 12 seconds, around the Earth in 93 minutes', far: { lat: 22, lon: 30, d: 2.05 } },
+            { kick: 'The International Space Station', big: '420 km', line: '7.66 km/s: Haifa to Tel Aviv in 12 seconds', far: { lat: 22, lon: 30, d: 2.05 } },
             { kick: 'The whole Earth', big: '10,000 km', line: 'Israel in the middle of the disc, the day and the night', far: { lat: 18, lon: 32, d: 3.9 } },
-            { kick: 'The navigation satellites', big: '20,200 km', line: 'GPS: about 31 satellites in six planes, each round the Earth twice a day', far: { lat: 30, lon: 60, d: 12.5 } },
-            { kick: 'The geostationary ring', big: '35,786 km', line: 'One turn a day: these satellites hang over one point of the equator', far: { lat: 28, lon: 62, d: 19 } },
+            { kick: 'The navigation satellites', big: '20,200 km', line: 'GPS: about 31 satellites', far: { lat: 30, lon: 60, d: 12.5 } },
+            { kick: 'The geostationary ring', big: '35,786 km', line: '', far: { lat: 28, lon: 62, d: 19 } },
             { kick: 'The Moon', big: '384,400 km', line: 'A thousand times farther than the ISS: three days by rocket', moon: true },
             { kick: 'The Moon up close', big: '1,737 km', line: 'Our height above its surface, which is 1,737 km from its centre. Click a marker for its story; drag to turn, scroll to come closer', visit: true, live: 'moon' },
             { kick: 'The Solar System', big: '30 au', line: 'Neptune, 4.5 billion km out: sunlight takes four hours to get there. The planets where they are today, true to scale', cosmos: 'sol' },
@@ -6217,7 +6220,7 @@ three/build/three.module.js:
             const on = GNSS.filter(c => c.on && c.sats.length), N = on.reduce((s, c) => s + c.sats.length, 0);
             if (!on.length) return 'Switch a constellation on, top right';
             if (on.length === 1 && on[0].key === 'gps')
-                return on[0].src === 'CelesTrak' ? `GPS: ${N} satellites in six planes, each round the Earth twice a day` : STEPS[7].line;
+                return on[0].src === 'CelesTrak' ? `GPS: ${N} satellites` : STEPS[7].line;
             return `${on.map(c => c.name).join(', ')}: ${N} satellites, most of them 19,000 to 23,500 km up`;
         }
 

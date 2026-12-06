@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.05
+  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.06
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -53,6 +53,7 @@
     01.03 (5 Dec 2026) the first step draws one orbit of each band in the colour of its switch: the ISS (LEO), a GPS satellite (MEO), the geostationary ring (GEO) and a Molniya orbit (HEO), each with its name on it; a switch now shows or hides the band's orbit and name together with its satellites. On a phone held upright the time line runs the full width and the switches stay above it (on the first step the second row of switches sat on it).
     01.04 (5 Dec 2026) on the sun-synchronous step the Earth now turns under the light and the orbit, which stand still on the screen (before, the year was shown at the same hour every day, so the Earth stood still too); its spin is slowed down to once every 5 seconds to be seen, and the time line says so.
     01.05 (5 Dec 2026) the navigation step shows GLONASS too, in orange, beside GPS, Galileo and BeiDou: its rings, its satellites in Haifa's sky and their count, and a card; the other Russian satellites stay plain grey dots.
+    01.06 (6 Dec 2026) no twins in the lecture: the LEO step no longer links to 'Why Israel launches west' (it gave away the answer to the question on the Israel page, which now tells the whole story); for the same reason EROS C3 on the map no longer says 'it flies west', and its card leaves the why to the Israel page.
 ================================================================================================================
 -->
 <head>
@@ -5146,7 +5147,7 @@ three/build/three.module.js:
             txt('Haifa', m.X(HAIFA.lon) + 8, m.Y(HAIFA.lat) - 6, { fs: fs * 0.72, c: '#ffd54f', w: 600 });
             let y = m.y0 + m.h + fs * 1.8;
             disc(m.L + fs * 0.4, y - fs * 0.32, fs * 0.32, '#ffffff'); link(`ISS · ${f1(ISS.i)}° · ${f1(ISS_MIN)} min round`, m.L + fs * 1.1, y, { fs: fs * 0.85, c: COL.text }, 'iss'); y += fs * 1.45;
-            disc(m.L + fs * 0.4, y - fs * 0.32, fs * 0.32, '#ffb070'); link(`EROS C3, Israel · ${f1(EROS.i)}°: it flies west`, m.L + fs * 1.1, y, { fs: fs * 0.85, c: COL.text }, 'eros'); y += fs * 2.0;
+            disc(m.L + fs * 0.4, y - fs * 0.32, fs * 0.32, '#ffb070'); link(`EROS C3, Israel · ${f1(EROS.i)}°`, m.L + fs * 1.1, y, { fs: fs * 0.85, c: COL.text }, 'eros'); y += fs * 2.0;
             {   // where the low orbits' satellites fly: the air below, the inner belt above
                 txt('Where LEO’s satellites fly', m.L, y, { fs: fs * 0.95, w: 600, c: COL.text }); y += fs * 1.35;
                 txt('the air: down within weeks', m.L, y, { fs: fs * 0.7, c: '#ff9a9a' }); txt('the inner belt begins', m.R, y, { a: 'right', fs: fs * 0.7, c: '#ffb070' }); y += fs * 0.5;
@@ -5165,7 +5166,6 @@ three/build/three.module.js:
             }
             if (!S.pass || S.pass.tMax < t0 - 600e3) S.pass = nextPass(ISS, t0);
             if (S.pass) { txt(`Next ISS pass over Haifa: ${clockT(S.pass.tMax)}, ${Math.round(S.pass.el)}° up`, m.L, y, { fs: fs * 0.9, c: COL.text }); y += fs * 1.8; }
-            if (y + fs < CH.h) link('Why Israel launches west ›', m.L, y, { fs: fs * 0.95, c: '#62adff', w: 600 }, 'ofeq'); y += fs * 1.7;
             if (y + fs < CH.h) link(`The top of LEO, 2,000 km ›`, m.L, y, { fs: fs * 0.95, c: '#62adff', w: 600 }, 'ceiling');
         }
 
@@ -5319,9 +5319,8 @@ three/build/three.module.js:
             iss: { name: 'The International Space Station', meta: `${fmt(ISS_H)} km up, ${f1(ISS.i)}°, ${f1(ISS_MIN)} min round`, col: '#ffffff', text: `It flies at ${f1(ISS_V)} km/s, about 15.5 times round the Earth a day. The thin air at its height slowly lowers its orbit, so it is boosted back up several times a year. Assembled in orbit since 1998 and lived in without a break since November 2000. Its plane turns ${f1(Math.abs(ISS_DO))}° a day under the pull of the Earth’s bulge.`, url: W_('International_Space_Station') },
             hubble: { name: 'Hubble', meta: `${fmt(heightOf(HST))} km up, ${f1(HST.i)}°`, col: '#b99bff', text: 'Launched from the Space Shuttle Discovery in April 1990, into an orbit tilted 28.5°, the latitude of Cape Canaveral: a rocket launched due east enters an orbit tilted as much as its launch site’s latitude. With no shuttle left to boost it, it is slowly sinking.', url: W_('Hubble_Space_Telescope') },
             starlink: { name: 'Starlink', meta: `${fmt(CNT.starlink)} satellites, most about ${fmt(Math.round(STARH / 10) * 10)} km up`, col: SYS.star, text: `SpaceX’s internet constellation, about two in three of all the active satellites. They fly in shells tilted 43°, 53°, 70° and 97.6°, low enough for a short signal delay and for the air to bring a dead satellite down within a few years. ${fmt(SSO_STAR)} of them are on sun-synchronous orbits.`, url: W_('Starlink') },
-            eros: { name: 'EROS C3', meta: `Israel, ${fmt(heightOf(EROS))} km up, ${f1(EROS.i)}°`, col: '#ffd54f', text: 'An Israeli Earth-imaging satellite of ImageSat International, launched at the end of 2022. Its orbit is tilted more than 90°: it goes round the Earth against the Earth’s spin, like the Ofeq satellites. Such an orbit never goes beyond 41° of latitude, so it spends its time over latitudes like ours.' },
+            eros: { name: 'EROS C3', meta: `Israel, ${fmt(heightOf(EROS))} km up, ${f1(EROS.i)}°`, col: '#ffd54f', text: 'An Israeli Earth-imaging satellite of ImageSat International, launched at the end of 2022. Its orbit is tilted more than 90°; why Israel’s satellites fly so is told in the Israel part of the lecture.' },
             tevel: { name: 'Tevel 2', meta: `${TEVEL.length} small satellites, about 450 km up`, col: '#ffd54f', text: 'Small satellites from Israeli high schools, in the Tevel programme of the Israel Space Agency, launched in 2025 into a sun-synchronous orbit. Students build them, and amateur radio stations round the world can listen to them.' },
-            ofeq: { name: 'Why Israel launches west', meta: 'the Shavit rocket from Palmachim', col: '#ffb070', text: 'Rockets usually fly east, to ride the Earth’s spin: about 0.4 km/s at Israel’s latitude. The Shavit rocket flies west from Palmachim, out over the Mediterranean, so that nothing falls on populated land. Its Ofeq satellites therefore circle against the Earth’s spin, tilted about 140°, and the rocket must first cancel the spin instead of riding it, so it carries less. The orbit pays back: it stays below about 40° of latitude and passes over the region several times a day.', url: W_('Shavit') },
             ceiling: { name: 'The top of LEO, 2,000 km', meta: 'a convention, not a wall', col: BAND.leo, text: 'Above about 1,000 to 2,000 km the protons of the inner Van Allen belt grow dense (the magnetic shield page shows them), and the satellites thin out: the band above holds a few hundred satellites in all, against the many thousands below.' },
             sso: { name: 'Sun-synchronous orbit', meta: `${fmt(SSO_N)} satellites now`, col: '#ffd54f', text: 'The bulge of the Earth at the equator pulls on a tilted orbit and makes its plane turn slowly round the polar axis: westwards for orbits tilted less than 90°, eastwards for more. Tilt the orbit about 98° at 800 km and the plane turns 0.986° a day, a full turn in a year, just as the Sun seems to go round the Earth. The satellite then passes over each latitude at the same local time every day: the light and the shadows in its pictures stay the same, which is what an Earth watcher wants.', url: W_('Sun-synchronous_orbit') },
             sentinel2: { name: 'Sentinel-2', meta: `Copernicus, ${fmt(heightOf(S2A))} km up, ${f1(S2A.i)}°`, col: '#ffd54f', text: 'Europe’s land imagers of the Copernicus programme. They cross the equator heading south at 10:30 local time, in the morning light before the afternoon clouds build up, and two of them together see every place on land every five days. The time shown is local mean solar time, which differs from a clock by the time zone.', url: W_('Sentinel-2') },

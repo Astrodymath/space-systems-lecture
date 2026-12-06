@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE SKY RIGHT NOW: every working satellite above the Technion, where it is at this second       version 01.03
+  THE SKY RIGHT NOW: every working satellite above the Technion, where it is at this second       version 01.04
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -58,6 +58,9 @@
     01.02 (29 Nov 2026) on a landscape screen the Find list is in two columns (three on a short screen), so that it fits without scrolling and
           its last row (the geostationary belt, under "Orbits") is no longer hidden below the bottom of the list.
     01.03 (1 Dec 2026) the cards follow the lecture's shared card type (card_type v1, the same on every page): smaller fluid text that fits the card, about 15 px on a laptop and 18 px on the projector; on a phone the caption shrinks too.
+    01.04 (6 Dec 2026) no twins in the lecture: 'Navigation' counts the same four systems as the orbit zoo, GPS, GLONASS,
+          Galileo and BeiDou, so both pages give the same number for Haifa's sky; GLONASS satellites are named and orange (the other
+          Russian satellites stay plain grey dots); QZSS and NavIC leave the count and keep their cards.
 ================================================================================================================
 -->
 <head>
@@ -4762,13 +4765,15 @@ three/build/three.module.js:
             { key: 'isr', name: 'Israeli', col: '#62adff' }
         ];
         const F = Object.fromEntries(FAM.map((f, i) => [f.key, i]));
-        const NAV = [   // the navigation systems, by name
+        const NAV = [   // the navigation systems, by name; the first four are the family 'Navigation' (the same four as the orbit zoo), the regional two keep their cards
             { key: 'gps', re: /^NAVSTAR|^GPS /, name: 'GPS', text: 'The American system, run by the US Space Force, at 20,200 km in six planes. Every satellite carries atomic clocks and broadcasts the time and where it is; a receiver that hears four of them solves for its place and for the time.', url: 'https://en.wikipedia.org/wiki/Global_Positioning_System' },
+            { key: 'glo', re: /GLONASS/, name: 'GLONASS', text: 'Russia’s system, at 19,100 km in three planes tilted 64.8°.', url: 'https://en.wikipedia.org/wiki/GLONASS' },
             { key: 'gal', re: /GALILEO|^GSAT0/, name: 'Galileo', text: 'The European system, civilian from the start, at 23,222 km in three planes. Its clocks, hydrogen masers among them, are some of the most stable ever flown.', url: 'https://en.wikipedia.org/wiki/Galileo_(satellite_navigation)' },
             { key: 'bds', re: /^BEIDOU/, name: 'BeiDou', text: 'The Chinese system: medium orbits at 21,500 km, and geostationary and inclined geosynchronous satellites over Asia.', url: 'https://en.wikipedia.org/wiki/BeiDou' },
             { key: 'qzs', re: /^QZS|MICHIBIKI/, name: 'QZSS', text: 'Japan’s regional system: satellites on figure-of-eight geosynchronous tracks that keep one of them high over Japan.', url: 'https://en.wikipedia.org/wiki/Quasi-Zenith_Satellite_System' },
             { key: 'irn', re: /^IRNSS|^NVS/, name: 'NavIC', text: 'India’s regional system, from geostationary and inclined geosynchronous orbits.', url: 'https://en.wikipedia.org/wiki/Indian_Regional_Navigation_Satellite_System' }
         ];
+        const NAV_SYS = NAV.slice(0, 4);   // GPS, GLONASS, Galileo, BeiDou
         const OWNER = { US: 'United States', PRC: 'China', UK: 'United Kingdom', CIS: 'Russia', JPN: 'Japan', TBD: 'owner not yet listed', IT: 'Italy', IND: 'India',
             SKOR: 'South Korea', GER: 'Germany', FR: 'France', ESA: 'European Space Agency', SPN: 'Spain', CA: 'Canada', TURK: 'Türkiye', SES: 'SES', ITSO: 'Intelsat',
             O3B: 'SES (O3b)', AUS: 'Australia', ARGN: 'Argentina', ROC: 'Taiwan', FIN: 'Finland', EUTE: 'Eutelsat', GLOB: 'Globalstar', GREC: 'Greece',
@@ -4801,7 +4806,7 @@ three/build/three.module.js:
             if (/^ONEWEB/.test(name)) return F.ow;
             if (/^KUIPER/.test(name)) return F.kp;
             if (/^(QIANFAN|HULIANWANG|GUOWANG)/.test(name)) return F.cn;
-            if (owner !== 'CIS' && NAV.some(s => s.re.test(name))) return F.nav;
+            if ((owner !== 'CIS' || /GLONASS/.test(name)) && NAV_SYS.some(s => s.re.test(name))) return F.nav;   // GLONASS is Russian but drawn as navigation (Vlad, 5 Dec 2026)
             if (/^(ISS |CSS |TIANGONG|CREW DRAGON|DRAGON|CYGNUS|HTV|SHENZHOU|TIANZHOU|STARLINER)/.test(name) && owner !== 'CIS') return F.stn;
             if (n > 0.95 && n < 1.05 && e < 0.05) return F.geo;
             return F.oth;
@@ -4827,9 +4832,9 @@ three/build/three.module.js:
             SAT.idx = new Map(); SAT.st = null; SAT.src = src; CUR_OMM = omm;
             SAT.list.forEach((s, k) => {
                 const c = CAT[s.norad]; s.owner = c ? c[0] : guessOwner(s.raw); s.launch = c ? c[1] : launchFromId(s.id);
-                s.f = familyOf(s.raw, s.owner, s.n, s.e, s.norad); SAT.fam[k] = s.f; SAT.ru[k] = s.owner === 'CIS' ? 1 : 0;
+                s.f = familyOf(s.raw, s.owner, s.n, s.e, s.norad); SAT.fam[k] = s.f; SAT.ru[k] = s.owner === 'CIS' && s.f !== F.nav ? 1 : 0;
                 s.name = prettyName(s.raw, s.norad); SAT.idx.set(s.norad, k);
-                s.nav = s.f === F.nav ? NAV.find(x => x.re.test(s.raw)) : null;
+                s.nav = s.f === F.nav || (s.owner !== 'CIS' && s.f !== F.isr) ? NAV.find(x => x.re.test(s.raw)) || null : null;
             });
             buildGroups();
             if (G.pts) refreshPointAttributes();
@@ -4859,7 +4864,7 @@ three/build/three.module.js:
             fam('ow', 'OneWeb', 'Eutelsat OneWeb: internet from about 1,200 km, in near-polar planes.', WIKI + 'OneWeb');
             fam('kp', 'Kuiper', 'Amazon’s internet constellation, Project Kuiper, at about 630 km; it is still being launched.', WIKI + 'Project_Kuiper');
             fam('cn', 'Qianfan and Guowang', 'China’s two internet constellations, Qianfan (“Thousand Sails”) and Guowang, both launched since 2024.', WIKI + 'Qianfan');
-            for (const s of NAV.slice(0, 3)) { const ks = members(x => x.nav === s); if (ks.length) GROUPS.push({ key: s.key, head: 'Navigation', name: s.name, col: FAM[F.nav].col, ks, text: s.text, url: s.url }); }
+            for (const s of NAV_SYS) { const ks = members(x => x.nav === s); if (ks.length) GROUPS.push({ key: s.key, head: 'Navigation', name: s.name, col: FAM[F.nav].col, ks, text: s.text, url: s.url }); }
             const geo = members(s => s.n > 0.95 && s.n < 1.05 && s.e < 0.05 && !SAT.ru[SAT.idx.get(s.norad)]);
             GROUPS.push({ key: 'geo', head: 'Orbits', name: 'The geostationary belt', col: FAM[F.geo].col, ks: geo, text: 'At 35,786 km above the equator a satellite goes round once a day, with the Earth, so it stands still in our sky: that is why a dish on a roof never moves. From Haifa the belt is an arc across the southern sky.', url: WIKI + 'Geostationary_orbit' });
             const tev = members(s => /^TEVEL/.test(s.raw));
@@ -5395,7 +5400,8 @@ three/build/three.module.js:
         const dotsBox = document.getElementById('dots');
         function renderDots() {
             dotsBox.innerHTML = '';
-            STEPS.forEach((s, k) => { const d = document.createElement('span'); d.className = k === S.step ? 'on' : ''; d.title = ['The sky now', 'The answer', 'Seen from space', 'All of them'][k]; d.addEventListener('click', () => goStep(k)); dotsBox.appendChild(d); });
+            const SPAN = (() => { const q = new URLSearchParams(location.search), on = window.parent !== window, at = key => STEPS.findIndex(s => s.key === key); const lo = on && q.get('step') ? Math.max(0, at(q.get('step'))) : 0, hi = on && q.get('until') ? at(q.get('until')) : STEPS.length - 1; return [lo, hi < 0 ? STEPS.length - 1 : Math.max(lo, hi)]; })();   // site: only this part's steps
+            STEPS.forEach((s, k) => { if (k < SPAN[0] || k > SPAN[1]) return; const d = document.createElement('span'); d.className = k === S.step ? 'on' : ''; d.title = ['The sky now', 'The answer', 'Seen from space', 'All of them'][k]; d.addEventListener('click', () => goStep(k)); dotsBox.appendChild(d); });
         }
         function spacePose(k) {   // the camera of a step in space, from the sunward side
             const U = NOW.U, sn = NOW.sun;
@@ -5708,7 +5714,8 @@ three/build/three.module.js:
 
         /* ---------- keys and the hub ---------- */
         function hubSend(event, extra) { if (window.parent && window.parent !== window) window.parent.postMessage(Object.assign({ type: 'page', page: 'live-sky', event }, extra || {}), '*'); }
-        function next() { if (S.step === STEPS.length - 1) { hubSend('end', { step: S.step, dir: 1 }); return; } goStep(S.step + 1); }
+        const CHAIN = (q => window.parent !== window ? { from: q.get('step'), until: q.get('until'), cut: q.get('cut') } : {})(new URLSearchParams(location.search));   // site: where this part of the lecture opens and ends, and the stage it leaves out
+        function next() { if (S.step === STEPS.length - 1 || STEPS[S.step].key === CHAIN.until) { hubSend('end', { step: S.step, dir: 1 }); return; } goStep(S.step + 1); }
         function prev() { if (S.step === 0) { hubSend('end', { step: 0, dir: -1 }); return; } goStep(S.step - 1); }
         window.addEventListener('message', e => {
             const m = e.data; if (!m || m.type !== 'hub') return;
@@ -5723,7 +5730,7 @@ three/build/three.module.js:
             const k = e.key;
             if (k === 'PageDown' || k === 'ArrowRight' || k === ' ' || k === 'ArrowDown') { e.preventDefault(); next(); }
             else if (k === 'PageUp' || k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); prev(); }
-            else if (k === 'Home') goStep(0); else if (k === 'End') goStep(STEPS.length - 1);
+            else if (k === 'Home') goStep(0); else if (k === 'End') goStep((() => { const q = new URLSearchParams(location.search), on = window.parent !== window, at = key => STEPS.findIndex(s => s.key === key); const lo = on && q.get('step') ? Math.max(0, at(q.get('step'))) : 0, hi = on && q.get('until') ? at(q.get('until')) : STEPS.length - 1; return [lo, hi < 0 ? STEPS.length - 1 : Math.max(lo, hi)]; })()[1]);
             else if (/^[0-3]$/.test(k)) goStep(+k);
             else if (k === 'Escape') { if (findBox && !findBox.hidden) findBox.hidden = true; else closeCard(); }
             else if (k === 'n' || k === 'N') toggleFind();

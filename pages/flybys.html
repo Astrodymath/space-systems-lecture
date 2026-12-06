@@ -6903,7 +6903,7 @@ three/build/three.module.js:
         function caption() {
             const st = STEPS[S.step], c = capEl, q = Object.assign({}, st.caption(S.stage) || {}); for (const k of ['big', 'line', 'chips']) if (q[k]) q[k] = q[k].replace(/♈(?!\uFE0E)/g, '♈\uFE0E');
             c.kick.textContent = st.title;
-            c.pips.innerHTML = st.stages > 1 ? Array.from({ length: st.stages }, (_, i) => `<button type="button" class="pip${i === S.stage ? ' on' : ''}" data-k="${i}" aria-label="stage ${i + 1} of ${st.stages}" title="stage ${i + 1}">${i <= S.stage ? '●' : '○'}</button>`).join('') : '';
+            const nS = st.stages - (st.key === CHAIN.cut ? 1 : 0); c.pips.innerHTML = nS > 1 ? Array.from({ length: nS }, (_, i) => `<button type="button" class="pip${i === S.stage ? ' on' : ''}" data-k="${i}" aria-label="stage ${i + 1} of ${nS}" title="stage ${i + 1}">${i <= S.stage ? '●' : '○'}</button>`).join('') : '';
             c.big.className = 'cap-big' + (q.long !== false ? ' long' : '') + (q.ask ? ' ask' : '') + (q.mono ? '' : ' word');
             c.big.innerHTML = q.big || '&nbsp;'; c.line.innerHTML = q.line || ''; c.chips.innerHTML = q.chips || '';
             c.box.classList.toggle('tight', !!q.tight); c.box.classList.add('show');
@@ -7041,7 +7041,8 @@ three/build/three.module.js:
         function renderTools() { toolsBox.innerHTML = ''; const st = STEPS[S.step]; TOOLS = st.tools ? st.tools(S.stage) || [] : []; TOOLS.forEach(toolButton); }
 
         /* ---------- going from step to step, and from stage to stage inside a step ---------- */
-        function renderDots() { dotsBox.innerHTML = ''; STEPS.forEach((s, k) => { const d = document.createElement('span'); d.className = k === S.step ? 'on' : ''; d.title = s.title; d.addEventListener('click', () => goStep(k)); dotsBox.appendChild(d); }); }
+        function renderDots() { dotsBox.innerHTML = ''; const SPAN = (() => { const q = new URLSearchParams(location.search), on = window.parent !== window, at = key => STEPS.findIndex(s => s.key === key); const lo = on && q.get('step') ? Math.max(0, at(q.get('step'))) : 0, hi = on && q.get('until') ? at(q.get('until')) : STEPS.length - 1; return [lo, hi < 0 ? STEPS.length - 1 : Math.max(lo, hi)]; })();   // site: only this part's steps
+            STEPS.forEach((s, k) => { if (k < SPAN[0] || k > SPAN[1]) return; const d = document.createElement('span'); d.className = k === S.step ? 'on' : ''; d.title = s.title; d.addEventListener('click', () => goStep(k)); dotsBox.appendChild(d); }); }
         function goStep(k, stage) {
             k = clamp(k, 0, STEP_N - 1); const prev = S.step, fresh = k !== prev || !S.started, st = STEPS[k];
             if (fresh) { if (S.started && STEPS[prev].leave) STEPS[prev].leave(); CRAFTS.set(null); closeCard(true); STEPS.forEach((s, i) => { if (s.group) s.group.visible = i === k; }); }
@@ -7066,9 +7067,9 @@ three/build/three.module.js:
             if (st.kind === '3d' && st.flyOnStage !== false) { const p = st.pose(n), q = st.pose(prev); if (!p.cam.equals(q.cam) || !p.tgt.equals(q.tgt)) flyTo(p, 1500); }
             hubSend('stage', { step: S.step, key: st.key, stage: n, stages: st.stages });
         }
-        const CHAIN = (q => window.parent !== window ? { from: q.get('step'), until: q.get('until') } : {})(new URLSearchParams(location.search));   // site: where this part of the lecture opens and ends
-        function next() { const st = STEPS[S.step]; if (S.stage < st.stages - 1) { setStage(S.stage + 1); return; } if (S.step === STEP_N - 1 || st.key === CHAIN.until) { hubSend('end', { step: S.step, dir: 1 }); return; } goStep(S.step + 1, 0); }
-        function prev() { if (S.stage > 0) { setStage(S.stage - 1); return; } if (S.step > 0 && STEPS[S.step].key !== CHAIN.from) goStep(S.step - 1, STEPS[S.step - 1].stages - 1); else hubSend('end', { step: S.step, dir: -1 }); }
+        const CHAIN = (q => window.parent !== window ? { from: q.get('step'), until: q.get('until'), cut: q.get('cut') } : {})(new URLSearchParams(location.search));   // site: where this part of the lecture opens and ends, and the stage it leaves out
+        function next() { const st = STEPS[S.step]; if (S.stage < st.stages - 1 - (st.key === CHAIN.cut ? 1 : 0)) { setStage(S.stage + 1); return; } if (S.step === STEP_N - 1 || st.key === CHAIN.until) { hubSend('end', { step: S.step, dir: 1 }); return; } goStep(S.step + 1, 0); }
+        function prev() { if (S.stage > 0) { setStage(S.stage - 1); return; } if (S.step > 0 && STEPS[S.step].key !== CHAIN.from) goStep(S.step - 1, STEPS[S.step - 1].stages - 1 - (STEPS[S.step - 1].key === CHAIN.cut ? 1 : 0)); else hubSend('end', { step: S.step, dir: -1 }); }
 
         /* ---------- keys and the hub ---------- */
         function hubSend(event, extra) { if (window.parent && window.parent !== window) window.parent.postMessage(Object.assign({ type: 'page', page: 'flybys', event }, extra || {}), '*'); }
@@ -7081,7 +7082,7 @@ three/build/three.module.js:
             const k = e.key, st = STEPS[S.step], low = k.toLowerCase();
             if (k === 'PageDown' || k === 'ArrowRight' || k === ' ' || k === 'ArrowDown') { e.preventDefault(); next(); }
             else if (k === 'PageUp' || k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); prev(); }
-            else if (k === 'Home') goStep(0); else if (k === 'End') goStep(STEP_N - 1);
+            else if (k === 'Home') goStep((() => { const q = new URLSearchParams(location.search), on = window.parent !== window, at = key => STEPS.findIndex(s => s.key === key); const lo = on && q.get('step') ? Math.max(0, at(q.get('step'))) : 0, hi = on && q.get('until') ? at(q.get('until')) : STEPS.length - 1; return [lo, hi < 0 ? STEPS.length - 1 : Math.max(lo, hi)]; })()[0]); else if (k === 'End') goStep((() => { const q = new URLSearchParams(location.search), on = window.parent !== window, at = key => STEPS.findIndex(s => s.key === key); const lo = on && q.get('step') ? Math.max(0, at(q.get('step'))) : 0, hi = on && q.get('until') ? at(q.get('until')) : STEPS.length - 1; return [lo, hi < 0 ? STEPS.length - 1 : Math.max(lo, hi)]; })()[1]);
             else if (k === 'Escape') closeCard();
             else if (low === 't') foldCaption();
             else if (low === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
