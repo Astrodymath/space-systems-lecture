@@ -54,6 +54,7 @@
     01.11 (2 Dec 2026) the pointing loop checked button by button: rate damping first when the satellite spins faster than any plan or holds more spin than the wheel can store; time slows itself when the satellite would turn more than once a second on the screen (control off in the last stage no longer lets it spin up to a blur), and emptying brings ×1000 back once the spin allows; the magnetorquers belong to the computer (emptying switches control on, control off stops emptying); labels say when the disturbance is unresisted and when only the magnetorquers can help.
     01.12 (2 Dec 2026) formation flying: a card 'Where to learn it' (L) with the five courses of the faculty where relative motion is taught.
     01.13 (6 Dec 2026) no twins in the lecture: the mission chain marks AMOS-6 in one line without its own card (the story is told on the Israel page), and the pillars say 'Kepler saw patterns' without the Mars ellipse (the cone tells it).
+    01.14 (6 Dec 2026) the pointing loop checked control by control again: "Empty the wheel" now empties it to zero (it used to stop at 1%, 48 rpm, forever) and then the magnetorquers hold off the disturbance, as the label says; time slows itself for any turn faster than 60°/s on the screen (turns at ×1000 used to whip round at up to 350°/s) and comes back to the speed chosen once the spin allows; a push at ×1000 is now seen, not swallowed inside one frame.
 ================================================================================================================
 -->
 <head>
@@ -5678,10 +5679,12 @@ three/build/three.module.js:
                  - perfect sensors: no star-tracker noise, no gyro drift, no estimator (a Kalman filter in real life);
                  - no friction in the wheel's bearings, no stiction at zero speed, no flexible solar panels, no fuel slosh;
                  - the disturbance of the last stage is steady; a real one also swings with the orbit;
-                 - the magnetorquers here can always push; real coils push only across the Earth's field lines;
+                 - the magnetorquers here can always push; real coils push only across the Earth's field lines; they push against the
+                   stored spin, in proportion near zero, plus a slow sum that learns the steady disturbance, so the wheel ends truly
+                   empty and stays so (they then hold off the disturbance, as real momentum management does all the time);
                  - time runs faster (Time: ×10 by default, ×1000 in the last stage) and the wheel turns much slower on the screen
-                   than its real rpm, which is the number written next to it; time slows itself whenever the body would turn more than
-                   once a second on the screen, and the emptying brings ×1000 back once the spin allows. */
+                   than its real rpm, which is the number written next to it; time slows itself whenever the body would turn faster
+                   than 60°/s on the screen (so no turn is a blur), and goes back to the chosen speed once the spin allows. */
             const group = new T.Group();
             const IB = 2.0;                  // kg m², the body about the turning axis
             const IW = 1.6e-4;               // kg m², the wheel's rotor: about 0.2 kg at 2.8 cm
@@ -5700,10 +5703,12 @@ three/build/three.module.js:
             const TDIST = 2e-5;              // N m, the steady disturbance of the last stage
             const TMTQ = 5e-5;               // N m, the magnetorquers: a 2 A m² magnet in the 25 μT field at 500 km
             const HDB = 0.002;               // N m s, below this the magnetorquers push in proportion (so that they end at zero, smoothly)
+            const TIQ = 160;                 // s, the slow sum of the magnetorquers (critically damped with the proportional part)
+            const SCREEN = 60;               // °/s, the fastest the body may turn on the screen: time slows itself above it
             const WARPS = [1, 10, 100, 1000];
             // the targets: six fixed directions, visited in this order; the turns between them are 40°, 100°, 160°, 120°, 60° and 160°
             const TARGETS = [40, -60, 100, -140, 160, 0].map(a => a * D2R);
-            const D = { th: 0, thu: 0, wb: 0, W: 0, tm: 0, t: 0, tc: 0, ti: 0, ctrl: true, dump: false, dist: false, warp: 10, sat: false, kickT: -99, kickCtrl: true, tmq: 0, err: 0, z: 0, P: null, damp: false };
+            const D = { th: 0, thu: 0, wb: 0, W: 0, tm: 0, t: 0, tc: 0, ti: 0, ctrl: true, dump: false, dist: false, warp: 10, base: 10, zq: 0, sat: false, kickT: -99, kickCtrl: true, tmq: 0, err: 0, z: 0, P: null, damp: false };
             const tgt = () => TARGETS[D.ti];
             const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
             const rpm = w => Math.round(w * 60 / TAU) || 0;   // (|| 0: no '−0')
@@ -5772,11 +5777,12 @@ three/build/three.module.js:
                 g.add(tube(pts, col, 0.03)); const cone = new T.Mesh(new T.ConeGeometry(0.09, 0.24, 16), new T.MeshBasicMaterial({ color: col }));
                 const e = pts[pts.length - 1], d = pts[pts.length - 1].clone().sub(pts[pts.length - 3]).normalize(); cone.position.copy(e); cone.quaternion.setFromUnitVectors(v3(0, 1, 0), d); g.add(cone); return g;
             }
-            const distA = turnArrow(COL.red, 1.35, -0.55, -2.4, -1.0), dumpA = turnArrow(COL.violet, 1.35, -0.75, -0.2, -1.6), kickA = turnArrow(COL.orange, 1.25, 0.75, 0.5, 2.3);
+            // the disturbance and the magnetorquers on two sectors of the front, their tips facing: two torques that push against each other
+            const distA = turnArrow(COL.red, 1.35, -0.6, -2.85, -1.85), dumpA = turnArrow(COL.violet, 1.35, -0.6, -0.35, -1.35), kickA = turnArrow(COL.orange, 1.25, 0.75, 0.5, 2.3);
             group.add(distA, dumpA, kickA); kickA.visible = false;
             const L = {
                 bore: lbl('point', 'camera', 'body', COL.yellow), tgt: lbl('point', '', 'body', COL.cyan, () => openCard('law')), err: lbl('point', '', 'body', COL.red, () => openCard('law')),
-                wheel: lbl('point', '', 'body', '#c8d4e6', () => openCard('wheel')), dist: lbl('point', 'disturbance', 'body small', COL.red, () => openCard('dist')),
+                wheel: lbl('point', '', 'body', '#c8d4e6', () => openCard('wheel')), dist: lbl('point', 'disturbance', 'body small lft', COL.red, () => openCard('dist')),
                 dump: lbl('point', 'magnetorquers: emptying the wheel', 'body small', COL.violet, () => openCard('mtq')), kick: lbl('point', '', 'body small', COL.orange)
             };
 
@@ -5786,8 +5792,10 @@ three/build/three.module.js:
                 if (!D.P) replan();
                 const Hh = Math.abs(Htot());
                 let [thr, wr, ar] = ref(D.P, D.t), eth = wrap(thr - D.th), ew = wr - D.wb;   // the gaps between the plan and the body
-                // the magnetorquers, when on: an outside torque against the stored spin H; the loop then lets the wheel slow down
-                D.tmq = D.dump ? -TMTQ * clamp(Htot() / HDB, -1, 1) : 0;
+                // the magnetorquers, when on: an outside torque against the stored spin H; the loop then lets the wheel slow down.
+                // Near zero they push in proportion, plus a slow sum that learns the steady disturbance: the wheel ends empty, not at 1%
+                D.tmq = 0;
+                if (D.dump) { const a = Htot() / HDB + D.zq; D.tmq = -TMTQ * clamp(a, -1, 1); if (Math.abs(a) < 1) D.zq = clamp(D.zq + Htot() / HDB * TS / TIQ, -1, 1); }
                 const off = Math.abs(eth) > D2R || Math.abs(ew) > 0.15 * D2R;
                 // rate damping first: turning faster than any plan, more spin than the wheel can store, or far off with a wheel
                 // too full to plan the way back: only brake the rate (the angle waits)
@@ -5821,7 +5829,13 @@ three/build/three.module.js:
             }
             function run(dtSat) {
                 const end = D.t + dtSat;
-                while (D.t < end - 1e-9) { if (D.t >= D.tc - 1e-9) { computer(); D.tc = D.t + TS; } physics(Math.min(HSTEP, end - D.t)); }
+                while (D.t < end - 1e-9) {
+                    if (D.t >= D.tc - 1e-9) {
+                        computer(); D.tc = D.t + TS;
+                        if (D.warp > 1 && Math.abs(D.wb) * R2D * D.warp > SCREEN) break;   // too fast to watch at this speed: the frame ends here and time slows (a push, the start of a turn)
+                    }
+                    physics(Math.min(HSTEP, end - D.t));
+                }
             }
             // a push from outside: it changes the total spin H. With the loop on, the wheel takes it and the camera comes back;
             // with the loop off, nothing stops the turn. It comes from the side that does not fill the wheel further: four pushes
@@ -5831,7 +5845,9 @@ three/build/three.module.js:
                 D.wb += s * PUSH / IB; D.kickT = S.t; D.kickCtrl = D.ctrl; D.kickS = s; D.kickStop = !D.ctrl && Math.abs(D.wb) < 0.05 * D2R;
             }
             function newTarget() { D.ti = (D.ti + 1) % TARGETS.length; if (D.ctrl) replan(); }
-            function setCtrl(on) { D.ctrl = on; if (on) { D.tc = D.t; D.z = 0; replan(); } else { D.dump = false; D.damp = false; } }   // the computer drives the magnetorquers too
+            function setCtrl(on) { D.ctrl = on; if (on) { D.tc = D.t; D.z = 0; replan(); } else { D.dump = false; D.zq = 0; D.damp = false; } }   // the computer drives the magnetorquers too
+            function setDump(on) { D.dump = on; D.zq = 0; if (on) { if (!D.ctrl) setCtrl(true); D.base = 1000; D.warp = Math.max(D.warp, 10); D.slowT = -99; } }   // emptying runs at ×1000 (it takes about half an hour)
+            function setWarp(w) { D.warp = D.base = w; D.slowT = -99; }   // the speed chosen; time slows itself below it when the spin needs
 
             /* ---- the caption: the magnet curve, the loop, and live numbers ---- */
             const tm = (key, w) => `<b data-tm="${key}" style="display:inline-block;min-width:${w}ch;text-align:right"></b>`;
@@ -5874,7 +5890,7 @@ three/build/three.module.js:
                     text: 'Spacecraft attitude control is a course of its own at the Faculty of Aerospace Engineering, where all of this is learned from scratch, professionally: a body turning in three axes and quaternions, sensors and the filters that clean their readings, wheels, magnetorquers and thrusters, and the design of controllers that are precise and stay stable. It comes after Control Theory and Fundamentals of Space Engineering. This page is a sketch for the eye. The standard textbook: F. L. Markley and J. L. Crassidis, <i>Fundamentals of Spacecraft Attitude Determination and Control</i> (Springer, 2014).' },
                 mtq: { name: 'Magnetorquers', meta: 'coils that push on the Earth’s magnetic field', col: COL.violet, url: 'https://en.wikipedia.org/wiki/Magnetorquer',
                     read: [['magnet', '2', 'A m²'], ['field at 500 km', '25 to 50', 'μT'], ['torque', '5×10⁻⁵', 'N m']],
-                    text: 'Three coils make a small magnet; in the Earth’s field it feels an outside torque, so it can change the total spin, which the wheel alone cannot. While the wheel holds the camera on its target, that torque takes the stored spin away and the wheel slows down. Slowly: emptying a full wheel takes about half an hour (an hour against the disturbance), here in seconds because time runs a thousand times faster. A real coil pushes only across the field lines, so the emptying follows the orbit.' },
+                    text: 'Three coils make a small magnet; in the Earth’s field it feels an outside torque, so it can change the total spin, which the wheel alone cannot. While the wheel holds the camera on its target, that torque takes the stored spin away and the wheel slows down. Slowly: emptying a full wheel takes about half an hour (an hour against the disturbance), here in seconds because time runs a thousand times faster. Once the wheel is empty they keep pushing, just enough to hold off the disturbance. A real coil pushes only across the field lines, so the emptying follows the orbit.' },
                 dist: { name: 'The disturbance', meta: 'small torques that never stop', col: COL.red, url: 'https://en.wikipedia.org/wiki/Attitude_control',
                     read: [['here', '2×10⁻⁵', 'N m'], ['fills the wheel in', '83', 'minutes']],
                     text: 'Gravity, the air, sunlight and the Earth’s field all twist a satellite a little (the next step compares them). Here 2×10⁻⁵ N m, steady: it fills the wheel’s 0.10 N m s in about 83 minutes, nearly one orbit. Then the wheel is full, the motor can push no more and the camera drifts away from its target. Real disturbances also swing with the orbit, and part of them cancels over a lap.' }
@@ -5884,8 +5900,8 @@ three/build/three.module.js:
                 const box = capEl.chips; if (!box) return;
                 const set = (k, v) => { const b = box.querySelector(`[data-tm="${k}"]`); if (b) b.textContent = v; };
                 const e = left();
-                set('err', `${f1(Math.abs(e) * R2D)}°`); set('rate', `${f2(D.wb * R2D)}°/s`); set('rpm', rpm(D.W).toLocaleString('en-US'));
-                set('H', (Htot() * 1000).toFixed(1)); set('fill', `${Math.round(100 * Math.abs(D.W) / WMAX)}%`);
+                set('err', `${f1(Math.abs(e) * R2D)}°`); const wd = D.wb * R2D; set('rate', `${f2(Math.abs(wd) < 0.005 ? 0 : wd)}°/s`); set('rpm', rpm(D.W).toLocaleString('en-US'));
+                const hm = Htot() * 1000; set('H', (Math.abs(hm) < 0.05 ? 0 : hm).toFixed(1)); set('fill', `${Math.round(100 * Math.abs(D.W) / WMAX)}%`);   // (no '−0.0')
                 const dot = document.getElementById('ptDot'), P = D.Pshow;
                 if (dot && P) {
                     if (drawnP !== P) { drawnP = P; const path = document.getElementById('ptPlan'), end = document.getElementById('ptEnd'); if (path) path.setAttribute('d', planPath(P)); if (end) end.textContent = `${Math.round(Math.max(1, P.tot))} s`; }
@@ -5908,27 +5924,27 @@ three/build/three.module.js:
                 tools(k) {
                     const t = [{ label: 'New target', key: 'P', click: newTarget, col: COL.cyan, title: 'the next of six fixed targets' }, { label: 'Control', key: 'C', on: D.ctrl, click: () => setCtrl(!D.ctrl), col: COL.yellow, title: 'the loop on or off' }, { label: 'Push it', key: 'K', click: push, col: COL.orange, title: 'a sudden push from outside: a thruster firing, a part that moves' }];
                     // emptying runs at ×1000 (it takes about half an hour), so the time warp goes there with it
-                    if (k === 2) t.push({ label: 'Empty the wheel', key: 'D', on: D.dump, click: () => { D.dump = !D.dump; if (D.dump) { if (!D.ctrl) setCtrl(true); D.warp = 1000; D.slowT = -99; } }, col: COL.violet, title: 'the magnetorquers push on the Earth’s field and take the spin out of the wheel' });
+                    if (k === 2) t.push({ label: 'Empty the wheel', key: 'D', on: D.dump, click: () => setDump(!D.dump), col: COL.violet, title: 'the magnetorquers push on the Earth’s field and take the spin out of the wheel' });
                     t.push({ label: 'A course of its own', key: 'L', click: () => openCard('course'), col: COL.yellow, title: 'spacecraft attitude control: a course of the faculty' });
-                    t.push({ label: `Time ×${D.warp}`, key: 'S', col: COL.white, title: 'how much faster than real time: a real turn takes a minute or more', click: () => { D.warp = WARPS[(WARPS.indexOf(D.warp) + 1) % WARPS.length]; D.slowT = -99; } });
+                    t.push({ label: `Time ×${D.warp}`, key: 'S', col: COL.white, title: 'how much faster than real time: a real turn takes a minute or more', click: () => setWarp(WARPS[(WARPS.indexOf(D.warp) + 1) % WARPS.length]) });
                     return t;
                 },
                 pose() { return { cam: v3(1.2, -3.6, 3.3).normalize().multiplyScalar(fitDist(2.3)), tgt: v3(0, 0, -0.1) }; },
                 enter(k) { this.onStage(k); },
                 onStage(k) {
-                    D.dist = k === 2; if (k !== 2) D.dump = false;
+                    D.dist = k === 2; if (k !== 2) { D.dump = false; D.zq = 0; }
                     // back from the last stage, the wheel may still be full of the disturbance's spin: the first two stages start it empty
                     if (k < 2 && Math.abs(Htot()) > PUSH + 0.002) { D.wb = 0; D.W = 0; D.z = 0; if (D.ctrl) replan(); }
-                    if (k === 2) { setCtrl(true); D.warp = 1000; D.slowT = -99; } else if (D.warp === 1000) D.warp = 10;
+                    if (k === 2) { setCtrl(true); setWarp(1000); } else if (D.base === 1000) setWarp(10);
                 },
                 tick(t, dt) {
                     run(dt * D.warp);
-                    // time slows itself when the body would turn more than once a second on the screen; while emptying, ×1000 comes back once the spin allows
-                    const fits = w => Math.abs(D.wb) * R2D * w <= 360;
+                    // time slows itself when the body would turn faster than SCREEN on the screen, and goes back to the chosen speed once the spin allows
+                    const fits = w => Math.abs(D.wb) * R2D * w <= SCREEN;
                     if (D.warp > 1 && !fits(D.warp)) { while (D.warp > 1 && !fits(D.warp)) D.warp = WARPS[WARPS.indexOf(D.warp) - 1]; D.slowT = t; renderTools(); }
-                    else if (D.dump && D.ctrl && D.warp < 1000 && fits(1.3 * WARPS[WARPS.indexOf(D.warp) + 1])) { D.warp = WARPS[WARPS.indexOf(D.warp) + 1]; D.slowT = -99; renderTools(); }
+                    else if (D.warp < D.base && fits(1.3 * WARPS[WARPS.indexOf(D.warp) + 1])) { D.warp = WARPS[WARPS.indexOf(D.warp) + 1]; if (D.warp === D.base) D.slowT = -99; renderTools(); }
                     // once the wheel is full the camera starts to drift: at ×1000 it would spin away at once, so time goes back to ×10 to watch it
-                    if (S.stage === 2 && D.sat && D.warp > 10 && !D.dump) { D.warp = 10; D.slowT = t; renderTools(); }
+                    if (S.stage === 2 && D.sat && D.base > 10 && !D.dump) { D.base = 10; D.warp = Math.min(D.warp, 10); D.slowT = t; renderTools(); }
                     body.rotation.z = D.th;
                     // on the screen the wheel turns at most 2.5 times a second, whatever its real rpm (written next to it)
                     const f = Math.abs(D.W) / WMAX; wheel.rotation.z += Math.sign(D.W) * Math.min(1, 1.4 * f) * 2.5 * TAU * dt;
@@ -5947,14 +5963,14 @@ three/build/three.module.js:
                     const e = left(), am = D.th + e / 2; L.err.t.textContent = `error ${f1(D.err)}°`; put(L.err, D.err > 0.3 ? v3(-1.75 * Math.sin(am), 1.75 * Math.cos(am), 0) : null);
                     const r = rpm(D.W), fill = Math.min(1, Math.abs(D.W) / WMAX), bc = D.sat ? '#ff6b6b' : fill > 0.8 ? '#ffab40' : '#c8d4e6';
                     // what the wheel is doing, in words, under its speed and how full it is
-                    const held = Math.abs(Htot()) > 0.002 && D.ctrl && D.err < 1 && !D.dump;
+                    const held = Math.abs(Htot()) > 0.002 && D.ctrl && D.err < 1 && !D.dump, empty = D.dump && D.ctrl && Math.abs(Htot()) <= 0.002;
                     const over = D.ctrl && Math.abs(Htot()) > 0.9 * HW && !D.dump, slow = S.t - (D.slowT || -99) < 5 ? `time slowed to ×${D.warp}` : '';
-                    const why = [D.sat ? '<span style="color:#ff6b6b">full!</span>' : !D.ctrl ? (r !== 0 ? 'motor off: it coasts' : 'off') : D.damp ? (D.stuck && Math.abs(D.wb) < 0.05 * D2R ? 'too full to turn back: empty it' : 'braking the spin first') : held ? (D.dist ? 'storing the disturbance’s spin' : 'holding the push’s spin') : '',
+                    const why = [D.sat ? '<span style="color:#ff6b6b">full!</span>' : !D.ctrl ? (r !== 0 ? 'motor off: it coasts' : 'off') : D.damp ? (D.stuck && Math.abs(D.wb) < 0.05 * D2R ? 'too full to turn back: empty it' : 'braking the spin first') : held ? (D.dist ? 'storing the disturbance’s spin' : 'holding the push’s spin') : empty ? 'empty' : '',
                         over && Math.abs(D.wb) > 0.05 * D2R ? 'only the magnetorquers can help' : '', slow].filter(Boolean).join(' · ');
                     L.wheel.t.innerHTML = `wheel <b style="font-family:var(--font-mono);font-weight:500">${r.toLocaleString('en-US')}</b> rpm${why ? ' · ' + why : ''}<span style="display:block;width:7.5em;height:0.5em;margin-top:0.3em;border:1px solid #8a9bb5;border-radius:3px;overflow:hidden"><span style="display:block;height:100%;width:${(100 * fill).toFixed(1)}%;background:${bc}"></span></span>`;
                     put(L.wheel, v3(0, 0, 0.9).applyAxisAngle(v3(0, 0, 1), D.th).add(v3(0.35, 0, 0)));
-                    if (D.dist) { L.dist.t.textContent = D.ctrl ? 'disturbance' : 'disturbance: nothing resists it'; put(L.dist, v3(1.35 * Math.cos(-1.7), 1.35 * Math.sin(-1.7), -0.75)); }
-                    if (D.dump && D.ctrl) put(L.dump, v3(1.35 * Math.cos(-0.9), 1.35 * Math.sin(-0.9), -0.95));
+                    if (D.dist) { L.dist.t.textContent = D.ctrl ? 'disturbance' : 'disturbance: nothing resists it'; put(L.dist, v3(1.5 * Math.cos(-2.3), 1.5 * Math.sin(-2.3), -0.95)); }
+                    if (D.dump && D.ctrl) { L.dump.t.textContent = Math.abs(Htot()) > 0.002 ? 'magnetorquers: emptying the wheel' : 'magnetorquers: holding off the disturbance'; put(L.dump, v3(1.5 * Math.cos(-0.85), 1.5 * Math.sin(-0.85), -0.95)); }
                     const ka = S.t - D.kickT; if (ka < 4) { L.kick.t.textContent = D.kickCtrl ? 'a push: the loop brings it back' : D.kickStop ? 'a push the other way: the turn stops' : 'a push: nothing stops the turn'; const ak = D.th + 1.4 * (D.kickS || 1); put(L.kick, v3(1.3 * Math.cos(ak), 1.3 * Math.sin(ak), 0.95)); }
                 }
             });
