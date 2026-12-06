@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.06
+  THE ORBIT ZOO: who flies where round the Earth, LEO, MEO, GEO and HEO                              version 01.07
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -54,6 +54,8 @@
     01.04 (5 Dec 2026) on the sun-synchronous step the Earth now turns under the light and the orbit, which stand still on the screen (before, the year was shown at the same hour every day, so the Earth stood still too); its spin is slowed down to once every 5 seconds to be seen, and the time line says so.
     01.05 (5 Dec 2026) the navigation step shows GLONASS too, in orange, beside GPS, Galileo and BeiDou: its rings, its satellites in Haifa's sky and their count, and a card; the other Russian satellites stay plain grey dots.
     01.06 (6 Dec 2026) no twins in the lecture: the LEO step no longer links to 'Why Israel launches west' (it gave away the answer to the question on the Israel page, which now tells the whole story); for the same reason EROS C3 on the map no longer says 'it flies west', and its card leaves the why to the Israel page.
+    01.07 (6 Dec 2026) 'Who is up there' starts dark: the four switches start off, and each one lights its own band, on its own,
+          around the Earth (dots, orbit, name), in the height chart (bars, label, line) and in the caption's chip.
 ================================================================================================================
 -->
 <head>
@@ -501,6 +503,9 @@
         .chip { display: inline-flex; align-items: baseline; gap: 0.4em; white-space: nowrap; }
         .chip i { width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--c); align-self: center; flex: none; box-shadow: 0 0 6px var(--c); }
         .chip b { font-family: var(--font-mono); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+        .chip.band { transition: opacity 0.3s; }
+        .chip.band.off { opacity: 0.32; }
+        .chip.band.off i { box-shadow: none; }
 
         /* the clock and the data, small */
         .clock { position: fixed; left: clamp(16px, 3vw, 64px); bottom: clamp(16px, 3vh, 40px); color: var(--text-3); font-size: clamp(12px, 0.95vw, 18px); pointer-events: none; line-height: 1.45; }
@@ -4836,7 +4841,8 @@ three/build/three.module.js:
         const camera = new T.PerspectiveCamera(30, 1, 50, 5e7); camera.up.set(0, 0, 1);
         const controls = new T.OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.rotateSpeed = 0.6; controls.enablePan = false;
         controls.minDistance = RE * 1.15; controls.maxDistance = RE * 260;
-        const S = { step: 0, speed: 1, simBase: Date.now(), realBase: performance.now(), cardOpen: false, ready: false, revealed: false, bandOn: [1, 1, 1, 1, 1, 1],
+        const S = { step: 0, speed: 1, simBase: Date.now(), realBase: performance.now(), cardOpen: false, ready: false, revealed: false, bandOn: [0, 0, 0, 0, 0, 0],   // the bands start dark; each switch lights its own (Vlad, 6 Dec 2026)
+                   
                     yr: { t0: Date.now(), base: performance.now(), paused: false, dayP: 0 }, g: 0, vis: [], four: [], pass: null };
         const YEAR_RATE = 6, YEAR_LEN = 180, YEAR_SPIN = 1 / 30;   // days a second, days in the loop, turns of the Earth shown per day (once every 5 s: its real spin, 6 turns a second, slowed down to be seen)
         function yearDay() { return S.yr.paused ? S.yr.dayP : ((performance.now() - S.yr.base) / 1000 * YEAR_RATE) % YEAR_LEN; }
@@ -5029,13 +5035,15 @@ three/build/three.module.js:
         const ISS_MIN = perMin(ISS), ISS_H = heightOf(ISS), ISS_V = Math.sqrt(MU / ISS.a), ISS_DO = degDay(ISS.dO), S2_DO = degDay(S2A.dO);
         const SHIFT = (360.98564736629 - ISS_DO) * ISS_MIN / 1440;   // degrees west, orbit after orbit
         const MOL_N45 = (() => { let n = 0; const T0 = perMin(MOL), K = 2000; for (let j = 0; j < K; j++) { const p = posOf(MOL, T_REF + j * T0 * 60e3 / K); if (Math.asin(p[2] / Math.hypot(...p)) * R2D > 45) n++; } return T0 / 60 * n / K; })();
+        function bandChips() { for (const e of capEl.chips.querySelectorAll('[data-band]')) e.classList.toggle('off', !S.bandOn[+e.dataset.band]); }   // a band's chip lights with its switch
         function caption() {
             const k = S.step, c = capEl, st = STEPS[k];
             c.big.classList.remove('ask', 'long', 'longer'); c.chips.innerHTML = ''; c.kick.textContent = st.title;
             if (k === 0) {
                 c.big.textContent = fmt(CNT.all);
                 c.line.textContent = `active satellites, as tracked on ${dateT(T_SNAP)}; two in three are Starlink. They live in bands: low orbits below 2,000 km, medium orbits where the navigation satellites fly, the geostationary ring 35,786 km up, and long ellipses that swing between.`;
-                c.chips.innerHTML = chip(BAND.leo, 'LEO', fmt(CNT.cls[0])) + chip(BAND.meo, 'MEO', fmt(CNT.cls[1])) + chip(BAND.geo, 'GEO', `${fmt(CNT.cls[2])} + ${fmt(CNT.cls[3])} near it`) + chip(BAND.heo, 'HEO', fmt(CNT.cls[4]));
+                c.chips.innerHTML = [[0, chip(BAND.leo, 'LEO', fmt(CNT.cls[0]))], [1, chip(BAND.meo, 'MEO', fmt(CNT.cls[1]))], [2, chip(BAND.geo, 'GEO', `${fmt(CNT.cls[2])} + ${fmt(CNT.cls[3])} near it`)], [4, chip(BAND.heo, 'HEO', fmt(CNT.cls[4]))]]
+                    .map(([b, h]) => h.replace('<span class="chip"', `<span class="chip band" data-band="${b}"`)).join(''); bandChips();
             } else if (k === 1) {
                 c.big.textContent = `${f1(ISS_MIN)} min`;
                 c.line.textContent = `for the ISS to go once round the Earth, ${fmt(Math.round(ISS_H / 10) * 10)} km up at ${f1(ISS_V)} km/s. Low Earth orbit runs from the top of the air to 2,000 km: the space station, Hubble, the satellites that watch the Earth and the big constellations, ${fmt(CNT.cls[0])} satellites in all.`;
@@ -5114,24 +5122,27 @@ three/build/three.module.js:
             const Y = h => B - (B - Tp) * Math.log(h / H0) / Math.log(H1 / H0), colR = R - fs * 3.6;
             const NB = 70, bins = Array.from({ length: NB }, () => [0, 0, 0, 0, 0, 0]), BC = [BAND.leo, BAND.meo, BAND.geo, BAND.geoi, BAND.heo, BAND.heo];
             for (const s of SATS) { if (s.cls === 4) continue; const j = Math.floor(NB * Math.log(heightOf(s) / H0) / Math.log(H1 / H0)); if (j >= 0 && j < NB) bins[j][s.cls]++; }
-            const tot = bins.map(q => q.reduce((x, y) => x + y, 0)), cmax = Math.max(...tot), X = c => L + (colR - fs * 0.4 - L) * Math.log10(1 + c) / Math.log10(1 + cmax);
+            const ON = S.bandOn, cmax = Math.max(...bins.map(q => q.reduce((x, y) => x + y, 0)));   // the scale of all of them, so a bar keeps its length whatever else is on
+            bins.forEach(q => { for (let c = 0; c < 6; c++) if (!ON[c]) q[c] = 0; });   // only the bands whose switch is on
+            const tot = bins.map(q => q.reduce((x, y) => x + y, 0)), X = c => L + (colR - fs * 0.4 - L) * Math.log10(1 + c) / Math.log10(1 + cmax);
             for (const h of [200, 500, 1000, 5000, 10000, 20000, 100000]) { hline(L, colR - fs * 0.4, Y(h), COL.grid); txt(fmt(h), L - fs * 0.35, Y(h) + fs * 0.3, { a: 'right', fs: fs * 0.7, mono: true, c: COL.text3 }); }
-            txt('2,000', L - fs * 0.35, Y(2000) + fs * 0.3, { a: 'right', fs: fs * 0.7, mono: true, c: BAND.leo, w: 600 }); txt('35,786', L - fs * 0.35, Y(35786) + fs * 0.3, { a: 'right', fs: fs * 0.7, mono: true, c: BAND.geo, w: 600 });
+            txt('2,000', L - fs * 0.35, Y(2000) + fs * 0.3, { a: 'right', fs: fs * 0.7, mono: true, c: ON[0] ? BAND.leo : COL.text3, w: ON[0] ? 600 : 400 }); txt('35,786', L - fs * 0.35, Y(35786) + fs * 0.3, { a: 'right', fs: fs * 0.7, mono: true, c: ON[2] ? BAND.geo : COL.text3, w: ON[2] ? 600 : 400 });
             txt('km up', L - fs * 0.35, Tp - fs * 0.5, { a: 'right', fs: fs * 0.7, c: COL.text3 });
             for (let j = 0; j < NB; j++) {
                 if (!tot[j]) continue; const h0 = H0 * Math.pow(H1 / H0, j / NB), h1 = H0 * Math.pow(H1 / H0, (j + 1) / NB), main = bins[j].indexOf(Math.max(...bins[j]));
                 cx2.fillStyle = BC[main]; cx2.globalAlpha = 0.88; cx2.fillRect(L, Y(h1) + 0.5, Math.max(2, X(tot[j]) - L), Math.max(1, Y(h0) - Y(h1) - 1));
             }
             cx2.globalAlpha = 1;
-            hline(L, colR - fs * 0.4, Y(2000), BAND.leo, [6, 4], 1.5); hline(L, colR - fs * 0.4, Y(35786), BAND.geo, [6, 4], 1.5);
+            if (ON[0]) hline(L, colR - fs * 0.4, Y(2000), BAND.leo, [6, 4], 1.5); if (ON[2]) hline(L, colR - fs * 0.4, Y(35786), BAND.geo, [6, 4], 1.5);
             // the elliptical ones, from the lowest point to the highest
             const heo = SATS.filter(s => s.cls === 4).sort((a, b) => ha(a) - ha(b)), cw = R - colR;
             cx2.lineWidth = Math.max(1.2, cw / heo.length * 0.6);
-            heo.forEach((s, i) => { const x = colR + cw * (i + 0.5) / heo.length; cx2.strokeStyle = s.f & 1 ? BAND.ru : BAND.heo; cx2.globalAlpha = 0.9; cx2.beginPath(); cx2.moveTo(x, Y(clamp(hp(s), H0, H1))); cx2.lineTo(x, Y(clamp(ha(s), H0, H1))); cx2.stroke(); });
+            if (ON[4]) heo.forEach((s, i) => { const x = colR + cw * (i + 0.5) / heo.length; cx2.strokeStyle = s.f & 1 ? BAND.ru : BAND.heo; cx2.globalAlpha = 0.9; cx2.beginPath(); cx2.moveTo(x, Y(clamp(hp(s), H0, H1))); cx2.lineTo(x, Y(clamp(ha(s), H0, H1))); cx2.stroke(); });
             cx2.globalAlpha = 1;
             const C = CNT.cls, lab = (t, n, y, c, card) => { link(t, colR - fs * 0.8, y, { a: 'right', fs: fs * 1.0, w: 600, c }, card); txt(n, colR - fs * 0.8, y + fs * 1.1, { a: 'right', fs: fs * 0.8, mono: true, c: COL.text2 }); };
-            lab('LEO', fmt(C[0]), Y(1150), BAND.leo, 'leo'); lab('MEO', fmt(C[1]), Y(9000), BAND.meo, 'meo'); lab('GEO', `${fmt(C[2])} + ${fmt(C[3])} near`, Y(35786) - fs * 2.7, BAND.geo, 'geo');
-            link('HEO', colR + cw / 2, Tp - fs * 0.5, { a: 'center', fs: fs * 1.0, w: 600, c: BAND.heo }, 'heo'); txt(fmt(C[4]), colR + cw / 2, Tp + fs * 0.6, { a: 'center', fs: fs * 0.8, mono: true, c: COL.text2 });
+            if (ON[0]) lab('LEO', fmt(C[0]), Y(1150), BAND.leo, 'leo'); if (ON[1]) lab('MEO', fmt(C[1]), Y(9000), BAND.meo, 'meo'); if (ON[2]) lab('GEO', `${fmt(C[2])} + ${fmt(C[3])} near`, Y(35786) - fs * 2.7, BAND.geo, 'geo');
+            if (ON[4]) { link('HEO', colR + cw / 2, Tp - fs * 0.5, { a: 'center', fs: fs * 1.0, w: 600, c: BAND.heo }, 'heo'); txt(fmt(C[4]), colR + cw / 2, Tp + fs * 0.6, { a: 'center', fs: fs * 0.8, mono: true, c: COL.text2 }); }
+            if (!ON.some(Boolean)) txt('Switch a band on', (L + colR) / 2, (Tp + B) / 2, { a: 'center', fs: fs * 0.9, c: COL.text3 });
             for (const c of [1, 10, 100, 1000, 10000]) { const x = X(c); vline(x, B, B + fs * 0.3, COL.text3); txt(fmt(c), x, B + fs * 1.25, { a: 'center', fs: fs * 0.68, mono: true, c: COL.text3 }); }
             txt('satellites in each slice of height', L, B + fs * 2.5, { fs: fs * 0.75, c: COL.text3 });
         }
@@ -5500,7 +5511,7 @@ three/build/three.module.js:
         const BANDS = [['LEO', [0], BAND.leo], ['MEO', [1], BAND.meo], ['GEO', [2, 3], BAND.geo], ['HEO', [4, 5], BAND.heo]];
         function renderTools() {
             toolsBox.innerHTML = ''; const st = STEPS[S.step];
-            if (st.bands) for (const [name, cls, col] of BANDS) toolButton(name, null, S.bandOn[cls[0]], () => { const on = !S.bandOn[cls[0]]; for (const c of cls) S.bandOn[c] = on ? 1 : 0; renderTools(); }, col);
+            if (st.bands) for (const [name, cls, col] of BANDS) toolButton(name, null, S.bandOn[cls[0]], () => { const on = !S.bandOn[cls[0]]; for (const c of cls) S.bandOn[c] = on ? 1 : 0; renderTools(); drawChart(); bandChips(); }, col);
             if (st.ask) toolButton(S.revealed ? 'The answer' : 'Show the answer', 'A', S.revealed, () => reveal(), '#00b0f0');
             if (st.time === 'year') toolButton(S.yr.paused ? 'Run the year' : 'Pause the year', 'P', !S.yr.paused, () => { pauseYear(); renderTools(); }, '#ffd54f');
             else toolButton(S.speed === 1 ? 'Time ×1' : `Time ×${fmt(S.speed)}`, 'S', null, cycleSpeed);
