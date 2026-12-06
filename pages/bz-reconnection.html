@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+================================================================================================================
+  BZ AND MAGNETIC RECONNECTION: how the Sun's field opens the Earth's shield                        version 01.00
+
+  © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
+  of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
+  Licence: CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ : free to share and adapt with credit,
+  not for commercial use. The faculty and Technion logo embedded in the credits card is a trademark and is not
+  covered by this licence; please remove it from adapted versions. The fonts Inter and JetBrains Mono are used
+  under the SIL Open Font Licence 1.1. This is an educational drawing, not a model of the real magnetosphere, and
+  it comes without any warranty.
+
+  What the page is
+    The side page of "The magnetic shield", opened from its wind and storm steps, as the cannon game is opened from
+    "Cutting the cone". It explains Bz, the north-south part of the Sun's field carried by the solar wind, and
+    magnetic reconnection, in six clicker steps: the wind carries the Sun's field (frozen in); Bz north, the shield
+    stays shut; Bz south, the door opens; at the X the lines cut and re-join; the whole Dungey cycle (the nose, over
+    the poles, the tail, the snap back and the aurora); storms. A command panel on the left holds the step's text,
+    two sliders (Bz and the wind's speed), the three presets of the main page, Play, three switches, two readouts,
+    a legend and six read-more cards, one of them on what Maxwell's equations say.
+
+  The model (exact) and the drawing (not to scale far from the Earth)
+    Dungey's model (Phys. Rev. Lett. 6, 47, 1961): the Earth's dipole, upright, plus a uniform field Bz from the Sun,
+    in vacuum. It is axially symmetric, so a cut through the axis (the noon-midnight plane, the Sun on the left)
+    shows everything. In Earth radii (R_E = 1) and nT, with B0 = 29,700 nT the dipole field at the equator (IGRF
+    2025), the flux function is
+        Ψ(ρ, z) = ρ² (Bz/2 − B0/r³) = sin²θ g(r),   g(r) = −B0/r + Bz r²/2,
+    ρ the distance from the axis, θ the colatitude; the field lines are the curves Ψ = const, so each line is given
+    explicitly by sin²θ = Ψ/g(r) and its equator crossings by g(r) = Ψ (bisection).
+    Bz south (b = −Bz > 0): g has its maximum g* = −1.5 B0/r_n at r_n = (B0/b)^(1/3), the ring of null points (the X
+    in this cut). Lines with Ψ < g* are closed (inside r_n) or belong to the Sun (outside); lines with g* < Ψ < 0 are
+    open, one end on the Earth and one in the wind; Ψ = g* is the separatrix, drawn dashed. Bz north: g grows, the
+    closed region is the sphere r0 = (2 B0/Bz)^(1/3), the Sun's lines drape around it, and the nulls sit above the
+    poles. Bz = 0 (|Bz| < 0.5 nT): the dipole alone, r = r_eq sin²θ.
+    The drawing maps each point of the cut, x = ±ρ (day side negative), by X = x exp(0.75 tanh(x/L)) and
+    Z = z exp(−0.8 max(0, tanh(x/L))²), L = 0.55 r_s (r_s = r_n, r0, or 18 R_E): squeezed on the day side, drawn out
+    into a tail on the night side, as the wind does. The map is smooth and one to one, so what connects to what
+    (closed, open, the Sun's) is the model's exactly; distances far from the Earth are not to scale. The Earth is.
+    The cycle: twelve lines run through it, evenly spaced in time. On the day side a line of the Sun and a closed
+    line with the same Ψ come in to the X from both sides (the Sun's line from where its far part is 2.8 r_n from the
+    axis; their equator crossings move at an even pace) and join there; two open lines leave, go over the poles
+    (Ψ from g* to 0) and down the tail (0 to g*), their bend moving at an even pace near the X, and join again at the
+    night X into a closed line that snaps back to the Earth and a line of the Sun that leaves. 30 % of the turn in,
+    20 % over the poles, 20 % down the tail, 30 % out. The timing is for the eye, steady near the X so that the cut
+    and the re-joining can be seen; the shapes at each moment are the model's. The closed lines come back to the day
+    side around the sides of the Earth, out of this cut. With Bz north, sixteen lines of the Sun flow around the
+    closed region, their far parts at an even speed. One turn takes 20 s × 2000/(v |Bz|) (v in km/s, Bz in nT),
+    within 6 to 30 s, and 2.5 times longer in the close-up of the X.
+    The wind's electric field, the drive of the cycle, is E = v |Bz| for a south Bz and 0 for a north one
+    (km/s × nT × 10⁻³ = mV/m): 2.0 mV/m at 400 km/s and −5 nT, 10.5 at 700 and −15, 48 at 1200 and −40.
+    Left out, and said on the page: the third dimension, the shape the wind gives the shield, its other parts
+    (the bow shock, the ring current), the tilt of the Earth's axis, and the time the real cycle takes.
+
+  The lecture
+    Opened with ?back=<the page and step to return to>. The button "Back to the magnetic shield", Backspace, and
+    PageDown (or the player's next) after the last step, PageUp (or prev) before the first, go back there; with no
+    ?back the page goes back in the browser's history, or to the magnetic shield's wind step.
+    Keys: PageDown, PageUp, the arrows and Space step; Home and End; 1 to 6 pick a step; P plays or pauses;
+    D the field's direction, F the plasma's flow, L the names; Q, W, X the presets; [ and ] change Bz, − and = the
+    wind's speed; Escape closes a card; Backspace goes back.
+
+  Versions
+    01.00 (6 Dec 2026) the first version.
+================================================================================================================
+-->
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Introduction to Space Systems">
+    <meta property="og:title" content="Bz and Magnetic Reconnection">
+    <meta property="og:description" content="The interactive pages of a guest lecture in Introduction to Space Systems, Technion, 7 December 2026.">
+    <meta property="og:image" content="https://astrodymath.github.io/space-systems-lecture/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Bz and Magnetic Reconnection</title>
+    <meta name="author" content="Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion">
+    <!-- Fonts of the identity: Inter (text) and JetBrains Mono (numbers); the system fonts stand in without them -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <style>
+        /* === IDENTITY v1.1 BEGIN ======================================================================================
+           The visual identity of our teaching pages ("mission console", 2026). We copy this block word for word into
+           every page, between the BEGIN and END lines, so that every page looks the same and a diff proves it.
+           The page's own CSS comes after it and uses only these tokens: no raw colours, sizes or fonts there.
+           Rules:
+           - Colour. Surfaces are navy greys built from the Technion navy (#0A1E3C). There is one accent, the faculty cyan
+             (#00B0F0), and we use it only for marks: the open section, the active choice, the main action, focus and
+             switches that are on. State colours (ok, caution, warning, off) mean state and nothing else. The science
+             colours (--sci-…) belong to the 3D scene and to its legend; the scene reads them from here too.
+           - Type. Inter for text (GNOME's own Adwaita Sans is built on it), JetBrains Mono for numbers (tabular, so
+             readouts do not jitter), KaTeX for formulas. Four sizes. We never upper-case a label that holds a symbol:
+             text-transform would turn ω into Ω.
+           - Shape. Radii 6 and 10 px and pills; hairline borders; spacing 4, 8, 12, 16, 24 px; touch targets ≥ 40 px.
+           - Access. Text contrast ≥ 4.5:1 on every surface (checked); colour is never the only cue (labels stay).
+           ============================================================================================================= */
+        :root {
+            /* primitives: navy from the Technion logo, cyan from the faculty logo, blue-grey inks */
+            --navy-950: #060c17; --navy-900: #0a1324; --navy-850: #0e1a2f; --navy-800: #13223b;
+            --navy-700: #1b2e4c; --navy-600: #284063;
+            --cyan-500: #00b0f0; --cyan-400: #33c2f5; --cyan-200: #a8e0f8;
+            --ink-100: #e9eff7; --ink-300: #b3c1d3; --ink-400: #8d9db3; --ink-500: #7586a0;
+
+            /* roles */
+            --bg: var(--navy-950);            /* the page and the 3D scene */
+            --panel: var(--navy-900);         /* the control panel */
+            --surface: var(--navy-850);       /* cards */
+            --surface-2: var(--navy-800);     /* controls on cards, hover */
+            --inset: var(--navy-950);         /* fields, tiles, formula boxes */
+            --border: var(--navy-700);
+            --border-strong: var(--navy-600);
+            --text: var(--ink-100);           /* 15:1 on cards */
+            --text-2: var(--ink-300);         /*  9.5:1 */
+            --text-3: var(--ink-400);         /*  6.3:1 */
+            --text-off: var(--ink-500);       /*  4.7:1, in italics: undefined values only */
+            --accent: var(--cyan-500);
+            --accent-hover: var(--cyan-400);
+            --accent-soft: rgba(0, 176, 240, 0.13);
+            --accent-line: rgba(0, 176, 240, 0.55);
+            --on-accent: #03121e;             /* text on the accent, 7.6:1 */
+            --link: var(--cyan-200);
+            --state-ok: #34d399; --state-caution: #fbbf24; --state-warning: #f87171; --state-off: var(--ink-500);
+            --glass: rgba(10, 19, 36, 0.62);  /* head-up overlays on the 3D view */
+            --glass-border: rgba(168, 224, 248, 0.14);
+
+            /* science palette: the meaning of a colour in the scene is the same on every page */
+            --sci-bg: var(--navy-950);
+            --sci-x: #ff5252; --sci-y: #69f0ae; --sci-z: #448aff;   /* frame axes; a turning frame is dashed */
+            --sci-orbit: #ffffff; --sci-plane: #8888ff; --sci-satellite: #ff2d2d;
+            --sci-nadir: #00aaff; --sci-track: #ff00ff;
+            --sci-perigee: #dddddd; --sci-apogee: #777777; --sci-apse: #bdbdbd;
+            --sci-sun: #ffd54f; --sci-ecliptic: #9c8430; --sci-sunlight: #ffffff; --sci-ambient: #404040;
+            --sci-node: #ffab40; --sci-normal: #b388ff;               /* line of nodes; orbit normal, angular momentum */
+            --sci-ghost-plane: #9fa8ff; --sci-ghost-orbit: #ffffff;
+            --sci-earth: #163a5e; --sci-graticule: #445566; --sci-equator: #66ccff;
+
+            /* type */
+            --font-ui: "Inter", "Adwaita Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+            --font-mono: "JetBrains Mono", "Adwaita Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+            /* Four sizes, in rem so that the reader's own browser font size and zoom still scale the text. These are
+               the full sizes, 11, 13, 15 and 19 px; inside a region of class "fluid" (below) they follow the window width. */
+            --fs-1: 0.6875rem; --fs-2: 0.8125rem; --fs-3: 0.9375rem; --fs-4: 1.1875rem;
+            --lh: 1.45;
+
+            /* shape and motion */
+            --r-s: 6px; --r-m: 10px; --r-pill: 999px;
+            --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+            --touch: 40px;
+            --t-fast: 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+            --shadow-lift: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ---- base ---- */
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            font-family: var(--font-ui);
+            font-size: var(--fs-2);
+            line-height: var(--lh);
+            color: var(--text);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--link); }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+        /* Fluid type, for the regions that ask for it with the class "fluid" (on this page the control panel, not the
+           head-up cards on the 3D view). Each size runs linearly with the window width, from its floor at 360 px to its
+           full size at 1440 px and wider: size = min + (max − min)(100vw − 360px)/(1440px − 360px), clamped to
+           [min, max]. The floors follow readability: nothing under 11 px (so --fs-1 stays as it is), body text at
+           least 12 px, and the steps of the scale kept apart. */
+        .fluid {
+            --fs-2: clamp(0.75rem, 0.72917rem + 0.092593vw, 0.8125rem);    /* 12 → 13 px: body, notes */
+            --fs-3: clamp(0.875rem, 0.85417rem + 0.092593vw, 0.9375rem);   /* 14 → 15 px: card titles, formulas */
+            --fs-4: clamp(1rem, 0.9375rem + 0.27778vw, 1.1875rem);         /* 16 → 19 px: the page title */
+            font-size: var(--fs-2);
+        }
+        sub, sup { line-height: 0; }
+
+        /* ---- page head: title, subtitle, one quiet action ---- */
+        .app-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+        .app-title { margin: 0; font-size: var(--fs-4); font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+        .app-sub { margin-top: 2px; font-size: var(--fs-1); color: var(--text-3); }
+
+        /* ---- section cards (the accordion). The summary holds a title, a one-line live summary and a chevron.
+                The flex layout sits on an inner div: older Safari cannot lay out a <summary> as a flex box. ---- */
+        details.sec {
+            margin-bottom: var(--sp-2);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-m);
+            transition: border-color var(--t-fast), box-shadow var(--t-fast);
+        }
+        details.sec[open] { border-color: var(--border-strong); box-shadow: inset 2px 0 0 var(--accent), var(--shadow-lift); }
+        details.sec > summary {
+            list-style: none;
+            cursor: pointer;
+            user-select: none;
+            border-radius: var(--r-m);
+            -webkit-tap-highlight-color: transparent;
+        }
+        details.sec > summary::-webkit-details-marker { display: none; }
+        details.sec > summary:hover { background: var(--surface-2); }
+        details.sec > summary:focus-visible { outline-offset: -2px; }
+        .sum-row { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: var(--sp-2) var(--sp-4); }
+        .sum-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .sec-title { font-size: var(--fs-3); font-weight: 500; color: var(--text); }
+        .sec-sub {
+            font-size: var(--fs-1);
+            color: var(--text-3);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums;
+        }
+        .chev {
+            flex: none;
+            width: 8px;
+            height: 8px;
+            margin: 0 4px 3px 0;
+            border-right: 1.5px solid var(--text-3);
+            border-bottom: 1.5px solid var(--text-3);
+            transform: rotate(-45deg);
+            transition: transform var(--t-fast), border-color var(--t-fast);
+        }
+        details.sec[open] > summary .chev { transform: rotate(45deg); border-color: var(--accent); margin-bottom: 6px; }
+        .sec-body { padding: var(--sp-1) var(--sp-4); }   /* every component ends with a 12 px margin, so 16 px below the last one */
+
+        /* ---- small headings inside a card: they split a card into parts (we never put cards inside cards) ---- */
+        .group-label {
+            margin: var(--sp-4) 0 var(--sp-2) 0;
+            padding-top: var(--sp-3);
+            border-top: 1px solid var(--border);
+            font-size: var(--fs-1);
+            font-weight: 600;
+            color: var(--text-2);
+        }
+        .sec-body > .group-label:first-child { margin-top: var(--sp-1); padding-top: 0; border-top: 0; }
+
+        /* ---- buttons: one filled primary action per section at most; everything else quiet ---- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--sp-2);
+            width: 100%;
+            min-height: var(--touch);
+            margin: 0 0 var(--sp-3) 0;
+            padding: var(--sp-2) var(--sp-4);
+            border: 1px solid transparent;
+            border-radius: var(--r-s);
+            font: 600 var(--fs-2)/1.2 var(--font-ui);
+            cursor: pointer;
+            transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+        }
+        .btn-primary { background: var(--accent); color: var(--on-accent); }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-quiet { background: transparent; color: var(--text-2); border-color: var(--border-strong); }
+        .btn-quiet:hover { background: var(--surface-2); color: var(--text); }
+        .btn:disabled { opacity: 0.4; cursor: default; pointer-events: none; }   /* nothing to do, e.g. the speed is already the default */
+        .btn-small { width: auto; min-height: 30px; margin: 0; padding: var(--sp-1) var(--sp-3); font-weight: 500; font-size: var(--fs-1); }
+
+        /* ---- time bar: the clock controls, outside the cards (the page decides where it docks) ---- */
+        .timebar {
+            padding: var(--sp-2) var(--sp-3);
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-m);
+        }
+        .timebar .range-row { gap: var(--sp-2); }
+        .timebar-note { margin-top: 2px; font-size: var(--fs-1); color: var(--text-3); font-variant-numeric: tabular-nums; }
+        .timebar-warn { margin-top: 2px; font-size: var(--fs-1); color: var(--state-caution); }
+        .timebar-warn:empty { display: none; }
+        .btn-icon { flex: none; width: var(--touch); min-height: var(--touch); margin: 0; padding: 0; font-size: var(--fs-2); }
+
+        /* ---- switches: a dot in the object's colour, the label, and the switch (on = accent) ---- */
+        .switch-list { margin: 0 0 var(--sp-3) 0; border: 1px solid var(--border); border-radius: var(--r-s); overflow: hidden; }
+        .switch-row {
+            position: relative;               /* holds the hidden checkbox, so it cannot scroll the page on phones */
+            display: flex;
+            align-items: center;
+            gap: var(--sp-3);
+            min-height: 44px;
+            padding: 0 var(--sp-3);
+            background: var(--surface-2);
+            cursor: pointer;
+        }
+        .switch-row + .switch-row { border-top: 1px solid var(--border); }
+        .switch-row input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; margin: 0; }
+        .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--text-3)); }   /* grey when the switch has no object in the scene */
+        .sw-label { flex: 1; color: var(--text); }
+        .switch { flex: none; position: relative; width: 36px; height: 20px; border-radius: var(--r-pill); background: var(--state-off); transition: background var(--t-fast); }
+        .switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--ink-100);
+            transition: transform var(--t-fast);
+        }
+        .switch-row input:checked + .switch { background: var(--accent); }
+        .switch-row input:checked + .switch::after { transform: translateX(16px); }
+        .switch-row input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ---- segmented choice (radio tiles), e.g. the views ---- */
+        .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin: 0 0 var(--sp-3) 0; }
+        .seg {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            min-height: 56px;
+            padding: var(--sp-2) var(--sp-3);
+            text-align: left;
+            font: inherit;
+            color: var(--text-2);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-s);
+            cursor: pointer;
+            transition: background var(--t-fast), border-color var(--t-fast);
+        }
+        .seg:hover { border-color: var(--border-strong); }
+        .seg-title { font-weight: 600; color: var(--text); }
+        .seg-sub { font-size: var(--fs-1); color: var(--text-3); }
+        .seg.active { background: var(--accent-soft); border-color: var(--accent-line); box-shadow: inset 0 0 0 1px var(--accent-line); }
+        .seg.active .seg-sub { color: var(--link); }
+
+        /* ---- fields: label above, value in mono, unit inside the box ---- */
+        .field { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; margin: 0 0 var(--sp-3) 0; }
+        .field-label { font-size: var(--fs-1); color: var(--text-3); }
+        .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-3); align-items: end; }   /* a two-line label still lines the boxes up */
+        .input-unit {
+            display: flex;
+            align-items: center;
+            min-height: var(--touch);
+            background: var(--inset);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-s);
+            transition: border-color var(--t-fast), box-shadow var(--t-fast);
+        }
+        .input-unit:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+        .input-unit input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+            background: transparent;
+            border: 0;
+            outline: none;
+            color: var(--text);
+            font: 400 var(--fs-2) var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+        .input-unit input::-webkit-inner-spin-button, .input-unit input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .input-unit input[type="number"] { -moz-appearance: textfield; appearance: textfield; }   /* no spinners; the arrow keys still step */
+        .input-unit .unit { flex: none; padding-right: var(--sp-3); font-size: var(--fs-1); color: var(--text-3); }
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: "";
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            width: 7px;
+            height: 7px;
+            border-right: 1.5px solid var(--text-3);
+            border-bottom: 1.5px solid var(--text-3);
+            transform: translateY(-70%) rotate(45deg);
+            pointer-events: none;
+        }
+        select {
+            width: 100%;
+            min-height: var(--touch);
+            padding: var(--sp-2) 36px var(--sp-2) var(--sp-3);
+            appearance: none;
+            -webkit-appearance: none;
+            background: var(--inset);
+            color: var(--text);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-s);
+            font: inherit;
+        }
+        select:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+        option { background: var(--panel); color: var(--text); }
+        optgroup { background: var(--panel); color: var(--text-3); font-style: normal; font-weight: 600; }
+        .range-row { display: flex; align-items: center; gap: var(--sp-3); }
+        .range-row output { flex: none; min-width: 84px; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+        input[type="range"] { flex: 1; min-width: 0; height: 28px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; }
+        input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-pill); background: var(--border-strong); }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            margin-top: -7px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--surface);
+        }
+        input[type="range"]::-moz-range-track { height: 4px; border-radius: var(--r-pill); background: var(--border-strong); }
+        input[type="range"]::-moz-range-progress { height: 4px; border-radius: var(--r-pill); background: var(--accent); }
+        input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
+
+        /* ---- telemetry tiles: label, value in mono, unit dimmed ---- */
+        .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin: 0 0 var(--sp-3) 0; }
+        .tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .tile { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: var(--sp-2) var(--sp-3); background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-s); }
+        .tile.wide { grid-column: 1 / -1; }
+        .t-label { font-size: var(--fs-1); line-height: 1.3; color: var(--text-3); }   /* a long label wraps, it is never cut */
+        .t-value {
+            margin-top: 2px;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: var(--fs-3);
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .t-unit { margin-left: 4px; font-family: var(--font-ui); font-size: var(--fs-1); color: var(--text-3); }
+        .t-unit.deg { margin-left: 1px; }   /* 30.00° rather than 30.00 ° */
+        .undefined-value { color: var(--text-off); font-family: var(--font-ui); font-style: italic; font-size: var(--fs-2); }
+        .undefined-value + .t-unit { display: none; }
+
+        /* ---- notes, live readouts, alerts ---- */
+        .note { margin: 0 0 var(--sp-3) 0; font-size: var(--fs-2); color: var(--text-2); }
+        .note-small { font-size: var(--fs-1); color: var(--text-3); }
+        .note-live { color: var(--link); }
+        .note:empty { display: none; }
+        .alert { color: var(--state-warning); }
+
+        /* ---- formulas (KaTeX; a plain HTML fallback stays in place when KaTeX cannot load) ---- */
+        .formulas { margin: 0 0 var(--sp-3) 0; padding: var(--sp-2) var(--sp-3); background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-s); font-size: var(--fs-3); }
+        .formulas .eq { padding: 4px 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap; }
+        .formulas .katex { font-size: 1.08em; color: var(--text); }
+
+        /* ---- legend: line, dashed line and dot swatches in the science colours ---- */
+        .legend-list { display: grid; gap: 7px; margin: 0 0 var(--sp-3) 0; color: var(--text-2); }
+        .legend-row { display: flex; align-items: center; gap: var(--sp-2); }
+        .sw { flex: none; width: 18px; height: 0; border-top: 2px solid var(--c); }
+        .sw.dash { border-top-style: dashed; }
+        .sw.ball { width: 10px; height: 10px; margin: 0 4px; border: 0; border-radius: 50%; background: var(--c); }
+
+        /* ---- head-up overlays on the 3D view: glass cards ---- */
+        .hud {
+            position: absolute;
+            z-index: 20;
+            padding: var(--sp-2) var(--sp-3);
+            color: var(--text);
+            background: var(--glass);
+            -webkit-backdrop-filter: blur(10px) saturate(1.2);
+            backdrop-filter: blur(10px) saturate(1.2);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r-m);
+            pointer-events: none;
+        }
+        .hud-row { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--fs-1); line-height: 1.75; }
+        .hud-label { color: var(--text-3); }
+        .hud-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+        .hud-title { margin: 0 0 2px 0; font-size: var(--fs-2); font-weight: 600; color: var(--text); }
+        .hud-sub { margin-bottom: var(--sp-1); font-size: var(--fs-1); color: var(--text-3); }
+        .hud-desc { margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px solid var(--glass-border); font-size: var(--fs-1); color: var(--text-2); line-height: 1.45; }
+
+        /* ---- credits ---- */
+        .credits { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border); font-size: var(--fs-1); color: var(--text-3); }
+        .credits img { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 0 var(--sp-3) 0; opacity: 0.9; }
+        .credits p { margin: 0 0 var(--sp-1) 0; }
+        /* === IDENTITY v1.1 END ======================================================================================== */
+
+        /* === PAGE: Bz and reconnection. The drawing fills the window; the command panel floats on its left. ====== */
+        html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+        #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+        /* the room's screen: a little larger */
+        @media (min-width: 1500px) and (min-height: 820px) { html { font-size: 118%; } }
+
+        .glass {
+            color: var(--text);
+            background: var(--glass);
+            -webkit-backdrop-filter: blur(10px) saturate(1.2);
+            backdrop-filter: blur(10px) saturate(1.2);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r-m);
+        }
+
+        /* the command panel: the step's text, then the controls */
+        #panel { position: fixed; z-index: 5; left: var(--sp-4); top: var(--sp-4); bottom: var(--sp-4); width: clamp(300px, 24vw, 480px);
+                 display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4);
+                 overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+        .pn-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+        .btn-back { width: auto; margin: 0; white-space: nowrap; background: transparent; color: var(--text); border-color: var(--accent-line); }
+        .btn-back:hover { background: var(--accent-soft); color: var(--text); }
+        .pn-title { font-size: var(--fs-1); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* the step: kicker, headline, text, chips (own class names: the lecture's caption rules are for the big captions) */
+        .step { padding-bottom: var(--sp-3); border-bottom: 1px solid var(--glass-border); }
+        .st-kick { font-size: clamp(12px, 0.82vw, 16px); font-weight: 500; color: var(--link); letter-spacing: 0.02em; }
+        .st-big { margin: 0.12em 0 0.32em; font-size: clamp(19px, 1.62vw, 34px); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: var(--text); }
+        .st-line { margin: 0; font-size: clamp(13px, 0.95vw, 19px); line-height: 1.45; color: var(--text-2); }
+        .st-chips { display: flex; flex-wrap: wrap; gap: 0.35em 0.9em; margin-top: 0.65em; font-size: clamp(12px, 0.82vw, 16px); color: var(--text-2); }
+        .st-chips:empty { display: none; }
+        .chip { display: inline-flex; align-items: baseline; gap: 0.4em; white-space: nowrap; }
+        .chip i { width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--c); align-self: center; flex: none; box-shadow: 0 0 6px var(--c); }
+        .chip b { font-family: var(--font-mono); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+        .chip.go { padding: 0; border: 0; background: none; font: inherit; color: var(--link); cursor: pointer; border-bottom: 1px solid var(--accent-line); }
+        .chip.go:hover { color: var(--text); border-bottom-color: var(--text); }
+
+        /* the two knobs, as on the magnetic shield */
+        .knob { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 1em; }
+        .knob-name { font-size: clamp(13px, 0.9vw, 18px); font-weight: 600; color: var(--text); }
+        .knob-name small { font-weight: 500; color: var(--text-3); font-size: 0.82em; margin-left: 0.35em; }
+        .knob-val { font-family: var(--font-mono); font-size: clamp(15px, 1.1vw, 22px); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .knob-val small { font-family: var(--font-ui); font-size: 0.62em; color: var(--text-3); margin-left: 0.3em; }
+        .knob-track { grid-column: 1 / -1; position: relative; height: 46px; }
+        .knob input[type=range] { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 28px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+        .knob input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--k0), var(--k1)); }
+        .knob input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--k0), var(--k1)); }
+        .knob input[type=range]::-moz-range-progress { background: transparent; }
+        .knob input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: var(--text); border: 3px solid var(--accent); box-shadow: 0 0 10px var(--accent-line); }
+        .knob input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--text); border: 3px solid var(--accent); }
+        .knob input[type=range]:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 4px; border-radius: 6px; }
+        .marks { position: absolute; left: 12px; right: 12px; top: 25px; height: 20px; }
+        .mark { position: absolute; top: 0; translate: -50% 0; display: flex; flex-direction: column; align-items: center; padding: 0 2px; border: 0; background: none;
+                font: 400 var(--fs-1)/1.2 var(--font-ui); color: var(--text-3); white-space: nowrap; cursor: pointer; }
+        .mark::before { content: ''; width: 2px; height: 6px; background: var(--text-3); margin-bottom: 1px; }
+        .mark:hover { color: var(--text); }
+
+        /* buttons and switches: the pills of the lecture pages, smaller */
+        .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+        .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 12px; border-radius: var(--r-pill); border: 1px solid var(--glass-border);
+                background: transparent; color: var(--text-2); font: 500 clamp(12px, 0.8vw, 16px)/1.2 var(--font-ui); cursor: pointer; white-space: nowrap;
+                transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast); }
+        .pill:hover { color: var(--text); background: var(--surface-2); }
+        .pill[aria-pressed="true"] { color: var(--text); border-color: var(--accent-line); }
+        .pill .led { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--c, var(--accent)); flex: none; transition: background var(--t-fast); }
+        .pill[aria-pressed="true"] .led { background: var(--c, var(--accent)); }
+        .pill kbd { display: none; font-family: var(--font-mono); font-size: 0.78em; color: var(--text-3); border: 1px solid var(--glass-border); border-radius: 4px; padding: 0 5px; }
+        @media (min-width: 1500px) and (min-height: 820px) { .pill kbd { display: inline; } }
+        .pill.play { min-width: 104px; justify-content: center; color: var(--on-accent); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+        .pill.play:hover { background: var(--accent-hover); }
+        .pill.play kbd { color: var(--on-accent); border-color: rgba(3, 18, 30, 0.35); }
+        .pill:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+        .pn-h { margin: 0 0 6px; font-size: var(--fs-1); font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); }
+
+        /* the two readouts */
+        .reads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+        .rd { padding: var(--sp-2) var(--sp-3); background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-s); min-width: 0; }
+        .rd-k { font-size: var(--fs-1); line-height: 1.3; color: var(--text-3); }
+        .rd-v { margin-top: 2px; font-family: var(--font-mono); font-size: clamp(15px, 1.05vw, 21px); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .rd-v small { font-family: var(--font-ui); font-size: 0.62em; color: var(--text-3); margin-left: 0.3em; }
+        .rd-v.open { color: var(--state-caution); }
+        .rd-s { font-size: var(--fs-1); color: var(--text-3); line-height: 1.3; margin-top: 2px; }
+
+        /* the legend and the read-more list */
+        .legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px var(--sp-3); font-size: clamp(12px, 0.78vw, 15px); color: var(--text-2); }
+        .lg { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+        .lg .ln { flex: none; width: 20px; height: 0; border-top: 2px solid var(--c); }
+        .lg .ln.dash { border-top-style: dashed; }
+        .lg .xx { flex: none; width: 20px; text-align: center; font: 600 1em/1 var(--font-mono); color: var(--c); }
+        .lg .blob { flex: none; width: 12px; height: 12px; margin: 0 4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+        .more { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+        .more button { padding: 2px 0; border: 0; background: none; font: 500 clamp(12px, 0.8vw, 16px)/1.35 var(--font-ui); color: var(--link); cursor: pointer; border-bottom: 1px solid var(--accent-line); }
+        .more button:hover, .more button.on { color: var(--text); border-bottom-color: var(--text); }
+        .note2d { font-size: var(--fs-1); line-height: 1.45; color: var(--text-3); }
+        .pn-note { display: none; }
+
+        /* on the drawing: the steps, the note on the cut, the credits */
+        .dots { position: fixed; z-index: 4; bottom: var(--sp-4); left: 50%; translate: -50% 0; display: flex; gap: 6px; padding: 6px 10px; border-radius: var(--r-pill); background: var(--glass); border: 1px solid var(--glass-border); }
+        .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--state-off); cursor: pointer; transition: background var(--t-fast), transform var(--t-fast); }
+        .dots span:hover { background: var(--text-3); }
+        .dots span.on { background: var(--accent); transform: scale(1.25); }
+        .cut-note { position: fixed; z-index: 3; bottom: var(--sp-4); max-width: min(40vw, 620px); padding: 6px 10px; border-radius: var(--r-s); background: var(--glass); font-size: clamp(11px, 0.72vw, 14px); line-height: 1.4; color: var(--text-3); }
+        #btnInfo { position: fixed; z-index: 6; right: var(--sp-4); bottom: var(--sp-4); width: 30px; height: 30px; border-radius: 50%; background: var(--glass); border: 1px solid var(--glass-border); color: var(--text-3); font: italic 600 var(--fs-2)/1 var(--font-ui); cursor: pointer; }
+        #btnInfo:hover { color: var(--text); }
+        #credits-card { position: fixed; z-index: 8; right: var(--sp-4); bottom: calc(var(--sp-4) + 38px); width: min(420px, calc(100% - 2 * var(--sp-4))); padding: var(--sp-3) var(--sp-4); display: none; font-size: var(--fs-1); color: var(--text-3); }
+        #credits-card.on { display: block; }
+        #credits-card p { margin: 0 0 var(--sp-1) 0; }
+        #credits-card img { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 0 var(--sp-2) 0; opacity: 0.9; }
+        #credits-card .cc-close { float: right; width: auto; margin: 0 0 var(--sp-2) var(--sp-2); }
+
+        /* the read-more card, at the right */
+        .card {
+            position: fixed; right: clamp(16px, 2vw, 40px); top: 50%; width: min(30vw, 560px); padding: clamp(16px, 1.5vw, 28px);
+            background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--r-m); box-shadow: var(--shadow-lift);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); z-index: 7;
+            opacity: 0; transform: translate(12px, -50%); visibility: hidden; transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
+            max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; border-left: 3px solid var(--c, var(--accent));
+        }
+        .card.show { opacity: 1; transform: translate(0, -50%); visibility: visible; transition: opacity 240ms ease, transform 240ms ease; }
+        .card-title { margin: 0 2.2em 0 0; font-size: var(--card-fs-title); font-weight: 600; line-height: 1.15; }
+        .card-meta { margin-top: 0.35em; font-size: var(--card-fs-meta); color: var(--link); }
+        .card-text { margin-top: 0.7em; font-size: var(--card-fs-text); line-height: 1.42; color: var(--text-2); }
+        .card-text p { margin: 0 0 0.6em; }
+        .card-text p:last-child { margin-bottom: 0; }
+        .card-text b { color: var(--text); }
+        .card-eq { margin: 0.2em 0 0.7em; padding: 0.55em 0.8em; background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-s); text-align: center;
+                   font-family: "Times New Roman", Times, serif; font-size: calc(var(--card-fs-text) * 1.22); color: var(--text); white-space: nowrap; overflow-x: auto; }
+        .card-eq b { font-weight: 700; }
+        .card-eq .under { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2em 1em; margin-top: 0.35em; font-family: var(--font-ui); font-size: var(--card-fs-key); color: var(--text-3); white-space: normal; }
+        .card-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
+        .card-close:hover { color: var(--text); background: var(--surface-2); }
+        .card-links { margin-top: 0.9em; display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; }
+        .card-links a { font-size: var(--card-fs-link); color: var(--link); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+        .card-links a:hover { color: var(--text); border-bottom-color: var(--text); }
+
+        /* short laptop screens: a tighter panel */
+        @media (max-height: 820px) and (min-height: 521px) {
+            #panel { gap: var(--sp-2); padding-top: var(--sp-2); }
+            .step { padding-bottom: var(--sp-2); }
+            .st-big { font-size: clamp(18px, 1.5vw, 26px); }
+            .st-line { font-size: 13px; line-height: 1.4; }
+            .knob-track { height: 40px; }
+            .pill { min-height: 30px; padding: 3px 10px; }
+            .rd { padding: 6px var(--sp-2); }
+            .legend { gap: 3px var(--sp-3); }
+        }
+        /* phones held upright, and narrow windows: the drawing on top, the panel below it */
+        @media (orientation: portrait), (max-width: 760px) and (min-height: 521px) {
+            #panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 54vh; height: 54dvh; border-radius: var(--r-m) var(--r-m) 0 0; padding: var(--sp-2) var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom)); gap: var(--sp-2); }
+            .cut-note { display: none; }
+            .pn-note { display: block; }
+            .dots { bottom: calc(54vh + 8px); bottom: calc(54dvh + 8px); }
+            #btnInfo { top: var(--sp-2); bottom: auto; right: var(--sp-2); }
+            #credits-card { top: calc(var(--sp-2) + 38px); bottom: auto; right: var(--sp-2); }
+            .card { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 56vh; transform: translate(0, 12px); }
+            .card.show { transform: none; }
+            .knob-track { height: 44px; }
+        }
+        /* phones on their side: a narrower panel on the left */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #panel { left: 6px; top: 6px; bottom: 6px; width: min(46vw, 400px); padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); }
+            .cut-note { display: none; }
+            .pn-note { display: block; }
+            .dots { bottom: 6px; }
+            #btnInfo { right: 8px; bottom: 8px; }
+            .card { top: 8px; bottom: 8px; right: 8px; width: min(48vw, 440px); max-height: none; transform: translate(12px, 0); }
+            .card.show { transform: none; }
+        }
+        /* === LECTURE CARD TYPE v1 BEGIN === the type sizes of the cards on every page of the guest lecture.
+           One source: pages/card_type/card_type.css. Each page carries this block at the end of its style (written there
+           by card_type_sync.py), and on the website every page also links pages/card-type.css, a copy of this file, which
+           comes after it and wins: change that one file and the cards of all the pages change together.
+           Fluid, as the identity's type: each size grows with the width of the window between a floor and a ceiling.
+           Vlad, 1 Dec 2026, the moderate scale: card text about 15 px on a laptop and 18 px on the hall projector (it was
+           19 and 25), titles 20 and 24 px (were 30 and 40), the floors low enough for a phone, never under 12 px.
+           The caption at the left keeps its own big sizes on large screens; on a phone it shrinks (the last rule). */
+        :root {
+            --card-fs-title: clamp(16px, calc(8px + 0.833vw), 26px);    /* the card's name: 20 px at 1440 px, 24 at 1920 */
+            --card-fs-text:  clamp(13px, calc(6px + 0.625vw), 19px);    /* its text: 15 / 18 */
+            --card-fs-meta:  clamp(12px, calc(7px + 0.417vw), 16px);    /* the line under the name, the live lines: 13 / 15 */
+            --card-fs-key:   clamp(12px, calc(10px + 0.208vw), 15px);   /* the names and units of the numbers, credits: 13 / 14 */
+            --card-fs-value: clamp(16px, calc(8px + 0.833vw), 26px);    /* the numbers: 20 / 24 */
+            --card-fs-link:  clamp(13px, calc(8px + 0.417vw), 17px);    /* the read-more link and the card's buttons: 14 / 16 */
+        }
+        /* a phone, upright or on its side: the caption's sizes, which on a large screen are made for the back of the hall */
+        @media (max-width: 760px), (max-height: 520px) {
+            .cap-kick, .caption.folded .cap-kick { font-size: clamp(12px, 2.8vw, 14px); }
+            .cap-big { font-size: clamp(26px, 7.5vw, 34px); }
+            .cap-big.long, .cap-big.longer, .caption.tight .cap-big.long { font-size: clamp(20px, 5.5vw, 26px); }
+            .caption.folded .cap-big, .caption.folded .cap-big.long { font-size: clamp(14px, 3.6vw, 16px); }
+            .cap-line, .caption.tight .cap-line { font-size: clamp(13px, 3.6vw, 15px); }
+            .cap-chips { font-size: clamp(12px, 3.2vw, 14px); }
+        }
+        /* === LECTURE CARD TYPE v1 END === */
+    </style>
+    <link rel="stylesheet" href="card-type.css">
+</head>
+<body>
+    <canvas id="view" aria-label="The Earth's magnetic field and the Sun's field, in a cut through the noon-midnight plane, the Sun on the left"></canvas>
+
+    <!-- Left: the command panel. The step's text first, then what to play with. -->
+    <aside id="panel" class="glass" aria-label="Command panel">
+        <div class="pn-top">
+            <button type="button" class="btn btn-back btn-small" id="btnBack" title="Back to the magnetic shield (Backspace)">&#8592; Back to the magnetic shield</button>
+            <span class="pn-title">Bz and reconnection</span>
+        </div>
+
+        <div class="step" aria-live="polite">
+            <div class="st-kick" id="stKick">&nbsp;</div>
+            <h1 class="st-big" id="stBig">&nbsp;</h1>
+            <p class="st-line" id="stLine"></p>
+            <div class="st-chips" id="stChips"></div>
+        </div>
+
+        <div class="knob" id="knobBz" style="--k0: #ff6b6b; --k1: #a48cff">
+            <label class="knob-name" for="slBz">Bz<small>the Sun&rsquo;s field, south or north</small></label>
+            <span class="knob-val" id="valBz">&nbsp;</span>
+            <div class="knob-track"><input type="range" id="slBz" min="-40" max="15" step="1"><div class="marks" id="marksBz"></div></div>
+        </div>
+        <div class="knob" id="knobV" style="--k0: #6b7a92; --k1: #ffd54f">
+            <label class="knob-name" for="slV">Wind speed<small>km/s</small></label>
+            <span class="knob-val" id="valV">&nbsp;</span>
+            <div class="knob-track"><input type="range" id="slV" min="300" max="1200" step="10"><div class="marks" id="marksV"></div></div>
+        </div>
+        <div class="row" id="presets"></div>
+        <div class="row" id="switches"></div>
+
+        <div class="reads">
+            <div class="rd" title="Open when Bz points south: the Sun's field joins the Earth's at the nose"><div class="rd-k">The door</div><div class="rd-v" id="rdDoor">&nbsp;</div><div class="rd-s" id="rdDoorS">&nbsp;</div></div>
+            <div class="rd" title="The electric field of the moving wind, v × Bz, when Bz points south: how hard the wind drives the cycle"><div class="rd-k">Drive, v &times; Bz south</div><div class="rd-v" id="rdDrive">&nbsp;</div><div class="rd-s" id="rdDriveS">&nbsp;</div></div>
+        </div>
+
+        <div>
+            <div class="pn-h">In the drawing</div>
+            <div class="legend">
+                <span class="lg" style="--c: #4dd6c8"><i class="ln"></i>closed: the Earth&rsquo;s</span>
+                <span class="lg" style="--c: #f4a3c8"><i class="ln"></i>open: half and half</span>
+                <span class="lg" style="--c: #a48cff"><i class="ln"></i>the Sun&rsquo;s field</span>
+                <span class="lg" style="--c: #c9d4e3"><i class="ln dash"></i>the border</span>
+                <span class="lg" style="--c: #ffd54f"><i class="xx">&times;</i>X: cut and re-join</span>
+                <span class="lg" style="--c: #6fe0a0"><i class="blob"></i>aurora</span>
+            </div>
+        </div>
+
+        <div>
+            <div class="pn-h">Read more</div>
+            <div class="more" id="more"></div>
+        </div>
+        <p class="note2d pn-note" id="noteP"></p>
+    </aside>
+
+    <div class="cut-note" id="noteD"></div>
+    <div class="dots" id="dots" aria-label="Steps"></div>
+
+    <div class="card" id="card" role="dialog" aria-labelledby="cardTitle">
+        <button type="button" class="card-close" id="cardClose" aria-label="Close">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+        </button>
+        <h2 class="card-title" id="cardTitle">&nbsp;</h2>
+        <div class="card-meta" id="cardMeta">&nbsp;</div>
+        <div class="card-text" id="cardText"></div>
+        <div class="card-links" id="cardLinks"></div>
+    </div>
+
+    <!-- The credits -->
+    <button type="button" id="btnInfo" aria-label="Credits and licence" title="Credits and licence">i</button>
+    <div id="credits-card" class="glass" role="dialog" aria-label="Credits">
+        <button type="button" class="btn btn-quiet btn-small cc-close" id="ccClose">Close</button>
+            <img alt="The Stephen B. Klein Faculty of Aerospace Engineering | Technion – Israel Institute of Technology" width="760" height="166"
+                 src="data:image/png;base64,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">
+        <p>&copy; 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion &ndash; Israel Institute of Technology.</p>
+        <p>Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026. Version 01.00.</p>
+        <p>The lines are those of Dungey&rsquo;s 1961 model, the Earth&rsquo;s field plus a uniform field from the Sun, drawn in a flat cut and stretched as the note says. An educational drawing, not a model of the real magnetosphere.</p>
+        <p>Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; the logos are not covered by the licence. Fonts Inter and JetBrains Mono (SIL Open Font Licence).</p>
+    </div>
+    <script>
+        /* =========================================================================================
+           THIS PAGE: Bz and magnetic reconnection. Dungey's model (the Earth's dipole plus a uniform
+           field from the Sun) in a cut through the noon-midnight plane, the Sun on the left.
+           ========================================================================================= */
+        // Units: Earth radii and nT. Model coordinates: x along the Sun-Earth line (day side negative), z north.
+        // The flux function Ψ = ρ²(Bz/2 − B0/r³) = sin²θ g(r); a field line is Ψ = const, sin²θ = Ψ/g(r).
+        // The drawing squeezes the day side and draws the night side out (see the header): topology exact, distances not.
+
+        const B0 = 29700;                                  // nT, the dipole field at the Earth's equator (IGRF 2025)
+        const ALPHA = 0.75, GAMMA = 0.8, LFAC = 0.55;       // the drawing's squeeze (day) and stretch (night)
+        const MAG_PAGE = 'magnetic-shield.html';     // where Back goes with no ?back (the site build renames it)
+        const COL = { closed: '#4dd6c8', open: '#f4a3c8', imf: '#a48cff', sep: '#c9d4e3', x: '#ffd54f', aur: '#6fe0a0', flow: '#e9eff7', sun: '#ffd54f' };
+        const NT_S = 12, NT_N = 16;                         // the lines that move: Bz south, Bz north
+        const RIN_S = 2.8, RIN_N = 4.5;                     // where the Sun's lines enter, far out (in r_n, r0)
+        const FA = 0.3, FB = 0.2;                           // the cycle: in to the day X 30 %, over the poles 20 %, down the tail 20 %, out 30 %
+        const W_ = s => 'https://en.wikipedia.org/wiki/' + s;
+        const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+        const frac = x => x - Math.floor(x);
+        const fmt = x => Math.round(x).toLocaleString('en-US');
+        const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : '');
+        const $ = id => document.getElementById(id);
+
+        /* ---------- the model ---------- */
+        function model(bz) {
+            if (Math.abs(bz) < 0.5) return { kind: 'zero', bz: 0, rs: 32 };
+            if (bz < 0) {
+                const rn = Math.cbrt(B0 / -bz), M = { kind: 'south', bz, rn, rs: rn, gs: -1.5 * B0 / rn };
+                M.r2in = rootG(M, bz * (RIN_S * rn) ** 2 / 2, rn, 1e5);       // where the Sun's lines come in, at the equator
+                return M;
+            }
+            const r0 = Math.cbrt(2 * B0 / bz); return { kind: 'north', bz, r0, rs: r0 };
+        }
+        const gOf = (M, r) => -B0 / r + M.bz * r * r / 2;
+        function field(M, rho, z) {                         // (Bρ, Bz) at ρ ≥ 0, z: the dipole plus the Sun's field
+            const r2 = rho * rho + z * z, r = Math.sqrt(r2), r5 = r2 * r2 * r;
+            return [-3 * B0 * rho * z / r5, B0 * (3 * rho * rho - 2 * r2) / r5 + M.bz];
+        }
+        function rootG(M, P, lo, hi) {                      // g(r) = P with g monotone on [lo, hi]: bisection in log r
+            let flo = gOf(M, lo) - P;
+            for (let i = 0; i < 70; i++) {
+                const m = Math.sqrt(lo * hi), fm = gOf(M, m) - P;
+                if ((fm < 0) === (flo < 0)) { lo = m; flo = fm; } else hi = m;
+            }
+            return Math.sqrt(lo * hi);
+        }
+        // a quarter of a line (ρ ≥ 0, z ≥ 0) for r from ra to rb, flat [ρ, z, ...]
+        function quarter(M, P, ra, rb, how, n) {
+            const q = new Float64Array(2 * (n + 1));
+            for (let i = 0; i <= n; i++) {
+                const s = i / n;
+                const r = how === 'in' ? ra + (rb - ra) * (1 - (1 - s) * (1 - s))    // closed: dense at the equator (rb)
+                        : how === 'out' ? ra * Math.pow(rb / ra, s * s)             // the Sun's: dense at the equator (ra)
+                        : ra * Math.pow(rb / ra, s);                                 // open: from the ground out
+                const s2 = clamp(P / gOf(M, r), 0, 1);
+                q[2 * i] = r * Math.sqrt(s2); q[2 * i + 1] = r * Math.sqrt(1 - s2);
+            }
+            return q;
+        }
+        // one curve through the equator, in the half x = sx ρ; toEq: the quarter runs from its end to the equator
+        function throughEq(q, sx, toEq) {
+            const n = q.length / 2, a = new Float64Array(4 * n - 2); let k = 0;
+            if (toEq) {
+                for (let i = 0; i < n; i++) { a[k++] = sx * q[2 * i]; a[k++] = q[2 * i + 1]; }
+                for (let i = n - 2; i >= 0; i--) { a[k++] = sx * q[2 * i]; a[k++] = -q[2 * i + 1]; }
+            } else {
+                for (let i = n - 1; i >= 0; i--) { a[k++] = sx * q[2 * i]; a[k++] = q[2 * i + 1]; }
+                for (let i = 1; i < n; i++) { a[k++] = sx * q[2 * i]; a[k++] = -q[2 * i + 1]; }
+            }
+            return a;
+        }
+        function half(q, sx, sz) { const a = new Float64Array(q.length); for (let i = 0; i < q.length; i += 2) { a[i] = sx * q[i]; a[i + 1] = sz * q[i + 1]; } return a; }
+        const geom = (a, b, n) => Array.from({ length: n }, (_, i) => a * Math.pow(b / a, n > 1 ? i / (n - 1) : 0));
+        const L_ = (pts, kind, o) => Object.assign({ pts, kind, a: 1, hi: false, eq: kind === 'open' ? -1 : (pts.length / 2 - 1) / 2 }, o || {});
+
+        // the lines that stay: the inner closed lines and the border (separatrix)
+        function buildStatic(M) {
+            const out = [], n = 150, Rmax = 14 * M.rs;
+            const closed = req => { const P = gOf(M, req); for (const sx of [-1, 1]) out.push(L_(throughEq(quarter(M, P, 1, req, 'in', n), sx, true), 'closed', { req })); };
+            if (M.kind === 'zero') geom(2, 24, 7).forEach(closed);
+            else if (M.kind === 'north') {
+                geom(1.8, 0.93 * M.r0, 6).forEach(closed);
+                for (const sx of [-1, 1]) {
+                    const c = new Float64Array(2 * 121);
+                    for (let i = 0; i <= 120; i++) { const th = Math.PI * i / 120; c[2 * i] = sx * M.r0 * Math.sin(th); c[2 * i + 1] = M.r0 * Math.cos(th); }
+                    out.push(L_(c, 'sep'));
+                }
+            } else {
+                const u0 = innerOf(M, M.bz * (RIN_S * M.rn) ** 2 / 2);
+                const top = 0.85 * u0;
+                if (top > 1.7) geom(1.6, top, top > 3.2 ? 3 : 2).forEach(closed);
+                const P = M.gs * (1 + 1e-7), r1 = rootG(M, P, 0.05, M.rn), r2 = rootG(M, P, M.rn, 1e5);
+                const qi = quarter(M, P, 1, r1, 'in', n), qo = quarter(M, P, r2, Rmax, 'out', n);
+                for (const sx of [-1, 1]) for (const sz of [1, -1]) { out.push(L_(half(qi, sx, sz), 'sep')); out.push(L_(half(qo, sx, sz), 'sep')); }
+            }
+            return out;
+        }
+        const innerOf = (M, P) => rootG(M, P, 0.02, M.rn);
+
+        // the lines that move. Bz south: the cycle. A line of the Sun and the closed line with the same Ψ come in from
+        // both sides and reach the day X (their equator crossings move at an even pace); then two open lines go over the
+        // poles and down the tail (their bend, where they come nearest the X, moves at an even pace); at the night X a
+        // closed line snaps back and a line of the Sun leaves. The timing is for the eye: steady near the X, so that the
+        // cut and the re-joining can be seen. Bz north: the Sun's lines flow round the closed region at an even pace.
+        function southAt(M, f) {
+            if (f < FA) { const u = f / FA; return { part: 'A', P: gOf(M, M.r2in + (M.rn - M.r2in) * u), fade: clamp(u / 0.15, 0, 1) }; }
+            if (f < FA + FB) { const w = (f - FA) / FB; return { part: 'B', P: M.gs * (1 - w * w) }; }
+            if (f < FA + 2 * FB) { const w = 1 - (f - FA - FB) / FB; return { part: 'C', P: M.gs * (1 - w * w) }; }
+            const u = (f - FA - 2 * FB) / FA;
+            return { part: 'D', P: gOf(M, M.rn + (M.r2in - M.rn) * u), fade: clamp((1 - u) / 0.15, 0, 1) };
+        }
+        function movers(M, ph) {
+            const out = [], n = 140, Rmax = 14 * M.rs;
+            if (M.kind === 'south') {
+                for (let i = 0; i < NT_S; i++) {
+                    const c = southAt(M, frac(ph + i / NT_S)), hi = i === 0;
+                    if (c.part === 'A' || c.part === 'D') {           // a closed line and a line of the Sun, the same Ψ
+                        const sx = c.part === 'A' ? -1 : 1, P = Math.min(c.P, M.gs * (1 + 1e-6));
+                        const r1 = rootG(M, P, 0.02, M.rn), r2 = rootG(M, P, M.rn, 1e5);
+                        if (r1 > 1.02) out.push(L_(throughEq(quarter(M, P, 1, r1, 'in', n), sx, true), 'closed', { a: c.fade, hi, mv: true, req: r1 }));
+                        out.push(L_(throughEq(quarter(M, P, r2, Rmax, 'out', n), sx, false), 'imf', { a: c.fade, hi, mv: true }));
+                    } else {                                          // two open lines, over the poles
+                        const sx = c.part === 'B' ? -1 : 1, P = clamp(c.P, M.gs * (1 - 1e-6), M.gs * 2e-4);
+                        const q = quarter(M, P, 1, Rmax, 'geo', n + 60);
+                        out.push(L_(half(q, sx, 1), 'open', { hi, mv: true }), L_(half(q, sx, -1), 'open', { hi, mv: true }));
+                    }
+                }
+            } else if (M.kind === 'north') {
+                const P0 = M.bz * (RIN_N * M.r0) ** 2 / 2;
+                for (let i = 0; i < NT_N; i++) {
+                    const f = frac(ph + i / NT_N), sx = f < 0.5 ? -1 : 1, u = 1 - 2 * f;
+                    const P = Math.max(P0 * u * u, P0 * 1e-4);
+                    const r2 = rootG(M, P, M.r0, 1e5);
+                    out.push(L_(throughEq(quarter(M, P, r2, Rmax, 'out', n), sx, false), 'imf', { hi: i === 0, mv: true }));
+                }
+            }
+            return out;
+        }
+
+        /* ---------- state ---------- */
+        const STEPS = [
+            { key: 'frozen', bz: 5, v: 400, play: true, dir: true, flow: false, mode: 'far', emph: 'imf', ph: 0.02,
+              kick: 'The Sun’s field', big: 'The wind carries the Sun’s field',
+              line: 'The solar wind is a plasma: a gas so hot that it conducts electricity. The Sun’s magnetic field is frozen into it, like threads in honey, and travels with it to the Earth. Bz is the part of that field that points north or south.' },
+            { key: 'north', bz: 5, v: 400, play: true, dir: true, flow: false, mode: 'wide', ph: 0.02,
+              kick: 'Bz north', big: 'North: the shield stays shut',
+              line: 'At the nose of the shield the Sun’s field points the same way as the Earth’s. Lines side by side cannot join, so the wind and its field flow around the shield. They meet only far above the poles, where the two fields point opposite ways.' },
+            { key: 'south', bz: -5, v: 400, play: false, dir: true, flow: false, mode: 'wide', south: true, ph: 0.335,
+              kick: 'Bz south', big: 'South: the door opens',
+              line: 'Now the two fields point opposite ways at the nose. There their lines cut and join anew, and some of the Earth’s lines open: one end stays on the Earth, the other goes out into the wind.' },
+            { key: 'x', bz: -5, v: 400, play: true, dir: true, flow: true, mode: 'x', south: true, ph: 0.25,
+              kick: 'Magnetic reconnection', big: 'At the X: cut and re-join',
+              line: 'From both sides the plasma brings opposite fields into a very thin layer. Only there can the field slip through the plasma: the lines break and join anew, and the sharply bent new lines fling the plasma out to the north and to the south, like a slingshot.' },
+            { key: 'cycle', bz: -5, v: 400, play: true, dir: false, flow: false, mode: 'wide', south: true, ph: 0.2,
+              kick: 'The Dungey cycle', big: 'The whole cycle',
+              line: 'The wind drags the open lines over the poles into the tail. There they meet, join again and snap back toward the Earth, throwing particles down along them into the air: the aurora. The closed lines return to the day side around the sides of the Earth, out of this cut, and the cycle goes on.' },
+            { key: 'storm', bz: -15, v: 700, play: true, dir: false, flow: false, mode: 'wide', south: true,
+              kick: 'Storms', big: 'Fast wind, Bz far south',
+              line: 'The faster the wind and the further south its field, the faster the cycle turns and the more energy pours in. A coronal mass ejection that arrives with a strong south Bz makes the great storms.' },
+        ];
+        const PRESETS = [{ key: 'quiet', name: 'Quiet', v: 400, bz: 2, kb: 'Q' }, { key: 'storm', name: 'Strong storm', v: 700, bz: -15, kb: 'W' }, { key: 'extreme', name: 'Extreme storm', v: 1200, bz: -40, kb: 'X' }];
+        const S = { step: 0, bz: 5, v: 400, play: true, dir: true, flow: false, names: true, ph: 0.05, mode: 'wide', emph: null,
+                    M: null, stat: null, card: null, ev: [], last: 0 };
+        const VW = { ox: 0, oy: 0, cx: 0, cz: 0, k: 10, ready: false };
+        let Lst = LFAC * 18;
+        function setModel() { S.M = model(S.bz); S.stat = buildStatic(S.M); Lst = LFAC * Math.min(S.M.rs, 32); }
+
+        /* ---------- the cards ---------- */
+        const CARDS = {
+            bz: { name: 'What is Bz?', meta: 'the north–south part of the Sun’s field near the Earth', col: COL.imf,
+                  text: '<p>The Sun’s magnetic field is carried out by the solar wind and fills the Solar System: the interplanetary magnetic field. Near the Earth it is weak, about 5 nT, some 6,000 times weaker than the field at the Earth’s equator, and its direction keeps changing.</p><p>Forecasters split it into three parts. Bz is the one along the Earth’s north–south axis, positive when it points north. Spacecraft at the L1 point, 1.5 million km towards the Sun, measure it about an hour before the wind reaches us.</p>',
+                  links: [['Interplanetary magnetic field', W_('Interplanetary_magnetic_field')], ['Solar wind', W_('Solar_wind')]] },
+            frozen: { name: 'Frozen in', meta: 'Hannes Alfvén, 1942 · Nobel Prize in Physics, 1970', col: COL.imf,
+                  text: '<p>In a gas that conducts electricity very well, the magnetic field and the gas move together, as if the field lines were painted on it. This is Alfvén’s theorem.</p><p>It is why the Sun’s field reaches us at all, and why the wind cannot simply pour into the Earth’s field: it has to flow around it.</p>',
+                  links: [['Alfvén’s theorem', W_('Alfv%C3%A9n%27s_theorem')], ['Hannes Alfvén', W_('Hannes_Alfv%C3%A9n')]] },
+            maxwell: { name: 'Do Maxwell’s equations predict it?', meta: 'yes, together with Ohm’s law for a moving plasma', col: 'var(--accent)',
+                  text: '<p>Maxwell’s equations say that magnetic field lines never end (∇·<b>B</b> = 0) and that a changing magnetic field makes an electric field (Faraday’s law). Add Ohm’s law for a conductor that moves, <b>E</b> + <b>v</b> × <b>B</b> = <i>η</i><b>J</b>, and they give one equation for the field of a plasma:</p>'
+                      + '<div class="card-eq">∂<b>B</b>/∂<i>t</i> = ∇ × (<b>v</b> × <b>B</b>) + (<i>η</i>/<i>μ</i><sub>0</sub>) ∇²<b>B</b><div class="under"><span>carried along with the plasma</span><span>slipping through it, set by the resistivity <i>η</i></span></div></div>'
+                      + '<p>In space <i>η</i> is so small that the first term wins almost everywhere: the field is frozen in. Only in a very thin layer, where the field flips over a short distance, can the lines slip, cut and join anew. In the thin plasma of space the slip comes mostly from the electrons themselves rather than from resistance. Maxwell’s equations and the mechanics of fluids together: magnetohydrodynamics.</p>',
+                  links: [['Magnetohydrodynamics', W_('Magnetohydrodynamics')], ['Induction equation', W_('Induction_equation')], ['Maxwell’s equations', W_('Maxwell%27s_equations')]] },
+            recon: { name: 'Magnetic reconnection', meta: 'field lines that cut and join anew', col: COL.x,
+                  text: '<p>Where fields pointing opposite ways are pressed together, their lines can break and join in a new way, and magnetic energy turns into heat and fast jets of plasma.</p><p>It powers solar flares and coronal mass ejections on the Sun and the storms and aurorae of the Earth, and fusion machines have to live with it too. Peter Sweet and Eugene Parker gave its first theory in the 1950s.</p>',
+                  links: [['Magnetic reconnection', W_('Magnetic_reconnection')]] },
+            dungey: { name: 'The Dungey cycle', meta: 'James Dungey, 1961', col: COL.open,
+                  text: '<p>In a short paper in 1961 the British physicist James Dungey proposed that the Sun’s field, when it points south, joins the Earth’s field at the nose; the wind drags the joined lines over the poles into the tail, where they join again, and the closed lines return to the day side. It explained why storms follow a south Bz, and spacecraft later confirmed it.</p><p>The lines on this page come from his model: the Earth’s field plus a uniform field from the Sun.</p>',
+                  links: [['Dungey cycle', W_('Dungey_Cycle')], ['James Dungey', W_('James_Dungey')]] },
+            mms: { name: 'MMS: flying through the X', meta: 'NASA · four spacecraft · launched 13 March 2015', col: COL.x,
+                  text: '<p>Four identical spacecraft fly in a tight pyramid, to catch the thin layer at the heart of reconnection, where the electrons let go of the field. On 16 October 2015, at the day-side edge of the magnetosphere, they flew through it and measured it for the first time (Burch and colleagues, Science, 2016).</p>',
+                  links: [['Magnetospheric Multiscale Mission', W_('Magnetospheric_Multiscale_Mission')]] },
+        };
+        const MORE = [['bz', 'What is Bz?'], ['frozen', 'Frozen in'], ['maxwell', 'Maxwell’s equations?'], ['recon', 'Reconnection'], ['dungey', 'The Dungey cycle'], ['mms', 'MMS']];
+        function openCard(key) {
+            const c = CARDS[key], el = $('card');
+            if (!c || S.card === key) { closeCard(); return; }
+            S.card = key;
+            el.style.setProperty('--c', c.col);
+            $('cardTitle').textContent = c.name; $('cardMeta').textContent = c.meta; $('cardText').innerHTML = c.text;
+            $('cardLinks').innerHTML = c.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t} ›</a>`).join('');
+            el.classList.add('show'); el.scrollTop = 0;
+            renderMore();
+        }
+        function closeCard() { S.card = null; $('card').classList.remove('show'); renderMore(); }
+        function renderMore() { $('more').innerHTML = MORE.map(([k, t]) => `<button type="button" data-card="${k}" class="${S.card === k ? 'on' : ''}">${t}</button>`).join(''); }
+
+        /* ---------- the panel ---------- */
+        function bzText(bz) { return Math.abs(bz) < 0.5 ? '0' : sgn(bz) + Math.abs(bz); }
+        const chip = (c, t, b) => `<span class="chip">${c ? `<i style="--c:${c}"></i>` : ''}${t}${b != null ? ` <b>${b}</b>` : ''}</span>`;
+        const go = (card, t) => `<button type="button" class="chip go" data-card="${card}">${t} ›</button>`;
+        function drive() { return S.bz < -0.49 ? S.v * -S.bz / 1000 : 0; }
+        function renderStep() {
+            const st = STEPS[S.step], M = S.M;
+            $('stKick').textContent = `${S.step + 1} of ${STEPS.length} · ${st.kick}`;
+            $('stBig').textContent = st.big; $('stLine').textContent = st.line;
+            renderChips();
+            [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === S.step));
+        }
+        function renderChips() {
+            const st = STEPS[S.step], M = S.M; let h = '';
+            const dir = M.kind === 'south' ? ' · south' : M.kind === 'north' ? ' · north' : '';
+            if (st.south && M.kind !== 'south') h += chip(COL.x, 'Bz is not south now: turn it south to see this');
+            if (st.key === 'frozen') h += chip(COL.imf, 'Bz', `${bzText(S.bz)} nT${dir}`) + (M.kind !== 'zero' ? chip(null, `${fmt(Math.round(B0 / Math.abs(S.bz) / 100) * 100)} times weaker than at the Earth’s equator`) : '') + go('bz', 'What is Bz?') + go('frozen', 'Frozen in');
+            else if (st.key === 'north') h += chip(COL.closed, 'the Earth’s field') + chip(COL.imf, 'the Sun’s field') + go('frozen', 'Frozen in');
+            else if (st.key === 'south') h += chip(COL.open, 'open lines') + chip(COL.x, 'X: at the nose and in the tail') + go('recon', 'Magnetic reconnection');
+            else if (st.key === 'x') h += go('maxwell', 'Do Maxwell’s equations predict this?') + go('mms', 'MMS flew through it');
+            else if (st.key === 'cycle') h += chip(COL.aur, 'aurora') + go('dungey', 'The Dungey cycle');
+            else if (st.key === 'storm') h += chip(COL.x, 'v × Bz south', `${drive().toFixed(1)} mV/m`) + chip(COL.imf, 'Bz', `${bzText(S.bz)} nT`) + chip(null, 'wind', `${fmt(S.v)} km/s`);
+            $('stChips').innerHTML = h;
+        }
+        function renderReads() {
+            const M = S.M, open = M.kind === 'south';
+            $('valBz').innerHTML = `${bzText(S.bz)}<small>nT</small>`; $('valV').innerHTML = `${fmt(S.v)}<small>km/s</small>`;
+            $('slBz').value = S.bz; $('slV').value = S.v;
+            const d = $('rdDoor'); d.textContent = open ? 'open' : 'shut'; d.classList.toggle('open', open);
+            $('rdDoorS').textContent = open ? 'the Sun’s field joins the Earth’s at the nose' : M.kind === 'north' ? 'same direction at the nose: turn Bz south to open it' : 'no north–south field from the Sun';
+            $('rdDrive').innerHTML = `${drive().toFixed(1)}<small>mV/m</small>`;
+            $('rdDriveS').textContent = open ? `${fmt(S.v)} km/s × ${Math.abs(S.bz)} nT` : 'zero: Bz is not south';
+            for (const b of $('presets').children) b.setAttribute('aria-pressed', String(PRESETS.some(p => p.key === b.dataset.k && p.v === S.v && p.bz === S.bz)));
+            renderSwitches();
+            if (S.step >= 0) renderChips();
+        }
+        function pill(label, key, pressed, onClick, col, cls) {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (cls ? ' ' + cls : '');
+            if (col) b.style.setProperty('--c', col);
+            b.innerHTML = (cls === 'play' ? '' : '<span class="led"></span>') + label + (key ? ` <kbd>${key}</kbd>` : '');
+            if (pressed != null) b.setAttribute('aria-pressed', String(pressed));
+            b.addEventListener('click', onClick); return b;
+        }
+        function renderSwitches() {
+            const box = $('switches'); box.innerHTML = '';
+            const can = S.M.kind !== 'zero';
+            const p = pill(S.play && can ? 'Pause' : 'Play', 'P', null, togglePlay, null, 'play'); p.disabled = !can; p.title = can ? 'Play or pause the flow (P)' : 'With Bz = 0 nothing from the Sun reaches this cut';
+            box.append(p,
+                pill('Field direction', 'D', S.dir, () => { S.dir = !S.dir; renderSwitches(); }, COL.x),
+                pill('Plasma flow', 'F', S.flow, () => { S.flow = !S.flow; renderSwitches(); }, COL.flow),
+                pill('Names', 'L', S.names, () => { S.names = !S.names; renderSwitches(); }, COL.sep));
+        }
+        function togglePlay() { if (S.M.kind === 'zero') return; S.play = !S.play; renderSwitches(); }
+        function setBz(b, quiet) { b = clamp(Math.round(b), -40, 15); if (b === S.bz && S.M) return; S.bz = b; setModel(); renderReads(); }
+        function setV(v) { S.v = clamp(Math.round(v / 10) * 10, 300, 1200); renderReads(); }
+        function buildPanel() {
+            const marks = (box, list, set) => { for (const [v, t, pos] of list) { const m = document.createElement('button'); m.type = 'button'; m.className = 'mark'; m.style.left = pos + '%'; m.textContent = t; m.addEventListener('click', () => set(v)); box.appendChild(m); } };
+            marks($('marksBz'), [-40, -15, -5, 0, 5, 15].map(v => [v, v ? sgn(v) + Math.abs(v) : '0', (v + 40) / 55 * 100]), setBz);
+            marks($('marksV'), [400, 700, 1200].map(v => [v, String(v), (v - 300) / 900 * 100]), setV);
+            $('slBz').addEventListener('input', e => setBz(+e.target.value));
+            $('slV').addEventListener('input', e => setV(+e.target.value));
+            for (const p of PRESETS) { const b = pill(p.name, p.kb, false, () => applyPreset(p)); b.dataset.k = p.key; b.style.setProperty('--c', p.bz < 0 ? '#ff6b6b' : COL.imf); $('presets').appendChild(b); }
+            $('more').addEventListener('click', e => { const b = e.target.closest('[data-card]'); if (b) openCard(b.dataset.card); });
+            $('stChips').addEventListener('click', e => { const b = e.target.closest('[data-card]'); if (b) openCard(b.dataset.card); });
+            $('cardClose').addEventListener('click', closeCard);
+            $('btnBack').addEventListener('click', goBack);
+            $('btnInfo').addEventListener('click', () => $('credits-card').classList.toggle('on'));
+            $('ccClose').addEventListener('click', () => $('credits-card').classList.remove('on'));
+            const note = 'A flat cut through the noon–midnight plane, the Sun on the left. The lines follow Dungey’s model, the Earth’s field plus the Sun’s; the drawing squeezes the day side and draws the night side out into a tail, so far from the Earth it is not to scale. The real 3D shape is on the magnetic shield page.';
+            $('noteD').textContent = note; $('noteP').textContent = note;
+            const dots = $('dots');
+            STEPS.forEach((s, k) => { const d = document.createElement('span'); d.title = `${k + 1}. ${s.big}`; d.addEventListener('click', () => goStep(k)); dots.appendChild(d); });
+            renderMore();
+        }
+        function applyPreset(p) { S.v = p.v; setBz(p.bz); renderReads(); if (S.M.kind !== 'zero' && !S.play) { S.play = true; renderSwitches(); } }
+
+        /* ---------- the steps ---------- */
+        function goStep(k) {
+            k = clamp(k, 0, STEPS.length - 1); const st = STEPS[k];
+            S.step = k; S.v = st.v; S.play = st.play; S.dir = st.dir; S.flow = st.flow; S.mode = st.mode; S.emph = st.emph || null;
+            S.bz = st.bz; setModel(); S.ev = []; if (st.ph != null) S.ph = st.ph;
+            renderStep(); renderReads();
+        }
+        function next() { if (S.step < STEPS.length - 1) goStep(S.step + 1); else goBack(); }
+        function prev() { if (S.step > 0) goStep(S.step - 1); else goBack(); }
+
+        /* ---------- back to the lecture ---------- */
+        function backTarget() {
+            const q = new URLSearchParams(location.search).get('back');
+            return q && /^[\w\-.\/]+\.html(\?[\w\-.=&%]*)?$/.test(q) && q.indexOf('//') < 0 ? q : null;
+        }
+        function goBack() {
+            const b = backTarget();
+            if (b) { location.replace(b); return; }
+            let sameSite = false;
+            try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* no referrer */ }
+            if (sameSite && history.length > 1) { history.back(); return; }
+            location.href = MAG_PAGE + '?step=wind';
+        }
+        window.addEventListener('message', ev => {     // the lecture player's clicker
+            const m = ev.data; if (!m || m.type !== 'hub') return;
+            if (m.cmd === 'next') next(); else if (m.cmd === 'prev') prev(); else if (m.cmd === 'step') goStep(+m.k || 0);
+        });
+
+        /* ---------- keys ---------- */
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const k = e.key, tag = (e.target && e.target.tagName) || '';
+            if (k === 'PageDown' || k === 'ArrowRight' || (k === ' ' && tag !== 'BUTTON')) { e.preventDefault(); next(); return; }
+            if (k === 'PageUp' || k === 'ArrowLeft') { e.preventDefault(); prev(); return; }
+            if (k === 'Backspace' && tag !== 'INPUT') { e.preventDefault(); goBack(); return; }
+            if (k === 'Escape') { closeCard(); $('credits-card').classList.remove('on'); return; }
+            if (k === 'Home') { goStep(0); return; }
+            if (k === 'End') { goStep(STEPS.length - 1); return; }
+            if (k >= '1' && k <= '6') { goStep(+k - 1); return; }
+            const l = k.toLowerCase();
+            if (l === 'p') togglePlay();
+            else if (l === 'd') { S.dir = !S.dir; renderSwitches(); }
+            else if (l === 'f') { S.flow = !S.flow; renderSwitches(); }
+            else if (l === 'l') { S.names = !S.names; renderSwitches(); }
+            else if (l === 'q') applyPreset(PRESETS[0]);
+            else if (l === 'w') applyPreset(PRESETS[1]);
+            else if (l === 'x') applyPreset(PRESETS[2]);
+            else if (k === '[') setBz(S.bz - 1);
+            else if (k === ']') setBz(S.bz + 1);
+            else if (k === '-' || k === '_') setV(S.v - 50);
+            else if (k === '=' || k === '+') setV(S.v + 50);
+        }, true);
+        // a slider or button used with the mouse gives the keys back to the page (the clicker steps)
+        document.addEventListener('pointerup', e => { const t = e.target; if (t && (t.type === 'range' || t.closest && t.closest('button'))) setTimeout(() => document.activeElement && document.activeElement.blur && document.activeElement.blur(), 0); });
+
+        /* ---------- the drawing ---------- */
+        const cv = $('view'), ctx = cv.getContext('2d');
+        let DPR = 1, CW = 0, CH = 0, FR = { x: 0, y: 0, w: 1, h: 1 };
+        const isPhoneUp = () => matchMedia('(orientation: portrait), (max-width: 760px) and (min-height: 521px)').matches;
+        function layout() {
+            DPR = Math.min(window.devicePixelRatio || 1, 2); CW = innerWidth; CH = innerHeight;
+            cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
+            const p = $('panel').getBoundingClientRect();
+            if (isPhoneUp()) FR = { x: 6, y: 6, w: CW - 12, h: Math.max(120, p.top - 44) };
+            else FR = { x: p.right + 8, y: 8, w: Math.max(120, CW - p.right - 16), h: CH - 64 };
+            const dots = $('dots'), note = $('noteD');
+            if (!isPhoneUp()) { dots.style.left = (FR.x + FR.w / 2) + 'px'; note.style.left = (p.right + 16) + 'px'; note.style.maxWidth = Math.min(620, Math.max(200, FR.w / 2 - 110)) + 'px'; }
+            else dots.style.left = '50%';
+            VW.ready = false;
+        }
+        const XHW = 0.3;                                    // the half-width of the view at the X, in r_v
+        const box = rv => S.mode === 'far' ? [-2.3 * rv, 2.6 * rv, 1.15 * rv] : [-1.45 * rv, 2.3 * rv, 0.95 * rv];   // left, right, half-height
+        function stretched(x, z) { const t = Math.tanh(x / Lst), tp = t > 0 ? t : 0; return [x * Math.exp(ALPHA * t), z * Math.exp(-GAMMA * tp * tp)]; }
+        function viewGoal() {
+            const M = S.M, rv = 18 * Math.sqrt(clamp(M.rs, 8, 32) / 18);
+            const o = { ox: FR.x + FR.w / 2, oy: FR.y + FR.h / 2 };
+            if (S.mode === 'x' && M.kind === 'south') {
+                const [Xd] = stretched(-M.rn, 0), hw = XHW * rv;
+                return Object.assign(o, { cx: Xd + 0.1 * hw, cz: 0, k: Math.min(FR.w, FR.h) / (2 * hw) });
+            }
+            const [Xl, Xr, Zh] = box(rv);
+            return Object.assign(o, { cx: (Xl + Xr) / 2, cz: 0, k: Math.min(FR.w / (Xr - Xl), FR.h / (2 * Zh)) });
+        }
+        function moveView(dt) {
+            const g = viewGoal();
+            if (!VW.ready) { Object.assign(VW, g); VW.ready = true; return; }
+            const a = 1 - Math.exp(-dt / 0.35);
+            VW.ox += (g.ox - VW.ox) * a; VW.oy += (g.oy - VW.oy) * a; VW.cx += (g.cx - VW.cx) * a; VW.cz += (g.cz - VW.cz) * a;
+            VW.k *= Math.exp(Math.log(g.k / VW.k) * a);
+        }
+        function scr(x, z) { const t = Math.tanh(x / Lst), tp = t > 0 ? t : 0; return [VW.ox + (x * Math.exp(ALPHA * t) - VW.cx) * VW.k, VW.oy - (z * Math.exp(-GAMMA * tp * tp) - VW.cz) * VW.k]; }
+        function path(pts) {
+            ctx.beginPath();
+            for (let i = 0; i < pts.length; i += 2) {
+                const x = pts[i], t = Math.tanh(x / Lst), tp = t > 0 ? t : 0;
+                const sx = VW.ox + (x * Math.exp(ALPHA * t) - VW.cx) * VW.k, sy = VW.oy - (pts[i + 1] * Math.exp(-GAMMA * tp * tp) - VW.cz) * VW.k;
+                if (i) ctx.lineTo(sx, sy); else ctx.moveTo(sx, sy);
+            }
+        }
+        function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+
+        function drawLines(list, lw) {
+            for (const L of list) {
+                let a = L.a, w = lw;
+                if (L.kind === 'sep') { ctx.setLineDash([6, 6]); a *= 0.55; w = lw * 0.8; } else ctx.setLineDash([]);
+                if (S.emph === 'imf' && L.kind === 'closed') a *= 0.4;
+                if (L.mv && !L.hi) a *= 0.62;
+                if (L.hi) w = lw * 1.75;
+                if (a <= 0.01) continue;
+                path(L.pts); ctx.strokeStyle = hexA(COL[L.kind], a); ctx.lineWidth = w; ctx.stroke();
+            }
+            ctx.setLineDash([]);
+        }
+        function arrowAt(L, lw) {
+            const n = L.pts.length / 2; let i;
+            if (L.eq >= 0) i = Math.round(L.eq);
+            else {                                          // an open line: where it is about 0.55 r_s from the centre
+                const want = 0.55 * S.M.rs; let best = 1e9; i = 1;
+                for (let j = 1; j < n - 1; j++) { const r = Math.hypot(L.pts[2 * j], L.pts[2 * j + 1]), dd = Math.abs(r - want); if (dd < best) { best = dd; i = j; } }
+            }
+            i = clamp(i, 1, n - 2);
+            const x = L.pts[2 * i], z = L.pts[2 * i + 1];
+            const [brho, bzz] = field(S.M, Math.abs(x), z), bx = Math.sign(x || 1) * brho;
+            const tx = L.pts[2 * i + 2] - L.pts[2 * i - 2], tz = L.pts[2 * i + 3] - L.pts[2 * i - 1];
+            const s = bx * tx + bzz * tz >= 0 ? 1 : -1;
+            const [ax, ay] = scr(L.pts[2 * i - 2], L.pts[2 * i - 1]), [bx2, by2] = scr(L.pts[2 * i + 2], L.pts[2 * i + 3]), [cx, cy] = scr(x, z);
+            let dx = (bx2 - ax) * s, dy = (by2 - ay) * s; const m = Math.hypot(dx, dy); if (m < 1e-6) return;
+            dx /= m; dy /= m;
+            if (cx < -20 || cy < -20 || cx > CW + 20 || cy > CH + 20) return;
+            const h = Math.max(7, lw * 4.5);
+            ctx.beginPath(); ctx.moveTo(cx + dx * h, cy + dy * h); ctx.lineTo(cx - dx * h * 0.6 - dy * h * 0.62, cy - dy * h * 0.6 + dx * h * 0.62); ctx.lineTo(cx - dx * h * 0.6 + dy * h * 0.62, cy - dy * h * 0.6 - dx * h * 0.62); ctx.closePath();
+            ctx.fillStyle = hexA(COL[L.kind], L.hi ? 1 : 0.9); ctx.fill();
+        }
+        function dotsOn(L, r) {                             // the plasma, riding the line: where it crosses fixed heights
+            const dz = 0.26 * S.M.rs, p = L.pts;
+            ctx.fillStyle = L.hi ? 'rgba(255,255,255,0.95)' : hexA(COL[L.kind], Math.min(1, 0.9 * L.a));
+            for (let i = 2; i < p.length; i += 2) {
+                const z0 = p[i - 1] / dz - 0.5, z1 = p[i + 1] / dz - 0.5;
+                if (Math.floor(z0) === Math.floor(z1)) continue;
+                const lv = Math.floor(Math.max(z0, z1)), f = (lv - z0) / (z1 - z0);
+                if (Math.abs(lv) > 7) continue;
+                const [sx, sy] = scr(p[i - 2] + f * (p[i] - p[i - 2]), p[i - 1] + f * (p[i + 1] - p[i - 1]));
+                if (sx < -10 || sy < -10 || sx > CW + 10 || sy > CH + 10) continue;
+                ctx.beginPath(); ctx.arc(sx, sy, r * (L.hi ? 1.4 : 1), 0, 2 * Math.PI); ctx.fill();
+            }
+        }
+        function arrow(x0, y0, x1, y1, w, col) {             // a soft arrow on the screen
+            const dx = x1 - x0, dy = y1 - y0, m = Math.hypot(dx, dy); if (m < 4) return;
+            const ux = dx / m, uy = dy / m, h = Math.min(m * 0.45, w * 4.2);
+            ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * h * 0.8, y1 - uy * h * 0.8); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * h - uy * h * 0.55, y1 - uy * h + ux * h * 0.55); ctx.lineTo(x1 - ux * h + uy * h * 0.55, y1 - uy * h - ux * h * 0.55); ctx.closePath(); ctx.fill();
+            ctx.lineCap = 'butt';
+        }
+        // stretched coordinates to the screen
+        const sS = (X, Z) => [VW.ox + (X - VW.cx) * VW.k, VW.oy - (Z - VW.cz) * VW.k];
+        function flowArrows(lw) {
+            const M = S.M, rv = 18 * Math.sqrt(clamp(M.rs, 8, 32) / 18), col = 'rgba(233,239,247,0.42)', w = Math.max(2.5, lw * 1.6);
+            const A = (x0, z0, x1, z1) => { const [a, b] = sS(x0, z0), [c, d] = sS(x1, z1); arrow(a, b, c, d, w, col); };
+            const [Xl] = box(rv);
+            if (S.mode === 'x' && M.kind === 'south') {
+                const [Xd] = stretched(-M.rn, 0), h = XHW * rv;
+                A(Xd - 0.85 * h, 0, Xd - 0.3 * h, 0); A(Xd + 0.85 * h, 0, Xd + 0.3 * h, 0);
+                for (const s of [1, -1]) A(Xd + 0.02 * h, s * 0.25 * h, Xd + 0.06 * h, s * 0.8 * h);
+                return;
+            }
+            if (M.kind !== 'south') {
+                for (const z of [-0.5, 0, 0.5]) A(Xl + 0.12 * rv, z * rv, Xl + 0.42 * rv, z * rv);
+                for (const s of [1, -1]) A(-0.15 * rv, s * 0.82 * rv, 0.5 * rv, s * 0.82 * rv);
+                return;
+            }
+            const [Xd] = stretched(-M.rn, 0), [Xn] = stretched(M.rn, 0);
+            for (const s of [1, -1]) A(Xl + 0.1 * rv, s * 0.42 * rv, Xl + 0.38 * rv, s * 0.42 * rv);
+            A(Xd - 0.36 * rv, 0, Xd - 0.08 * rv, 0);                  // into the day X, from the wind
+            A(Xd + 0.24 * rv, 0, Xd + 0.07 * rv, 0);                  // and from the Earth's side
+            for (const s of [1, -1]) A(Xd + 0.01 * rv, s * 0.09 * rv, Xd + 0.06 * rv, s * 0.42 * rv);   // out of it, north and south
+            for (const s of [1, -1]) A(-0.1 * rv, s * 0.7 * rv, 0.5 * rv, s * 0.7 * rv);                 // over the poles
+            for (const s of [1, -1]) A(0.72 * Xn, s * 0.5 * rv, 0.72 * Xn, s * 0.16 * rv);               // the tail closes in
+            A(Xn - 0.08 * rv, 0, Xn - 0.42 * rv, 0); A(Xn + 0.08 * rv, 0, Xn + 0.4 * rv, 0);              // out of the night X
+        }
+        function xMark(X, Z, size, a, glow) {
+            const [x, y] = sS(X, Z);
+            if (glow > 0.01) { const g = ctx.createRadialGradient(x, y, 0, x, y, size * 4); g.addColorStop(0, hexA(COL.x, 0.55 * glow)); g.addColorStop(1, hexA(COL.x, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, size * 4, 0, 2 * Math.PI); ctx.fill(); }
+            ctx.strokeStyle = hexA(COL.x, a); ctx.lineWidth = Math.max(2, size * 0.32); ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x - size, y - size); ctx.lineTo(x + size, y + size); ctx.moveTo(x - size, y + size); ctx.lineTo(x + size, y - size); ctx.stroke(); ctx.lineCap = 'butt';
+        }
+        function label(text, x, y, col, size, align, weight) {
+            ctx.font = `${weight || 600} ${size}px Inter, "Adwaita Sans", system-ui, sans-serif`; ctx.textBaseline = 'middle';
+            const w = ctx.measureText(text).width, x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;   // kept inside the window
+            x = clamp(x0, 6, CW - 6 - w); ctx.textAlign = 'left';
+            ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(6,12,23,0.9)'; ctx.lineJoin = 'round'; ctx.strokeText(text, x, y);
+            ctx.fillStyle = col; ctx.fillText(text, x, y);
+        }
+        function drawEarth() {
+            const [x, y] = scr(0, 0), r = VW.k;
+            const g = ctx.createLinearGradient(x - r, 0, x + r, 0);
+            g.addColorStop(0, '#5aa0e0'); g.addColorStop(0.45, '#2a5d8f'); g.addColorStop(0.55, '#14304f'); g.addColorStop(1, '#0a1828');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, Math.max(r, 2.5), 0, 2 * Math.PI); ctx.fill();
+            ctx.strokeStyle = 'rgba(168,224,248,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+        }
+        function drawAurora(now) {
+            const M = S.M; if (M.kind !== 'south') return;
+            const s2 = clamp(M.gs / gOf(M, 1), 0, 1), st = Math.sqrt(s2), ct = Math.sqrt(1 - s2);
+            const base = 0.35 + 0.4 * Math.min(1, drive() / 10);
+            let flash = 0; for (const e of S.ev) if (e.side === 'night') flash = Math.max(flash, Math.exp(-(now - e.t0) / 700));
+            const a = Math.min(1, base + 0.8 * flash), rad = Math.max(11, VW.k * 0.7);
+            for (const sz of [1, -1]) {
+                const [x, y] = scr(st, sz * ct), g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+                g.addColorStop(0, hexA(COL.aur, a)); g.addColorStop(1, hexA(COL.aur, 0));
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, 2 * Math.PI); ctx.fill();
+            }
+        }
+        function drawJets(now) {
+            const M = S.M; if (M.kind !== 'south') return;
+            const rv = 18 * Math.sqrt(clamp(M.rs, 8, 32) / 18), [Xd] = stretched(-M.rn, 0), [Xn] = stretched(M.rn, 0);
+            S.ev = S.ev.filter(e => now - e.t0 < 1600);
+            for (const e of S.ev) {
+                const f = (now - e.t0) / 1600, head = 1 - Math.pow(1 - f, 2), fade = 1 - f;
+                const jl = S.mode === 'x' ? 0.9 * XHW * rv : 0.42 * rv;
+                const dirs = e.side === 'day' ? [[Xd, 0, 0.05 * jl, jl], [Xd, 0, 0.05 * jl, -jl]] : [[Xn, 0, -0.45 * rv, 0], [Xn, 0, 0.42 * rv, 0]];
+                for (const [x0, z0, dx, dz] of dirs) for (let j = 0; j < 6; j++) {
+                    const t = head - j * 0.05; if (t <= 0) continue;
+                    const [sx, sy] = sS(x0 + dx * t, z0 + dz * t);
+                    ctx.fillStyle = hexA(COL.x, fade * (1 - j / 6)); ctx.beginPath(); ctx.arc(sx, sy, Math.max(2, 3.2 - j * 0.35), 0, 2 * Math.PI); ctx.fill();
+                }
+            }
+        }
+        function drawSun() {
+            const x = isPhoneUp() ? 0 : FR.x - 8, wd = 140, g = ctx.createLinearGradient(x, 0, x + wd, 0);
+            g.addColorStop(0, hexA(COL.sun, S.emph === 'imf' ? 0.16 : 0.1)); g.addColorStop(1, hexA(COL.sun, 0));
+            ctx.fillStyle = g; ctx.fillRect(x, 0, wd, CH);
+        }
+        function drawNames(lw) {
+            const M = S.M, rv = 18 * Math.sqrt(clamp(M.rs, 8, 32) / 18), fs = clamp(Math.round(Math.min(CW, CH * 1.6) / 85), 12, 22);
+            const L = (t, X, Z, c, al, w, sz) => { const [x, y] = sS(X, Z); label(t, x, y, c, sz || fs, al, w); };
+            const [Xl] = box(rv);
+            label('← to the Sun', FR.x + 14, FR.y + 18, COL.sun, fs, 'left');
+            if (M.kind === 'zero') { L('the Earth’s field alone', 0.6 * rv, 0.55 * rv, COL.closed); return; }
+            if (S.mode === 'x' && M.kind === 'south') {
+                const [Xd] = stretched(-M.rn, 0);
+                const h = XHW * rv;
+                L('the Sun’s field', Xd - 0.55 * h, 0.82 * h, COL.imf, 'right');
+                L('the Earth’s field', Xd + 0.55 * h, 0.82 * h, COL.closed, 'left');
+                L('X', Xd - 0.1 * h, 0.12 * h, COL.x, 'right');
+                L('the thin layer: lines cut and re-join', Xd + 0.08 * h, -0.62 * h, COL.x, 'left', 500, Math.max(11, Math.round(fs * 0.85)));
+                return;
+            }
+            L('the Sun’s field', Xl + 0.08 * rv, 0.72 * rv, COL.imf, 'left');
+            if (M.kind === 'north') {
+                const [Xa] = stretched(0.5 * M.r0, 0);
+                L('the Earth’s field, closed', Xa, 0.04 * rv, COL.closed, 'left');
+                if (S.step === 1) { const [Xn] = stretched(-M.r0, 0); L('same direction', Xn - 0.05 * rv, -0.12 * rv, COL.x, 'right', 500); }
+                return;
+            }
+            const [Xd] = stretched(-M.rn, 0), [Xn] = stretched(M.rn, 0), [Xc] = stretched(0.5 * M.rn, 0);
+            L('X', Xd - 0.04 * rv, 0.06 * rv, COL.x, 'right'); L('X', Xn, 0.08 * rv, COL.x, 'center');
+            L('closed', Xc, 0.035 * rv, COL.closed, 'center', 600, Math.max(11, Math.round(fs * 0.9)));
+            L('open', 0.18 * rv, 0.82 * rv, COL.open, 'left');
+            if (S.step === 2) L('opposite ways', Xd - 0.05 * rv, -0.12 * rv, COL.x, 'right', 500);
+        }
+        function frame(now) {
+            const dt = Math.min(0.1, (now - (S.last || now)) / 1000); S.last = now;
+            const M = S.M;
+            if (S.play && M.kind !== 'zero') {
+                const T = (M.kind === 'south' ? clamp(20 * 2000 / (S.v * -S.bz), 6, 30) : clamp(40 * 400 / S.v, 12, 50)) * (S.mode === 'x' && M.kind === 'south' ? 2.5 : 1);
+                const ph0 = S.ph; S.ph += dt / T;
+                if (M.kind === 'south') {                    // a line passing an X: jets, and at night the aurora
+                    for (let i = 0; i < NT_S; i++) {
+                        const a = ph0 + i / NT_S, b = S.ph + i / NT_S;
+                        if (Math.floor(a - FA) < Math.floor(b - FA)) S.ev.push({ side: 'day', t0: now });
+                        if (Math.floor(a - FA - 2 * FB) < Math.floor(b - FA - 2 * FB)) S.ev.push({ side: 'night', t0: now });
+                    }
+                }
+                if (S.ph > 1000) S.ph -= 1000;
+            }
+            moveView(dt);
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            ctx.fillStyle = '#060c17'; ctx.fillRect(0, 0, CW, CH);
+            drawSun();
+            const lw = clamp(Math.min(CW, CH * 1.6) / 900, 1.2, 2.4);
+            const mov = movers(M, S.ph);
+            drawLines(S.stat, lw); drawLines(mov, lw);
+            if (S.dir) for (const L of S.stat.concat(mov)) if (L.kind !== 'sep' && L.a > 0.3 && !(L.req < 3)) arrowAt(L, lw);
+            for (const L of mov) if (L.kind !== 'closed' || L.hi) dotsOn(L, Math.max(1.6, lw));
+            drawEarth(); drawAurora(now);
+            if (M.kind === 'south') {
+                const [Xd] = stretched(-M.rn, 0), [Xn] = stretched(M.rn, 0), sz = clamp(VW.k * 0.5, 6, 14);
+                let gd = 0, gn = 0; for (const e of S.ev) { const v = Math.exp(-(now - e.t0) / 450); if (e.side === 'day') gd = Math.max(gd, v); else gn = Math.max(gn, v); }
+                if (S.mode === 'x') {                        // the thin layer along the border, where the lines slip
+                    const [x, y] = sS(Xd, 0), R = 0.55 * XHW * 18 * Math.sqrt(clamp(M.rs, 8, 32) / 18) * VW.k;
+                    ctx.save(); ctx.translate(x, y); ctx.scale(0.12, 1);
+                    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, hexA(COL.x, 0.34 + 0.3 * gd)); g.addColorStop(1, hexA(COL.x, 0));
+                    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+                }
+                xMark(Xd, 0, sz, 0.95, 0.35 + 0.65 * gd); xMark(Xn, 0, sz, 0.95, 0.35 + 0.65 * gn);
+                drawJets(now);
+            } else if (M.kind === 'north') { const sz = clamp(VW.k * 0.35, 5, 10); xMark(0, M.r0, sz, 0.6, 0.2); xMark(0, -M.r0, sz, 0.6, 0.2); }
+            if (S.flow) flowArrows(lw);
+            if (S.names) drawNames(lw);
+            requestAnimationFrame(frame);
+        }
+
+        /* ---------- start ---------- */
+        function boot() {
+            buildPanel();
+            const q = new URLSearchParams(location.search).get('step');
+            const k = q ? STEPS.findIndex(s => s.key === q) : 0;
+            goStep(k < 0 ? 0 : k);
+            layout();
+            new ResizeObserver(layout).observe($('panel'));
+            window.addEventListener('resize', layout);
+            requestAnimationFrame(frame);
+            window.__bz = { S, STEPS, goStep, setBz, setV, model, movers, southAt, gOf, field, openCard, closeCard, VW, next, prev, get FR() { return FR; } };
+        }
+        window.addEventListener('load', boot);
+    </script>
+</body>
+</html>

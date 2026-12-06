@@ -25,7 +25,8 @@ The site holds the interactive pages shown in class. In class each page is open 
 | Newton's cannon: the game | `pages/cannon-game.html` | 01.02 |
 | The orbit zoo | `pages/orbit-zoo.html` | 01.07 |
 | The sky right now | `pages/live-sky.html` | 01.05 |
-| The magnetic shield | `pages/magnetic-shield.html` | 01.04 |
+| The magnetic shield | `pages/magnetic-shield.html` | 01.05 |
+| Bz and magnetic reconnection | `pages/bz-reconnection.html` | 01.00 |
 | Israel in space | `pages/israel-in-space.html` | 01.06 |
 | Inside a satellite | `pages/satellite-anatomy.html` | 01.04 |
 | The breathing atmosphere | `pages/breathing-atmosphere.html` | 01.04 |

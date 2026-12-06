@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  THE MAGNETIC SHIELD: the Earth's field, the wind from the Sun and the Van Allen belts               version 01.04
+  THE MAGNETIC SHIELD: the Earth's field, the wind from the Sun and the Van Allen belts               version 01.05
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -41,7 +41,8 @@
     PageDown, right arrow, space: the next step; PageUp, left arrow: the one before; Home and End; 0 to 6 a step.
     [ and ] move the year by ten; - and = move Bz; Q, W, X the storm presets (N the live wind when the feed is
     reachable); B the field strength at the ground; E and P the electrons and protons; M the particles; S the speed
-    of time and L back to live; T folds the caption; R the step's own view; F full screen; Esc closes a card. Drag to
+    of time and L back to live; T folds the caption; R the step's own view; F full screen; Esc closes a card;
+    O opens the Bz and reconnection page from the wind and storm steps. Drag to
     turn, scroll to zoom. In the lecture hub: postMessage {type: 'hub', cmd: 'next' | 'prev' | 'step', k}; answers
     {type: 'page', page: 'magnetic', event: 'ready' | 'step' | 'end', step, dir}.
   Files
@@ -55,6 +56,9 @@
     01.03 (5 Dec 2026) the poles wander: the geographic north and south poles, where the spin axis meets the ground,
           are marked as two points (no axis drawn), with a card that gives their distance to the magnetic poles.
     01.04 (6 Dec 2026) no twins in the lecture: the storm cards tell the shield's side only (the grid, the aurora, the radiation); how the swollen air pulls satellites down is told on the atmosphere page.
+    01.05 (6 Dec 2026) the wind and storm steps have a button "Bz and reconnection ›" (key O) that opens the side page
+          bz_reconnection (Bz, frozen-in field, the X, the Dungey cycle, storms); it comes back here with ?step=wind or
+          ?step=storm, and the page now opens on the step that ?step names.
 ================================================================================================================
 -->
 <head>
@@ -5627,8 +5631,12 @@ three/build/three.module.js:
             b.appendChild(document.createTextNode(label)); if (key) { const k = document.createElement('kbd'); k.textContent = key; b.appendChild(k); }
             b.addEventListener('click', ev => { ev.stopPropagation(); onClick(); }); (box || toolsBox).appendChild(b); return b;
         }
+        const BZ_PAGE = 'bz-reconnection.html';   // the side page on Bz and reconnection (the site build renames it)
+        const BZ_STEPS = ['wind', 'storm'];             // the steps that open it, and where it comes back to
+        function openBz() { const here = location.pathname.split('/').pop() || 'magnetic_shield.html'; location.href = BZ_PAGE + '?back=' + encodeURIComponent(here + '?step=' + STEPS[S.step].key); }
         function renderTools() {
             toolsBox.innerHTML = ''; const st = STEPS[S.step];
+            if (BZ_STEPS.includes(st.key)) toolButton('Bz and reconnection ›', 'O', null, openBz, '#a48cff');
             presetRow.innerHTML = ''; presetRow.hidden = !st.presets;
             if (st.presets) { for (const p of PRESETS) toolButton(p.name, p.kb, S.v === p.v && S.n === p.n && S.bz === p.bz, () => { preset(p); renderTools(); }, '#8fd8ff', presetRow); if (S.live) toolButton('The wind now', 'N', S.v === S.live.v && S.n === S.live.n && S.bz === S.live.bz, () => { preset(S.live); renderTools(); }, '#00b0f0', presetRow); }
             if (MAPOK(st)) toolButton('Field strength', 'B', S.map, () => { S.map = !S.map; renderTools(); }, '#a46bff');
@@ -5673,6 +5681,7 @@ three/build/three.module.js:
             else if (low === 's' && st.time !== 'mag') cycleSpeed();
             else if (low === 'l') { goLive(); renderTools(); }
             else if (low === 't') foldCaption();
+            else if (low === 'o' && BZ_STEPS.includes(st.key)) openBz();
             else if (low === 'c' && PHONE()) toggleChart();
             else if (low === 'r') flyTo(poseOf(S.step), 1200);
             else if (low === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
@@ -5752,10 +5761,11 @@ three/build/three.module.js:
         resize(); renderDots();
         camera.position.copy(poseOf(0).cam); camera.lookAt(0, 0, 0);
         S.ready = true;
-        goStep(0, true);
+        const q0 = new URLSearchParams(location.search).get('step'), k0 = q0 ? STEPS.findIndex(s => s.key === q0) : -1;   // back from the Bz page: its step
+        goStep(k0 > 0 ? k0 : 0, true);
         document.getElementById('loading').hidden = true;
         requestAnimationFrame(frame);
-        hubSend('ready', { step: 0 });
+        hubSend('ready', { step: S.step });
         fetchLive();
         window.__mag = { STEPS, beltMat, S, goStep, setKnob, preset, camera, renderer, scene, CARDS, showCard, LAY, FR, PER, shue, beltAt, lowest, saaPasses, T96SETS };
         })();
