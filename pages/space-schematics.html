@@ -6947,5 +6947,6 @@ three/build/three.module.js:
         window.__sch = { STEPS, S, goStep, setStage, next, prev, camera, LAY, openCard, closeCard };
         })();
     </script>
+<script>/* site: '?' asks the lecture player for its card of keys */ if (window.top !== window) addEventListener('keydown', e => { if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); window.top.postMessage({ type: 'page', event: 'help' }, '*'); } }, true);</script>
 </body>
 </html>

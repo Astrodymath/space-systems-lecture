@@ -5506,5 +5506,6 @@ three/build/three.module.js:
         window.__isr = { STEPS, S, goStep, reveal, camera, MISSIONS, ISRS, MUS, FADE, LAY, AZ, SPIN, flagBox, FLAG };
         })();
     </script>
+<script>/* site: '?' asks the lecture player for its card of keys */ if (window.top !== window) addEventListener('keydown', e => { if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); window.top.postMessage({ type: 'page', event: 'help' }, '*'); } }, true);</script>
 </body>
 </html>

@@ -5640,5 +5640,6 @@ three/build/three.module.js:
         window.__zoo = { STEPS, S, goStep, reveal, camera, renderer, scene, CARDS, showCard, LAY, SATS, POS, MOL, TUN, ltdn, seeGnss, CNT, pauseYear, yearDay };
         })();
     </script>
+<script>/* site: '?' asks the lecture player for its card of keys */ if (window.top !== window) addEventListener('keydown', e => { if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); window.top.postMessage({ type: 'page', event: 'help' }, '*'); } }, true);</script>
 </body>
 </html>

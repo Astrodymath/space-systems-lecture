@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
 ================================================================================================================
-  INTRODUCTION TO SPACE SYSTEMS: the lecture player                    version 01.01
+  INTRODUCTION TO SPACE SYSTEMS: the lecture player                    version 01.02
 
   © 2026 Dr. Vlad Martinusi, The Stephen B. Klein Faculty of Aerospace Engineering, Technion – Israel Institute
   of Technology. Teaching material for the guest lecture in Introduction to Space Systems, 7 December 2026.
@@ -472,6 +472,29 @@
               background: rgba(10, 14, 22, 0.45); color: var(--text-2); font-size: 28px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         #goPrev { left: 4px; } #goNext { right: 4px; }
         @media (pointer: coarse) { .go { display: block; } #slate { padding-inline: 56px; } }   /* the card's words stay clear of the arrows */
+        /* help for a reader on their own: a quiet hint the first time (from the web only), and the keys card on "?" */
+        .hint { position: fixed; left: 50%; bottom: max(clamp(56px, 9vh, 110px), env(safe-area-inset-bottom)); translate: -50% 8px; z-index: 4; max-width: calc(100vw - 32px);
+                display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; padding: 10px 18px; border-radius: var(--r-pill);
+                background: var(--glass); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+                color: var(--text-2); font-size: clamp(var(--fs-2), 1vw, calc(var(--fs-3) * 1.15)); line-height: 1.3; pointer-events: none;
+                opacity: 0; transition: opacity 400ms ease, translate 400ms ease; }
+        .hint.show { opacity: 1; translate: -50% 0; }
+        .hint .it { white-space: nowrap; }
+        .hint .sep { color: var(--text-3); }
+        .hint kbd, .keys kbd { display: inline-block; min-width: 1.7em; padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface-2);
+                font-family: var(--font-mono); font-size: 0.9em; line-height: 1.35; text-align: center; color: var(--text); }
+        .keys { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: var(--sp-4); background: rgba(3, 7, 15, 0.55); }
+        .keys[hidden] { display: none; }
+        .keys-card { position: relative; width: min(100%, 34rem); max-height: calc(100vh - 32px); overflow: auto; padding: var(--sp-5); border-radius: var(--r-l, 14px);
+                background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lift); color: var(--text-2); font-size: clamp(var(--fs-2), 1vw, calc(var(--fs-3) * 1.1)); }
+        .keys-t { font-size: var(--fs-4); font-weight: 600; color: var(--text); margin: 0 0 var(--sp-3) 0; }
+        .keys dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; margin: 0; align-items: baseline; }
+        .keys dt { white-space: nowrap; color: var(--text); }
+        .keys dd { margin: 0; }
+        .keys-foot { margin-top: var(--sp-4); font-size: var(--fs-1); color: var(--text-3); }
+        .keys-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: 999px;
+                background: transparent; color: var(--text-2); font-size: 20px; line-height: 1; cursor: pointer; }
+        .keys-x:hover, .keys-x:focus-visible { background: var(--surface-2); color: var(--text); }
     </style>
 </head>
 <body>
@@ -489,6 +512,23 @@
     </div>
     </div>
     <button class="go" id="goPrev" type="button" aria-label="Back">&#8249;</button><button class="go" id="goNext" type="button" aria-label="Next">&#8250;</button>
+    <div class="hint" id="hint" role="status" hidden></div>
+    <div class="keys" id="keys" hidden>
+        <div class="keys-card" role="dialog" aria-modal="true" aria-labelledby="keys-t">
+            <button class="keys-x" type="button" aria-label="Close">&#215;</button>
+            <div class="keys-t" id="keys-t">Moving through the lecture</div>
+            <dl>
+                <dt><kbd>&#8594;</kbd> <kbd>Page Down</kbd></dt><dd>the next step; after a page's last step, the next part (a presenter's clicker sends these keys)</dd>
+                <dt><kbd>&#8592;</kbd> <kbd>Page Up</kbd></dt><dd>back</dd>
+                <dt><kbd>F</kbd></dt><dd>full screen (or the browser's own F11)</dd>
+                <dt><kbd>M</kbd></dt><dd>music on or off, on the pages with music (<kbd>P</kbd> in the zoom); a first click on such a page lets the browser play it</dd>
+                <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>the music softer or louder</dd>
+                <dt>mouse</dt><dd>drag to turn the 3D views; click what glows for its card; the switches at the top right show their own keys</dd>
+                <dt><kbd>?</kbd></dt><dd>this card</dd>
+            </dl>
+            <div class="keys-foot">The address names the part: …/#5 opens part 5. On a touch screen, the arrows at the sides move through the lecture.</div>
+        </div>
+    </div>
     <script>
         const PARTS = [
             {"href": "pages/iss-window.html", "title": "The window of the ISS", "sub": "The Earth below the station, right now"},
@@ -547,7 +587,7 @@
         drawSky(); addEventListener('resize', drawSky);
         const partOf = () => { const n = parseInt(location.hash.slice(1), 10); return isFinite(n) ? Math.max(0, Math.min(PARTS.length - 1, n - 1)) : 0; };
         function open(i) {
-            cur = i;
+            cur = i; hintOff();
             const P = PARTS[i];
             history.replaceState(null, '', '#' + (i + 1));          // no new history entry for each part
             try { localStorage.setItem('space-systems-lecture/part', String(i + 1)); } catch (err) { /* private window: nothing kept */ }
@@ -573,14 +613,40 @@
             frame.allow = 'autoplay; fullscreen';
             frame.addEventListener('load', () => {
                 loadedAt = performance.now();
-                frame.focus();
+                if (keysEl.hidden) frame.focus();
                 setTimeout(slateOff, 250);
+                setTimeout(maybeHint, 1200);
             });
             frame.src = P.href;
             document.body.insertBefore(frame, slate);
         }
+        /* ---- help for a reader on their own ----
+           The first time this browser opens the lecture from the web (never from a copy on a disc, never in class once
+           the lecturer's browser has seen it), a quiet line says how to move; it leaves after 9 s or at the first key or
+           click. "?" on any page (the site's copies send it up) opens a card with the keys. */
+        const hintEl = document.getElementById('hint'), keysEl = document.getElementById('keys'), touch = matchMedia('(pointer: coarse)').matches;
+        let hintT = 0;
+        function hintOff() { if (hintEl.hidden) return; clearTimeout(hintT); hintEl.classList.remove('show'); setTimeout(() => { hintEl.hidden = true; }, 420); }
+        function maybeHint() {
+            if (!/^https?:$/.test(location.protocol) || !frame) return;
+            try { if (localStorage.getItem('space-systems-lecture/hint')) return; localStorage.setItem('space-systems-lecture/hint', 'seen'); } catch (err) { return; }
+            const it = h => '<span class="it">' + h + '</span>', sep = '<span class="sep">·</span>';
+            hintEl.innerHTML = (touch ? [it('the arrows at the sides move through the lecture')]
+                : [it('<kbd>&#8594;</kbd> next'), it('<kbd>&#8592;</kbd> back'), it('<kbd>F</kbd> full screen')])
+                .concat(cur === 0 ? [it('a click starts the music')] : [], touch ? [] : [it('<kbd>?</kbd> all the keys')]).join(sep);
+            hintEl.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => hintEl.classList.add('show')));
+            hintT = setTimeout(hintOff, 9000);
+            try { for (const ev of ['keydown', 'pointerdown']) frame.contentWindow.addEventListener(ev, hintOff, { capture: true, once: true }); } catch (err) { /* another address: the 9 s do it */ }
+        }
+        addEventListener('pointerdown', hintOff, true);
+        function keysOn(on) {
+            keysEl.hidden = !on;
+            if (on) { hintOff(); keysEl.querySelector('.keys-x').focus(); } else if (frame) frame.focus();
+        }
+        keysEl.addEventListener('click', ev => { if (ev.target === keysEl || ev.target.closest('.keys-x')) keysOn(false); });
         window.addEventListener('message', ev => {
             const m = ev.data;
+            if (m && m.type === 'page' && m.event === 'help') { keysOn(keysEl.hidden); return; }   // "?" pressed in a page (or in a page's side frame)
             if (!frame || ev.source !== frame.contentWindow || !m || m.type !== 'page' || m.event !== 'end') return;
             if (!loadedAt || performance.now() - loadedAt < 800) return;    // nothing passes on while a page starts
             const j = cur + (m.dir === -1 ? -1 : 1);
@@ -592,6 +658,8 @@
         document.addEventListener('keydown', ev => {
             if (ev.altKey || ev.ctrlKey || ev.metaKey || !frame) return;
             const k = ev.key;
+            if (k === '?') { ev.preventDefault(); keysOn(keysEl.hidden); return; }
+            if (!keysEl.hidden) { if (k === 'Escape' || k === 'Enter') { ev.preventDefault(); keysOn(false); return; } if (k !== 'Tab') keysOn(false); }   // any other key closes the card, and the clicker's go on to the page
             const cmd = (k === 'PageDown' || k === 'ArrowRight' || k === ' ') ? 'next' : (k === 'PageUp' || k === 'ArrowLeft') ? 'prev' : null;
             if (!cmd) return;
             ev.preventDefault();
